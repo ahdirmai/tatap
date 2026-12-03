@@ -15,16 +15,16 @@ export function HowItWorks() {
         <Reveal>
           <div className="max-w-[680px]">
             <span className="inline-flex items-center gap-2 rounded-full bg-white border border-slate-200 px-3 py-1 text-xs font-semibold text-[#475569]">
-              Cara kerja layanan
+              Penerapan
             </span>
             <h2
               id="how-it-works-heading"
               className="mt-4 text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A]"
             >
-              Tiga langkah terukur dari demo hingga gerbang beroperasi penuh
+              Dari demo ke gerbang dalam hitungan hari
             </h2>
             <p className="mt-4 text-base text-[#475569] leading-relaxed">
-              Sekolah tidak perlu menyusun tim teknis tambahan. Seluruh proses persiapan data, pemasangan Kiosk, hingga pendampingan hari pertama ditangani bersama tim layanan TATAP.
+              Tanpa tim teknis tambahan; kami urus data, kiosk, dan hari pertama.
             </p>
           </div>
         </Reveal>

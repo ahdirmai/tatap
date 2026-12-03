@@ -13,10 +13,10 @@
   <text x="192" y="153" fill="#0F172A" font-family="Plus Jakarta Sans, sans-serif" font-size="34" font-weight="700" letter-spacing="-0.03em">TATAP</text>
   <rect x="112" y="216" width="248" height="36" rx="18" fill="#DCFCE7"/>
   <circle cx="134" cy="234" r="5" fill="#16A34A"/>
-  <text x="150" y="240" fill="#166534" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="600">Layanan presensi gerbang</text>
-  <text x="112" y="328" fill="#0F172A" font-family="Plus Jakarta Sans, sans-serif" font-size="56" font-weight="700" letter-spacing="-0.03em">Sekali tatap di gerbang,</text>
-  <text x="112" y="398" fill="#0F172A" font-family="Plus Jakarta Sans, sans-serif" font-size="56" font-weight="700" letter-spacing="-0.03em">hadir tercatat hingga kelas.</text>
-  <text x="112" y="456" fill="#475569" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="500">Presensi wajah di bawah 2 detik, cegah bolos jam pelajaran, notifikasi WhatsApp orang tua.</text>
+  <text x="150" y="240" fill="#166534" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="600">Presensi wajah untuk sekolah</text>
+  <text x="112" y="328" fill="#0F172A" font-family="Plus Jakarta Sans, sans-serif" font-size="56" font-weight="700" letter-spacing="-0.03em">Sekali tatap.</text>
+  <text x="112" y="398" fill="#0F172A" font-family="Plus Jakarta Sans, sans-serif" font-size="56" font-weight="700" letter-spacing="-0.03em">Hadir sampai kelas.</text>
+  <text x="112" y="456" fill="#475569" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="500">Presensi wajah, cek bolos tiap jam pelajaran, kabar WhatsApp ke orang tua.</text>
   <rect x="112" y="492" width="196" height="44" rx="22" fill="#BEF264"/>
   <text x="142" y="520" fill="#0F172A" font-family="Plus Jakarta Sans, sans-serif" font-size="18" font-weight="700">tatapabsen.id</text>
   <rect x="856" y="112" width="232" height="176" rx="24" fill="#0F172A"/>

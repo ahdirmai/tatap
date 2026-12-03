@@ -13,16 +13,16 @@ export function ProblemSolution() {
         <Reveal>
           <div className="max-w-[680px]">
             <span className="inline-flex items-center gap-2 rounded-full bg-white border border-slate-200 px-3 py-1 text-xs font-semibold text-[#475569]">
-              Dari masalah harian ke alur terpadu
+              Masalah harian
             </span>
             <h2
               id="problem-heading"
               className="mt-4 text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A]"
             >
-              Hentikan antrean gerbang dan kebocoran jam pelajaran sekaligus
+              Empat celah yang paling sering bocor
             </h2>
             <p className="mt-4 text-base text-[#475569] leading-relaxed">
-              Sekolah tidak kekurangan alat absen biasa, melainkan sistem terpadu yang menyambungkan gerbang pagi, ruang kelas, guru BK, operator TU, dan orang tua dalam satu alur rapi.
+              Gerbang, kelas, BK, TU, dan orang tua akhirnya membaca data yang sama.
             </p>
           </div>
         </Reveal>
@@ -35,13 +35,13 @@ export function ProblemSolution() {
                 <div className="flex items-center justify-between gap-3">
                   <span className="inline-flex items-center gap-2 rounded-full bg-[#FEE2E2] px-3 py-1 text-xs font-semibold text-[#991B1B]">
                     <AlertTriangle className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                    Pola konvensional
+                    Tanpa TATAP
                   </span>
-                  <span className="text-xs font-semibold text-[#64748B]">Terputus antar ruang</span>
+                  <span className="text-xs font-semibold text-[#64748B]">Data terpisah</span>
                 </div>
 
                 <h3 className="mt-4 text-2xl font-bold tracking-tight text-[#0F172A]">
-                  Ketika presensi gerbang dan kelas berjalan terpisah
+                  Presensi gerbang dan kelas tidak pernah bertemu
                 </h3>
 
                 <ul className="mt-6 flex flex-col gap-4" role="list">
@@ -66,13 +66,13 @@ export function ProblemSolution() {
                 <div className="flex items-center justify-between gap-3">
                   <span className="inline-flex items-center gap-2 rounded-full bg-[#BEF264] px-3 py-1 text-xs font-semibold text-[#0F172A]">
                     <Layers className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                    Alur 4 lapis TATAP
+                    Alur TATAP
                   </span>
-                  <span className="text-xs font-semibold text-slate-300">Tersambung seketika</span>
+                  <span className="text-xs font-semibold text-slate-300">Satu alur</span>
                 </div>
 
                 <h3 className="mt-4 text-2xl font-bold tracking-tight text-white">
-                  Satu tatapan pagi mengalir utuh sampai rekap akhir semester
+                  Dari gerbang sampai rekap, tanpa input ganda
                 </h3>
 
                 <ol className="mt-6 flex flex-col gap-4">

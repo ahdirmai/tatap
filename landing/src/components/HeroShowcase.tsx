@@ -22,6 +22,9 @@ export function HeroShowcase() {
       aria-label="Pratinjau antarmuka layanan TATAP"
       className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6 items-stretch"
     >
+      <p className="lg:col-span-12 text-xs font-medium text-[#64748B]">
+        Ilustrasi antarmuka dengan data contoh.
+      </p>
       {/* Executive Dashboard P1 Miniature */}
       <article className="lg:col-span-7 rounded-3xl bg-white border border-slate-200 p-6 bento-shadow flex flex-col justify-between gap-6">
         <div className="flex flex-wrap items-center justify-between gap-3">

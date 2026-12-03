@@ -2,9 +2,9 @@ import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { Reveal } from './Reveal';
 
 const RISK_REVERSALS = [
-  'Demo langsung 15 menit tanpa biaya dan tanpa komitmen',
-  'Impor Excel Dapodik dan pas foto dibantu tim layanan',
-  'Pendamping penuh tanpa mengganti eRapor maupun aplikasi nilai',
+  'Demo 15 menit, tanpa biaya',
+  'Impor data dan pas foto dibantu',
+  'Tanpa ganti eRapor atau aplikasi nilai',
 ];
 
 export function FinalCta() {
@@ -19,16 +19,16 @@ export function FinalCta() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-8">
                 <span className="inline-flex items-center gap-2 rounded-full bg-slate-900 border border-slate-700 px-3 py-1 text-xs font-semibold text-[#BEF264]">
-                  Siap diterapkan di sekolah Anda
+                  Siap dicoba
                 </span>
                 <h2
                   id="final-cta-heading"
                   className="mt-4 max-w-[680px] text-3xl sm:text-4xl font-bold tracking-tight text-white"
                 >
-                  Uji kecepatan gerbang TATAP dan dapatkan rekomendasi layanan sekolah Anda hari ini
+                  Siap uji gerbangnya?
                 </h2>
                 <p className="mt-4 max-w-[680px] text-base text-slate-300 leading-relaxed">
-                  Mulai dari sesi 60 detik di Asisten AI untuk menyusun profil kebutuhan siswa, gerbang, dan preferensi server, lalu jadwalkan demo langsung bersama tim TATAP di WhatsApp.
+                  Mulai dari asisten 60 detik, lalu demo 15 menit bersama tim kami.
                 </p>
 
                 <ul className="mt-6 flex flex-col sm:flex-row flex-wrap gap-4" role="list">
@@ -53,7 +53,7 @@ export function FinalCta() {
                   href="#advisor"
                   className="w-full lg:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#BEF264] px-6 py-3 text-base font-semibold text-[#0F172A] transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#D9F99D] active:scale-[0.98]"
                 >
-                  <span>Cek rekomendasi layanan sekolah Anda</span>
+                  <span>Cek kebutuhan sekolah</span>
                   <ArrowUpRight className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
                 </a>
                 <p className="text-xs text-slate-400 lg:text-right">

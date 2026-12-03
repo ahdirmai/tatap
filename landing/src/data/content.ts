@@ -62,10 +62,10 @@ export const NAV_LINKS: NavLinkItem[] = [
 ];
 
 export const HERO_PROOF_STATS = [
-  { value: '< 2 dtk', label: 'Pindai wajah gerbang' },
-  { value: '< 10 dtk', label: 'WhatsApp ke orang tua' },
-  { value: '0 aplikasi', label: 'Wajib unduh bagi wali' },
-  { value: 'Dapodik', label: 'Impor Excel dan eRapor' },
+  { value: '≤ 2 dtk', label: 'Pindai wajah' },
+  { value: '≤ 10 dtk', label: 'WA orang tua' },
+  { value: '0 unduhan', label: 'Untuk orang tua' },
+  { value: 'Dapodik', label: 'Impor & ekspor' },
 ];
 
 export const THIRTY_DAY_TREND: TrendDay[] = [
@@ -122,189 +122,165 @@ export const RECENT_GATE_SCANS = [
 
 export const PROBLEM_ITEMS = [
   {
-    title: 'Antrean panjang di gerbang pagi',
-    detail:
-      'Mesin sidik jari basah, kartu pelajar tertinggal, atau absen tulis membuat 10 hingga 15 menit jam pertama habis di gerbang.',
+    title: 'Antre di gerbang pagi',
+    detail: 'Sidik jari basah atau kartu tertinggal memakan 10–15 menit jam pertama.',
   },
   {
-    title: 'Hadir pagi lalu menghilang di jam ketiga',
-    detail:
-      'Tanpa validasi silang antara gerbang dan kelas, siswa yang keluar tanpa izin baru ketahuan saat rekap akhir bulan.',
+    title: 'Bolos jam tengah',
+    detail: 'Hadir di gerbang, hilang di jam ketiga, baru ketahuan saat rekap bulanan.',
   },
   {
-    title: 'Orang tua bertanya manual lewat pesan kelas',
-    detail:
-      'Wali kelas kewalahan membalas satu per satu pertanyaan orang tua yang ingin memastikan anaknya sudah tiba di sekolah.',
+    title: 'Orang tua menanyakan manual',
+    detail: 'Wali kelas membalas satu per satu: “Anak saya sudah masuk?”',
   },
   {
-    title: 'Rekap bulanan Dapodik dan eRapor menyita waktu',
-    detail:
-      'Operator TU dan wali kelas menyalin ulang catatan hadir, sakit, izin, dan alpha dari tumpukan kertas setiap akhir semester.',
+    title: 'Rekap menyita waktu',
+    detail: 'TU dan wali kelas menyalin ulang S/I/A dari tumpukan kertas.',
   },
 ];
 
 export const SOLUTION_LAYERS = [
   {
     step: 'Lapis 1',
-    title: 'Gerbang wajah di bawah 2 detik',
-    detail:
-      'Siswa menatap Kiosk tanpa sentuh dengan deteksi wajah hidup serta cadangan QR dinamis yang berganti setiap 10 detik.',
+    title: 'Gerbang wajah < 2 detik',
+    detail: 'Tanpa sentuh, dengan deteksi wajah hidup dan QR cadangan 10 detik.',
     tag: 'Kiosk K1',
   },
   {
     step: 'Lapis 2',
-    title: 'Validasi silang setiap jam pelajaran',
-    detail:
-      'Guru mengisi kehadiran kelas dan jurnal singkat 2 baris; sistem menandai status BOLOS_JP seketika jika siswa absen di kelas.',
-    tag: 'Piket dan BK',
+    title: 'Cek tiap jam pelajaran',
+    detail: 'Guru isi presensi dan jurnal; sistem menandai BOLOS_JP otomatis.',
+    tag: 'Piket & BK',
   },
   {
     step: 'Lapis 3',
-    title: 'WhatsApp Magic Link tanpa aplikasi',
-    detail:
-      'Dalam kurang dari 10 detik, orang tua menerima foto stempel waktu kedatangan dan tautan ajuan izin tanpa perlu login.',
-    tag: 'Orang Tua O1',
+    title: 'Kabar ke WhatsApp',
+    detail: 'Orang tua menerima tautan aman tanpa aplikasi atau kata sandi.',
+    tag: 'Orang tua O1',
   },
   {
     step: 'Lapis 4',
-    title: 'Ringkasan eksekutif dan ekspor eRapor',
-    detail:
-      'Kepala sekolah memantau angka disiplin harian dalam 5 detik, sementara Operator TU mengunduh rekap siap salin ke eRapor.',
-    tag: 'Dasbor P1 dan TU',
+    title: 'Rekap siap eRapor',
+    detail: 'Kepala sekolah melihat ringkasan; TU mengunduh rekap siap salin.',
+    tag: 'Dasbor P1 & TU',
   },
 ];
 
 export const PILLARS: PillarItem[] = [
   {
     id: 'kepsek',
-    code: 'Layar P1',
-    role: 'Kepala Sekolah dan Yayasan',
-    headline: 'Pantau 94,6% kehadiran dan jurnal guru dalam lima detik',
-    description:
-      'Satu layar eksekutif merangkum kehadiran siswa, ketepatan jurnal guru, kelas paling disiplin, hingga persetujuan surat tugas bertanda tangan QR digital.',
-    metricValue: '5 dtk',
-    metricLabel: 'Evaluasi disiplin harian',
+    code: 'P1',
+    role: 'Kepala Sekolah & Yayasan',
+    headline: 'Kehadiran sekolah dalam satu layar',
+    description: 'KPI harian, tren 30 hari, dan persetujuan surat dalam satu dasbor.',
+    metricValue: '1 layar',
+    metricLabel: 'Ringkasan eksekutif',
     statusText: 'Dasbor Eksekutif P1',
     statusTone: 'lime',
     bullets: [
-      'Tren matriks titik 30 hari langsung menyorot lonjakan keterlambatan',
-      'Pengesahan surat dispensasi dan surat tugas memakai QR TTE sekolah',
-      'Citra sekolah modern meningkat nyata di mata calon wali murid PPDB',
+      'Tren kehadiran dan keterlambatan 30 hari',
+      'Setujui dispensasi dengan QR verifikasi',
     ],
     spanClass: 'lg:col-span-7',
     surface: 'dark',
   },
   {
     id: 'piket-bk',
-    code: 'Layar G1 dan B1',
-    role: 'Guru Piket dan Guru BK',
-    headline: 'Tutup celah bolos jam tengah secara otomatis',
-    description:
-      'Ketika siswa hadir di gerbang pagi tetapi tidak tercatat di jam pelajaran ketiga, radar kedisiplinan langsung menyalakan peringatan tanpa rekap manual.',
+    code: 'G1 · B1',
+    role: 'Guru Piket & BK',
+    headline: 'Bolos jam tengah ketahuan hari itu',
+    description: 'Radar mencocokkan gerbang dan presensi kelas, bukan rekap akhir bulan.',
     metricValue: 'BOLOS_JP',
-    metricLabel: 'Deteksi silang gerbang dan kelas',
+    metricLabel: 'Deteksi silang gerbang & kelas',
     statusText: 'Radar Kedisiplinan B1',
     statusTone: 'coral',
     bullets: [
-      'Gate Pass digital mencatat izin keluar sementara lengkap jam kembali',
-      'Poin tata tertib terhitung otomatis dan siap cetak surat panggilan 1 klik',
+      'Gate Pass digital dengan jam kembali',
+      'SP 1–3 terbit satu klik',
     ],
     spanClass: 'lg:col-span-5',
     surface: 'white',
   },
   {
     id: 'operator-tu',
-    code: 'Layar T3, T4, dan T8',
-    role: 'Operator TU dan Dapodik',
-    headline: 'Impor Excel Dapodik sekali, ekspor eRapor langsung rapi',
-    description:
-      'TATAP berperan sebagai pendamping resmi Dapodik dan eRapor agar staf tata usaha tidak mengetik ulang data ratusan siswa maupun menghitung rekap manual.',
-    metricValue: '< 150 ms',
-    metricLabel: 'Daftar wajah massal dari pas foto',
-    statusText: 'Sahabat Dapodik T3 dan T8',
+    code: 'T3 · T4 · T8',
+    role: 'Operator TU & Dapodik',
+    headline: 'Impor Dapodik sekali, rekap rapi',
+    description: 'Data siswa masuk dari Excel; rekap S/I/A keluar siap eRapor.',
+    metricValue: '2 arah',
+    metricLabel: 'Impor Excel, ekspor rekap',
+    statusText: 'Sahabat Dapodik',
     statusTone: 'sage',
     bullets: [
-      'Pendaftaran wajah massal langsung dari folder pas foto rapor sekolah',
-      'Kalender shift dinamis untuk upacara Senin, Jumat singkat, dan jadwal Ramadan',
-      'Penugasan guru pengganti inval dan ekspor rekap sakit, izin, alpha format eRapor',
+      'Pendaftaran wajah massal dari pas foto',
+      'Kalender upacara, Jumat singkat, Ramadan',
     ],
     spanClass: 'lg:col-span-5',
     surface: 'white',
   },
   {
     id: 'orang-tua',
-    code: 'Layar O1 hingga O4',
-    role: 'Orang Tua dan Wali Murid',
-    headline: 'Ketenangan tiba di WhatsApp tanpa unduh aplikasi',
-    description:
-      'Begitu anak melangkah melewati gerbang pagi atau pulang, orang tua menerima notifikasi WhatsApp lengkap foto bukti dan tautan aman satu sentuhan.',
-    metricValue: '< 10 dtk',
-    metricLabel: 'Notifikasi masuk ke WhatsApp',
-    statusText: 'Magic Link Orang Tua O1',
+    code: 'O1–O4',
+    role: 'Orang Tua & Wali',
+    headline: 'Kabar anak tanpa aplikasi',
+    description: 'Notifikasi WhatsApp berisi waktu dan status, plus ajukan izin dari ponsel.',
+    metricValue: '0 unduh',
+    metricLabel: 'Notifikasi & izin lewat WhatsApp',
+    statusText: 'Magic Link Orang Tua',
     statusTone: 'amber',
     bullets: [
-      'Tautan pribadi langsung terbuka di peramban ponsel tanpa akun dan tanpa sandi',
-      'Kirim surat izin atau foto keterangan dokter langsung ke meja wali kelas',
-      'Privasi anak terjaga: tautan kedaluwarsa tidak menampilkan nama maupun foto',
+      'Tautan aman sekali pakai, tanpa kata sandi',
+      'Izin dan sakit langsung ke wali kelas',
     ],
     spanClass: 'lg:col-span-7',
     surface: 'white',
   },
 ];
 
-export const TAGLINE_TEXT =
-  'Sekali tatap di gerbang pagi, hadir tercatat sampai ruang kelas, dan ketenangan langsung tiba di genggaman orang tua.';
-
 export const SERVICE_MODES: ServiceModeItem[] = [
   {
     id: 'saas',
     name: 'SaaS Siap Pakai',
     domainLabel: 'app.tatapabsen.id',
-    infraSummary: 'Server terkelola penuh oleh tim TATAP',
-    identitySummary: 'Tampilan standar TATAP tanpa white label',
-    idealFor:
-      'Sekolah yang ingin segera aktif dengan langkah paling ringkas dan tanpa mengurus perangkat server.',
+    infraSummary: 'Server TATAP',
+    identitySummary: 'Tampilan standar',
+    idealFor: 'Aktif cepat; server dan pembaruan kami yang urus.',
     highlights: [
-      'Langsung aktif di portal app.tatapabsen.id',
-      'Pembaruan sistem dan pencadangan otomatis harian',
-      'Kiosk tetap menyimpan antrean lokal saat internet melambat',
-      'Impor Excel Dapodik dan ekspor eRapor langsung tersedia',
+      'Langsung aktif di app.tatapabsen.id',
+      'Backup dan pembaruan otomatis',
+      'Kiosk mengantre saat internet putus',
     ],
-    ctaLabel: 'Cek kecocokan SaaS Siap Pakai',
+    ctaLabel: 'Cek kecocokan SaaS',
   },
   {
     id: 'whitelabel',
     name: 'Dedicated White Label',
     badge: 'Paling Populer',
-    domainLabel: '[namasekolah].tatapabsen.id',
-    infraSummary: 'Instance server terisolasi dikelola penuh tim TATAP',
-    identitySummary: 'Subdomain resmi, logo sekolah, aksen warna, dan kop PDF resmi',
-    idealFor:
-      'Sekolah swasta, sekolah Islam terpadu, yayasan, dan sekolah unggulan yang mengutamakan citra institusi.',
+    domainLabel: '[sekolah].tatapabsen.id',
+    infraSummary: 'Server terisolasi',
+    identitySummary: 'Domain, logo, kop PDF',
+    idealFor: 'Untuk sekolah dengan citra dan domain sendiri.',
     highlights: [
-      'Alamat khusus seperti smaharapan.tatapabsen.id',
-      'Logo sekolah dan kop resmi pada seluruh PDF SP dan rekap TU',
-      'Basis data terisolasi penuh tanpa perlu membeli Mini PC sendiri',
-      'Pendampingan penuh tim TATAP dari impor data hingga hari pertama',
+      'Subdomain sekolah, logo, dan kop PDF',
+      'Basis data terisolasi',
+      'Pendampingan hari pertama',
     ],
-    ctaLabel: 'Cek kecocokan Dedicated White Label',
+    ctaLabel: 'Cek kecocokan White Label',
     featured: true,
   },
   {
     id: 'onpremise',
     name: 'Managed On Premise',
-    domainLabel: 'Server dan domain lokal sekolah',
-    infraSummary: 'Berjalan di Mini PC atau server lokal gedung sekolah, dikelola penuh tim TATAP',
-    identitySummary: 'White label penuh dengan 100% data biometrik di dalam gedung sekolah',
-    idealFor:
-      'Sekolah negeri atau yayasan besar di atas 1.000 siswa yang mewajibkan data fisik di gedung sekolah dan kecepatan penuh LAN.',
+    domainLabel: 'Server lokal sekolah',
+    infraSummary: 'Mini PC di gedung sekolah',
+    identitySummary: 'White label penuh',
+    idealFor: 'Data biometrik tetap di dalam gedung sekolah.',
     highlights: [
-      'Kecepatan pindai wajah lokal 300 hingga 650 milidetik lewat jaringan LAN',
-      'Operasional gerbang tetap normal 100% walau internet luar terputus',
-      'Pemeliharaan, pemantauan kesehatan mesin, dan pencadangan tetap dikelola TATAP',
-      'Kapasitas hingga 2.500 siswa pada satu Mini PC hemat daya',
+      'Mini PC lokal, kecepatan LAN penuh',
+      'Tetap jalan tanpa internet luar',
+      'Dikelola dan dipantau TATAP',
     ],
-    ctaLabel: 'Cek kecocokan Managed On Premise',
+    ctaLabel: 'Cek kecocokan On Premise',
   },
 ];
 
@@ -312,70 +288,55 @@ export const HOW_IT_WORKS_STEPS: StepItem[] = [
   {
     number: '01',
     duration: '15 menit',
-    title: 'Konsultasi kebutuhan dan demo langsung',
-    description:
-      'Gunakan Asisten AI di halaman ini lalu lanjutkan ke WhatsApp. Tim kami memperagakan pindai wajah, deteksi bolos, dan pesan orang tua secara langsung untuk pimpinan sekolah.',
-    deliverable: 'Rekomendasi mode layanan dan estimasi unit Kiosk',
+    title: 'Demo langsung',
+    description: 'Lihat pindai wajah, deteksi bolos, dan pesan WhatsApp orang tua.',
+    deliverable: 'Rekomendasi mode dan jumlah kiosk',
   },
   {
     number: '02',
-    duration: '1 sampai 3 hari kerja',
-    title: 'Aktivasi layanan dan impor Excel Dapodik',
-    description:
-      'Tim layanan TATAP menyiapkan portal atau Mini PC sekolah, mengimpor daftar rombel dari Excel Dapodik, dan memproses pas foto siswa secara massal.',
-    deliverable: 'Portal siap pakai dan wajah siswa terdaftar rapi',
+    duration: '1–3 hari kerja',
+    title: 'Aktivasi dan impor',
+    description: 'Kami siapkan server, impor Excel Dapodik, dan daftarkan wajah massal.',
+    deliverable: 'Portal siap dan siswa terdaftar',
   },
   {
     number: '03',
-    duration: 'Terus didampingi',
-    title: 'Operasional gerbang dengan pendampingan penuh',
-    description:
-      'Pelatihan ringkas untuk delapan peran sekolah, pendampingan hari pertama di gerbang pagi, serta pemantauan rutin layanan oleh tim teknis TATAP.',
-    deliverable: 'Sekolah berjalan tenang tanpa beban urus server',
+    duration: 'Berkelanjutan',
+    title: 'Pendampingan',
+    description: 'Pelatihan delapan peran sekolah dan pemantauan rutin.',
+    deliverable: 'Gerbang berjalan tanpa urus server',
   },
 ];
 
 export const FAQ_ITEMS: FaqItem[] = [
   {
-    question:
-      'Apa perbedaan utama antara mode SaaS Siap Pakai, Dedicated White Label, dan Managed On Premise?',
+    question: 'Apa bedanya tiga mode layanan?',
     answer:
-      'Ketiga mode menjalankan mesin presensi dan kedisiplinan TATAP yang sama dengan pengelolaan penuh dari tim layanan kami. Mode SaaS Siap Pakai langsung aktif di app.tatapabsen.id tanpa konfigurasi tambahan. Mode Dedicated White Label memberi alamat subdomain resmi seperti namasekolah.tatapabsen.id beserta logo dan kop PDF sekolah pada server terkelola TATAP. Mode Managed On Premise berjalan langsung di Mini PC lokal gedung sekolah agar seluruh data biometrik tetap berada di dalam jaringan internal sekolah.',
+      'Fitur sama; bedanya lokasi server dan identitas. SaaS memakai server TATAP, White Label menambah domain dan logo sekolah, On Premise berjalan di Mini PC sekolah.',
   },
   {
-    question: 'Apakah Kiosk gerbang tetap berfungsi saat koneksi internet sekolah terputus?',
+    question: 'Apakah kiosk tetap jalan tanpa internet?',
     answer:
-      'Ya. Pada mode Managed On Premise, seluruh proses pemindaian wajah, verifikasi identitas, dan pencatatan log berlangsung penuh di jaringan lokal gedung sekolah tanpa bergantung pada internet luar. Pada mode server terkelola TATAP, perangkat Kiosk menyimpan antrean presensi secara lokal saat jaringan terputus dan menyinkronkannya otomatis begitu koneksi pulih.',
+      'On Premise berjalan penuh di jaringan lokal. Pada mode server TATAP, kiosk menyimpan antrean lokal dan menyinkronkan saat koneksi pulih.',
   },
   {
-    question: 'Apakah TATAP menggantikan Dapodik atau eRapor Kemendikbud?',
+    question: 'Apakah TATAP menggantikan Dapodik atau eRapor?',
     answer:
-      'Tidak. TATAP adalah sistem pendamping yang berfokus penuh pada gerbang sekolah, presensi per jam pelajaran, deteksi bolos, dan kedisiplinan siswa. Operator TU cukup mengimpor data siswa dari berkas Excel Dapodik tanpa mengetik ulang, lalu mengekspor rekap sakit, izin, dan alpha akhir semester dalam format siap salin ke eRapor.',
+      'Tidak. TATAP pendamping: impor siswa dari Excel Dapodik, lalu ekspor rekap sakit, izin, dan alpha siap salin ke eRapor.',
   },
   {
-    question: 'Bagaimana perlindungan privasi data biometrik wajah siswa?',
+    question: 'Bagaimana data biometrik siswa dilindungi?',
     answer:
-      'TATAP menyimpan wajah siswa sebagai vektor numerik terenkripsi di basis data terisolasi sekolah, bukan sebagai kumpulan foto publik. Seluruh akses portal staf diatur ketat berdasarkan delapan peran sekolah, sementara orang tua hanya menerima tautan aman satu kali untuk melihat kehadiran anaknya sendiri. Sekolah juga dapat mengaktifkan persetujuan tertulis orang tua sebelum pendaftaran wajah dilakukan.',
+      'Wajah disimpan sebagai vektor terenkripsi di basis data sekolah, akses dibatasi per peran, dan pendaftaran menunggu persetujuan orang tua.',
   },
   {
-    question: 'Apakah orang tua wajib mengunduh aplikasi atau menghafal kata sandi?',
+    question: 'Apakah orang tua perlu aplikasi?',
     answer:
-      'Tidak perlu. Setiap kali siswa menatap layar Kiosk di gerbang masuk atau pulang, sistem mengirim pesan WhatsApp otomatis dalam waktu kurang dari sepuluh detik berisi tautan aman pribadi. Orang tua cukup mengetuk tautan tersebut dari peramban ponsel untuk melihat foto bukti berstempel waktu atau mengirim surat izin dan sakit.',
+      'Tidak. Notifikasi dan tautan izin dikirim lewat WhatsApp; tautan berlaku sekali dan tidak menampilkan data anak setelah kedaluwarsa.',
   },
   {
-    question: 'Bagaimana cara mendaftarkan ratusan hingga ribuan wajah siswa di awal penerapan?',
+    question: 'Berapa lama penerapannya?',
     answer:
-      'Operator TU tidak perlu memotret siswa satu per satu dari awal. TATAP menyediakan fitur pendaftaran wajah massal langsung dari folder pas foto rapor atau kartu pelajar sekolah dengan kecepatan kurang dari 150 milidetik per foto, ditambah opsi pemindaian cepat tiga detik di kamera Kiosk bagi siswa baru.',
-  },
-  {
-    question:
-      'Apakah sekolah yang sudah memiliki aplikasi nilai atau pembayaran SPP tetap cocok memakai TATAP?',
-    answer:
-      'Sangat cocok, karena TATAP sengaja tidak bertumpuk dengan sistem nilai, ujian daring, atau aplikasi pembayaran yang sudah dipakai sekolah. Fokus kami menjaga presensi gerbang, pemantauan jam pelajaran, dan rekap kedisiplinan agar guru tidak bekerja dua kali. Untuk kebutuhan yayasan yang menginginkan integrasi pembayaran SPP, tersedia opsi penghubung khusus setelah layanan presensi inti berjalan stabil.',
-  },
-  {
-    question: 'Bagaimana jalur pengadaan layanan TATAP untuk sekolah swasta maupun sekolah negeri?',
-    answer:
-      'Kami melayani skema pengadaan anggaran mandiri sekolah swasta atau yayasan maupun pengadaan anggaran sekolah dan komite dengan kelengkapan dokumen teknis siap audit. Setelah Anda menyelesaikan sesi singkat di Asisten Kebutuhan AI di atas, tim kami menyiapkan jadwal demo langsung 15 menit beserta rancangan layanan yang sesuai jumlah siswa dan titik gerbang sekolah Anda.',
+      'Demo 15 menit, aktivasi 1–3 hari kerja untuk impor data dan pendaftaran wajah, lalu pendampingan hari pertama di gerbang.',
   },
 ];

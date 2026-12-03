@@ -26,16 +26,18 @@ export function Footer({ onOpenLegal }: FooterProps) {
                 alt="TATAP"
                 width={112}
                 height={36}
+                loading="lazy"
+                decoding="async"
                 className="h-8 w-auto"
               />
             </a>
             <p className="text-sm text-[#475569] leading-relaxed max-w-sm">
-              Layanan presensi wajah gerbang sekolah modern, deteksi bolos jam pelajaran, dan notifikasi WhatsApp Magic Link orang tua sebagai pendamping resmi Dapodik dan eRapor.
+              Presensi wajah, deteksi bolos, dan kabar WhatsApp untuk sekolah. Pendamping Dapodik dan eRapor.
             </p>
           </div>
 
           <div className="md:col-span-3">
-            <p className="text-xs font-bold text-[#0F172A] mb-4">Navigasi halaman</p>
+            <p className="text-xs font-bold text-[#0F172A] mb-4">Navigasi</p>
             <ul className="flex flex-col gap-3" role="list">
               {NAV_LINKS.map((link) => (
                 <li key={link.id}>
@@ -51,7 +53,7 @@ export function Footer({ onOpenLegal }: FooterProps) {
           </div>
 
           <div className="md:col-span-4">
-            <p className="text-xs font-bold text-[#0F172A] mb-4">Portal dan kepatuhan</p>
+            <p className="text-xs font-bold text-[#0F172A] mb-4">Portal & kepatuhan</p>
             <ul className="flex flex-col gap-3" role="list">
               <li>
                 <a

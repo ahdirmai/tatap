@@ -39,16 +39,16 @@ export function PillarsSection() {
         <Reveal>
           <div className="max-w-[680px]">
             <span className="inline-flex items-center gap-2 rounded-full bg-white border border-slate-200 px-3 py-1 text-xs font-semibold text-[#475569]">
-              Empat pilar manfaat nyata
+              Manfaat per peran
             </span>
             <h2
               id="pillars-heading"
               className="mt-4 text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A]"
             >
-              Dirancang presisi untuk setiap peran di ekosistem sekolah
+              Satu sistem, empat ruang kerja
             </h2>
             <p className="mt-4 text-base text-[#475569] leading-relaxed">
-              Setiap ruang kerja menampilkan tepat angka dan aksi yang dibutuhkan hari itu tanpa menambah beban input ganda bagi guru maupun tata usaha.
+              Tiap peran hanya melihat angka dan aksi yang relevan.
             </p>
           </div>
         </Reveal>
@@ -135,7 +135,7 @@ export function PillarsSection() {
                           isDark ? 'text-slate-400' : 'text-[#64748B]'
                         }`}
                       >
-                        Bukti operasional
+                        Inti kerja
                       </p>
                       <p
                         className={`mt-1 text-sm font-semibold ${

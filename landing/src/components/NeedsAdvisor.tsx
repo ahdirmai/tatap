@@ -274,10 +274,10 @@ export function NeedsAdvisor({ preselectedMode, preselectNonce }: NeedsAdvisorPr
               id="advisor-heading"
               className="mt-4 text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A]"
             >
-              Temukan mode layanan TATAP yang paling tepat dalam 60 detik
+              Cek kecocokan dalam 60 detik
             </h2>
             <p className="mt-4 text-base text-[#475569] leading-relaxed">
-              Jawab 6 pertanyaan singkat lewat tombol cepat atau ketik langsung. Anda langsung mendapatkan kartu rekomendasi teknis, perkiraan unit Kiosk, dan ringkasan siap kirim ke WhatsApp tim TATAP.
+              Jawab 6 pertanyaan singkat; dapatkan rekomendasi mode, jumlah kiosk, dan ringkasan WhatsApp.
             </p>
           </div>
         </Reveal>

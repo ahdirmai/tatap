@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { FaqSection } from './components/FaqSection';
 import { FinalCta } from './components/FinalCta';
 import { Footer, type LegalDocType } from './components/Footer';
@@ -6,13 +6,15 @@ import { Hero } from './components/Hero';
 import { HowItWorks } from './components/HowItWorks';
 import { LegalModal } from './components/LegalModal';
 import { Navbar } from './components/Navbar';
-import { NeedsAdvisor } from './components/NeedsAdvisor';
 import { NotFound } from './components/NotFound';
 import { PillarsSection } from './components/PillarsSection';
 import { ProblemSolution } from './components/ProblemSolution';
 import { ServiceModes } from './components/ServiceModes';
-import { TaglineReveal } from './components/TaglineReveal';
 import type { ServiceModeId } from './data/content';
+
+const NeedsAdvisor = lazy(() =>
+  import('./components/NeedsAdvisor').then((module) => ({ default: module.NeedsAdvisor }))
+);
 
 function isHomePath(pathname: string): boolean {
   return pathname === '/' || pathname === '' || pathname === '/index.html';
@@ -66,9 +68,18 @@ export function App() {
         <Hero />
         <ProblemSolution />
         <PillarsSection />
-        <TaglineReveal />
         <ServiceModes selectedMode={selectedMode} onSelectMode={handleSelectMode} />
-        <NeedsAdvisor preselectedMode={selectedMode} preselectNonce={preselectNonce} />
+        <Suspense
+          fallback={
+            <div id="advisor" className="py-16 md:py-20 px-4 sm:px-6">
+              <div className="mx-auto max-w-6xl rounded-3xl bg-white border border-slate-200 p-8 md:p-12 bento-shadow">
+                <p className="text-sm font-semibold text-[#64748B]">Memuat asisten kebutuhan…</p>
+              </div>
+            </div>
+          }
+        >
+          <NeedsAdvisor preselectedMode={selectedMode} preselectNonce={preselectNonce} />
+        </Suspense>
         <HowItWorks />
         <FaqSection />
         <FinalCta />

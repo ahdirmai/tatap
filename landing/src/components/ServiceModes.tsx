@@ -30,16 +30,16 @@ export function ServiceModes({ selectedMode, onSelectMode }: ServiceModesProps) 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="max-w-[680px]">
               <span className="inline-flex items-center gap-2 rounded-full bg-white border border-slate-200 px-3 py-1 text-xs font-semibold text-[#475569]">
-                Tiga mode layanan terkelola
+                Mode layanan
               </span>
               <h2
                 id="service-modes-heading"
                 className="mt-4 text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A]"
               >
-                Pilih topologi layanan sesuai skala dan kebijakan data sekolah
+                Pilih cara deploy, bukan fitur
               </h2>
               <p className="mt-4 text-base text-[#475569] leading-relaxed">
-                Seluruh mode berada di bawah pengelolaan penuh tim TATAP. Rancangan biaya disusun transparan berdasarkan jumlah siswa, titik gerbang, dan jalur pengadaan saat sesi konsultasi.
+                Fitur sama. Bedanya lokasi server, domain, dan kebijakan data.
               </p>
             </div>
           </div>
@@ -83,7 +83,7 @@ export function ServiceModes({ selectedMode, onSelectMode }: ServiceModesProps) 
                               : 'bg-[#F4F5F7] text-[#64748B]'
                           }`}
                         >
-                          Layanan terkelola
+                          Terkelola
                         </span>
                       )}
                     </div>
@@ -127,7 +127,7 @@ export function ServiceModes({ selectedMode, onSelectMode }: ServiceModesProps) 
                             isFeatured ? 'text-slate-400' : 'text-[#64748B]'
                           }`}
                         >
-                          Infrastruktur server
+                          Server
                         </p>
                         <p
                           className={`mt-1 text-xs font-semibold ${
@@ -143,7 +143,7 @@ export function ServiceModes({ selectedMode, onSelectMode }: ServiceModesProps) 
                             isFeatured ? 'text-slate-400' : 'text-[#64748B]'
                           }`}
                         >
-                          Identitas sekolah
+                          Identitas
                         </p>
                         <p
                           className={`mt-1 text-xs font-semibold ${

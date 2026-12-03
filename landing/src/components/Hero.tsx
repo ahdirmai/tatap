@@ -14,7 +14,7 @@ export function Hero() {
           <div className="inline-flex items-center gap-2 rounded-full bg-white border border-slate-200 px-4 py-2 bento-shadow">
             <span className="h-2 w-2 rounded-full bg-[#16A34A]" aria-hidden="true" />
             <span className="text-xs sm:text-sm font-semibold text-[#0F172A]">
-              Layanan presensi wajah dan kedisiplinan gerbang sekolah modern
+              Presensi wajah untuk sekolah
             </span>
           </div>
 
@@ -22,13 +22,13 @@ export function Hero() {
             id="hero-heading"
             className="mt-6 max-w-[680px] text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight bg-linear-to-r from-[#0F172A] to-[#475569] bg-clip-text text-transparent"
           >
-            Sekali tatap di gerbang,
+            Sekali tatap.
             <br />
-            hadir tercatat hingga kelas.
+            Hadir sampai kelas.
           </h1>
 
           <p className="mt-6 max-w-[680px] text-base sm:text-lg text-[#475569] leading-relaxed">
-            Layanan presensi wajah di bawah 2 detik yang mengawasi kehadiran sampai setiap jam pelajaran, mengirim foto bukti langsung ke WhatsApp orang tua, dan terhubung rapi dengan Dapodik serta eRapor.
+            Presensi wajah di gerbang, cek bolos tiap jam pelajaran, dan kabar WhatsApp ke orang tua — tanpa aplikasi.
           </p>
 
           {/* Single Primary CTA above the fold */}
@@ -37,12 +37,12 @@ export function Hero() {
               href="#advisor"
               className="inline-flex items-center justify-center gap-2 rounded-full bg-[#BEF264] px-6 py-3 text-base font-semibold text-[#0F172A] bento-shadow transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#D9F99D] hover:-translate-y-0.5 active:scale-[0.98]"
             >
-              <span>Cek rekomendasi layanan sekolah Anda</span>
+              <span>Cek kebutuhan sekolah</span>
               <ArrowDownRight className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </a>
             <p className="inline-flex items-center gap-2 text-xs sm:text-sm text-[#64748B]">
               <ShieldCheck className="h-4 w-4 text-[#166534]" strokeWidth={1.75} aria-hidden="true" />
-              <span>Demo langsung 15 menit tanpa komitmen · Pendamping resmi Dapodik dan eRapor</span>
+              <span>Demo 15 menit, tanpa komitmen</span>
             </p>
           </div>
 

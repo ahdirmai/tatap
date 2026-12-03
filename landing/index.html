@@ -3,31 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TATAP | Layanan Presensi Wajah dan Gerbang Sekolah Modern</title>
+    <title>TATAP — Presensi Wajah Sekolah & Kabar WhatsApp Orang Tua</title>
     <meta
       name="description"
-      content="Layanan presensi gerbang wajah cepat di bawah 2 detik, deteksi bolos jam pelajaran, dan notifikasi WhatsApp orang tua. Tersedia mode app.tatapabsen.id, subdomain sekolah, dan On Premise."
+      content="Presensi wajah di gerbang, cek bolos tiap jam pelajaran, dan kabar WhatsApp ke orang tua. Impor Dapodik, tanpa aplikasi untuk wali."
     />
-    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://tatapabsen.id/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#F4F5F7" />
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="id_ID" />
     <meta property="og:site_name" content="TATAP" />
     <meta property="og:url" content="https://tatapabsen.id/" />
-    <meta property="og:title" content="TATAP | Layanan Presensi Wajah dan Gerbang Sekolah Modern" />
+    <meta property="og:title" content="TATAP — Presensi Wajah Sekolah & Kabar WhatsApp Orang Tua" />
     <meta
       property="og:description"
-      content="Layanan presensi gerbang wajah cepat, deteksi bolos jam pelajaran, dan notifikasi WhatsApp orang tua tanpa instal aplikasi."
+      content="Presensi wajah di gerbang, cek bolos tiap jam pelajaran, dan kabar WhatsApp ke orang tua. Impor Dapodik, tanpa aplikasi untuk wali."
     />
-    <meta property="og:image" content="https://tatapabsen.id/og-cover.svg" />
+    <meta property="og:image" content="https://tatapabsen.id/og-cover.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="TATAP — sekali tatap, hadir sampai kelas" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="TATAP | Layanan Presensi Wajah dan Gerbang Sekolah Modern" />
+    <meta name="twitter:title" content="TATAP — Presensi Wajah Sekolah & Kabar WhatsApp Orang Tua" />
     <meta
       name="twitter:description"
-      content="Sekali tatap di gerbang pagi, hadir tercatat sampai ruang kelas, dan ketenangan langsung tiba di genggaman orang tua."
+      content="Presensi wajah di gerbang, cek bolos tiap jam pelajaran, dan kabar WhatsApp ke orang tua. Impor Dapodik, tanpa aplikasi."
     />
-    <meta name="twitter:image" content="https://tatapabsen.id/og-cover.svg" />
+    <meta name="twitter:image" content="https://tatapabsen.id/og-cover.png" />
 
     <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
     <link
@@ -44,90 +49,84 @@
         "@graph": [
           {
             "@type": "Organization",
+            "@id": "https://tatapabsen.id/#organization",
             "name": "TATAP",
-            "url": "https://tatapabsen.id",
-            "logo": "https://tatapabsen.id/brand/tatap-icon-dark.svg",
-            "description": "Layanan presensi wajah gerbang sekolah modern, pencegahan bolos jam pelajaran, dan notifikasi WhatsApp orang tua."
+            "url": "https://tatapabsen.id/",
+            "logo": "https://tatapabsen.id/brand/tatap-icon-dark.svg"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://tatapabsen.id/#website",
+            "url": "https://tatapabsen.id/",
+            "name": "TATAP",
+            "inLanguage": "id-ID",
+            "publisher": { "@id": "https://tatapabsen.id/#organization" }
           },
           {
             "@type": "SoftwareApplication",
             "name": "TATAP",
             "applicationCategory": "EducationalApplication",
-            "operatingSystem": "Web, Kiosk, Linux On Premise",
-            "description": "Layanan presensi wajah gerbang sekolah kurang dari 2 detik, pemantauan kehadiran per jam pelajaran, radar guru BK, ekspor eRapor, dan notifikasi WhatsApp Magic Link orang tua.",
+            "operatingSystem": "Web, Kiosk, Linux (On Premise)",
+            "inLanguage": "id-ID",
+            "description": "Presensi wajah di gerbang, cek bolos tiap jam pelajaran, dan kabar WhatsApp ke orang tua. Impor Dapodik, tanpa aplikasi untuk wali.",
             "featureList": [
-              "Presensi wajah gerbang di bawah 2 detik dengan deteksi wajah hidup",
-              "Deteksi otomatis bolos jam pelajaran dan manajemen Gate Pass piket",
-              "Notifikasi WhatsApp otomatis kurang dari 10 detik tanpa aplikasi orang tua",
-              "Impor Excel Dapodik dan ekspor rekap kehadiran format eRapor",
-              "Pilihan mode SaaS Siap Pakai, Dedicated White Label, dan Managed On Premise"
-            ]
+              "Presensi wajah gerbang dengan deteksi wajah hidup",
+              "Deteksi bolos jam pelajaran dan Gate Pass",
+              "Notifikasi WhatsApp ke orang tua tanpa aplikasi",
+              "Impor Excel Dapodik dan ekspor rekap eRapor",
+              "SaaS, White Label, dan Managed On Premise"
+            ],
+            "publisher": { "@id": "https://tatapabsen.id/#organization" }
           },
           {
             "@type": "FAQPage",
             "mainEntity": [
               {
                 "@type": "Question",
-                "name": "Apa perbedaan utama antara mode SaaS Siap Pakai, Dedicated White Label, dan Managed On Premise?",
+                "name": "Apa bedanya tiga mode layanan?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Ketiga mode menjalankan mesin presensi dan kedisiplinan TATAP yang sama dengan pengelolaan penuh dari tim layanan kami. Mode SaaS Siap Pakai langsung aktif di app.tatapabsen.id tanpa konfigurasi tambahan. Mode Dedicated White Label memberi alamat subdomain resmi seperti namasekolah.tatapabsen.id beserta logo dan kop PDF sekolah pada server terkelola TATAP. Mode Managed On Premise berjalan langsung di Mini PC lokal gedung sekolah agar seluruh data biometrik tetap berada di dalam jaringan internal sekolah."
+                  "text": "Fitur sama; bedanya lokasi server dan identitas. SaaS memakai server TATAP, White Label menambah domain dan logo sekolah, On Premise berjalan di Mini PC sekolah."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Apakah Kiosk gerbang tetap berfungsi saat koneksi internet sekolah terputus?",
+                "name": "Apakah kiosk tetap jalan tanpa internet?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Ya. Pada mode Managed On Premise, seluruh proses pemindaian wajah, verifikasi identitas, dan pencatatan log berlangsung penuh di jaringan lokal gedung sekolah tanpa bergantung pada internet luar. Pada mode server terkelola TATAP, perangkat Kiosk menyimpan antrean presensi secara lokal saat jaringan terputus dan menyinkronkannya otomatis begitu koneksi pulih."
+                  "text": "On Premise berjalan penuh di jaringan lokal. Pada mode server TATAP, kiosk menyimpan antrean lokal dan menyinkronkan saat koneksi pulih."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Apakah TATAP menggantikan Dapodik atau eRapor Kemendikbud?",
+                "name": "Apakah TATAP menggantikan Dapodik atau eRapor?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Tidak. TATAP adalah sistem pendamping yang berfokus penuh pada gerbang sekolah, presensi per jam pelajaran, deteksi bolos, dan kedisiplinan siswa. Operator TU cukup mengimpor data siswa dari berkas Excel Dapodik tanpa mengetik ulang, lalu mengekspor rekap sakit, izin, dan alpha akhir semester dalam format siap salin ke eRapor."
+                  "text": "Tidak. TATAP pendamping: impor siswa dari Excel Dapodik, lalu ekspor rekap sakit, izin, dan alpha siap salin ke eRapor."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Bagaimana perlindungan privasi data biometrik wajah siswa?",
+                "name": "Bagaimana data biometrik siswa dilindungi?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "TATAP menyimpan wajah siswa sebagai vektor numerik terenkripsi di basis data terisolasi sekolah, bukan sebagai kumpulan foto publik. Seluruh akses portal staf diatur ketat berdasarkan delapan peran sekolah, sementara orang tua hanya menerima tautan aman satu kali untuk melihat kehadiran anaknya sendiri. Sekolah juga dapat mengaktifkan persetujuan tertulis orang tua sebelum pendaftaran wajah dilakukan."
+                  "text": "Wajah disimpan sebagai vektor terenkripsi di basis data sekolah, akses dibatasi per peran, dan pendaftaran menunggu persetujuan orang tua."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Apakah orang tua wajib mengunduh aplikasi atau menghafal kata sandi?",
+                "name": "Apakah orang tua perlu aplikasi?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Tidak perlu. Setiap kali siswa menatap layar Kiosk di gerbang masuk atau pulang, sistem mengirim pesan WhatsApp otomatis dalam waktu kurang dari sepuluh detik berisi tautan aman pribadi. Orang tua cukup mengetuk tautan tersebut dari peramban ponsel untuk melihat foto bukti berstempel waktu atau mengirim surat izin dan sakit."
+                  "text": "Tidak. Notifikasi dan tautan izin dikirim lewat WhatsApp; tautan berlaku sekali dan tidak menampilkan data anak setelah kedaluwarsa."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Bagaimana cara mendaftarkan ratusan hingga ribuan wajah siswa di awal penerapan?",
+                "name": "Berapa lama penerapannya?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Operator TU tidak perlu memotret siswa satu per satu dari awal. TATAP menyediakan fitur pendaftaran wajah massal langsung dari folder pas foto rapor atau kartu pelajar sekolah dengan kecepatan kurang dari 150 milidetik per foto, ditambah opsi pemindaian cepat tiga detik di kamera Kiosk bagi siswa baru."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Apakah sekolah yang sudah memiliki aplikasi nilai atau pembayaran SPP tetap cocok memakai TATAP?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Sangat cocok, karena TATAP sengaja tidak bertumpuk dengan sistem nilai, ujian daring, atau aplikasi pembayaran yang sudah dipakai sekolah. Fokus kami menjaga presensi gerbang, pemantauan jam pelajaran, dan rekap kedisiplinan agar guru tidak bekerja dua kali. Untuk kebutuhan yayasan yang menginginkan integrasi pembayaran SPP, tersedia opsi penghubung khusus setelah layanan presensi inti berjalan stabil."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Bagaimana jalur pengadaan layanan TATAP untuk sekolah swasta maupun sekolah negeri?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Kami melayani skema pengadaan anggaran mandiri sekolah swasta atau yayasan maupun pengadaan anggaran sekolah dan komite dengan kelengkapan dokumen teknis siap audit. Setelah Anda menyelesaikan sesi singkat di Asisten Kebutuhan AI di atas, tim kami menyiapkan jadwal demo langsung 15 menit beserta rancangan layanan yang sesuai jumlah siswa dan titik gerbang sekolah Anda."
+                  "text": "Demo 15 menit, aktivasi 1–3 hari kerja untuk impor data dan pendaftaran wajah, lalu pendampingan hari pertama di gerbang."
                 }
               }
             ]

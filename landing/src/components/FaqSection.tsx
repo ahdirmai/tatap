@@ -20,16 +20,16 @@ export function FaqSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <Reveal className="lg:col-span-4 lg:sticky lg:top-24">
             <span className="inline-flex items-center gap-2 rounded-full bg-white border border-slate-200 px-3 py-1 text-xs font-semibold text-[#475569]">
-              Pertanyaan umum
+              FAQ
             </span>
             <h2
               id="faq-heading"
               className="mt-4 text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A]"
             >
-              Jawaban lugas untuk pimpinan dan operator sekolah
+              Pertanyaan yang sering muncul
             </h2>
             <p className="mt-4 text-base text-[#475569] leading-relaxed">
-              Seluruh pertanyaan yang paling sering diajukan oleh Kepala Sekolah, Yayasan, Guru BK, dan Operator Dapodik sebelum menjadwalkan demo langsung.
+              Jawaban singkat sebelum demo.
             </p>
           </Reveal>
 
