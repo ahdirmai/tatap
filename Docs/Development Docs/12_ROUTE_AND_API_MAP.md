@@ -70,6 +70,14 @@
 
 `/app/dashboard` hanya untuk `dashboard.executive`; `operator_tu` memakai `/app/operations`. `super_admin` memakai `/app/operations` + `/app/settings`; tidak ada rail Data Master.
 
+### 2.1 Nav contract
+
+Server mengirim `nav: [{id, href, badge?}]` yang sudah diresolusi dari allowlist 10 §2 + permission + scope. FE memiliki katalog tetap `id → route/label/ikon` dan **tidak** menghitung peran/izin. ID yang disetujui:
+
+`operations`, `dashboard`, `master`, `enrollment`, `calendar`, `inval`, `reports`, `settings`, `devices`, `gate`, `gate-passes`, `corrections`, `teaching`, `leave`, `early-warning`, `discipline`, `documents`, `card`, `history`, `leave-new`, `kiosk`, `profile`.
+
+Aturan: permission bukan penambah nav (`report.export`/`leave.view`/`device.view`/`history.view`/`session.open`/`earlywarning.view`/`violation.view` hanya aksi atau tautan langsung); route tetap 404/403 tanpa izin; surface D-02..D-06 tidak boleh dikirim sampai disetujui.
+
 ---
 
 ## 3. API Endpoint per Fitur

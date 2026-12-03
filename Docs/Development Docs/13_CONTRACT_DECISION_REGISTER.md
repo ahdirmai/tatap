@@ -43,6 +43,7 @@
 | `profile.manage` surface | Lead/FE | 10 §2, `/app/profile` | CLOSED | AUTH-01 | app-shell profile drawer/modal, not a 40th screen |
 | `support.access` | Lead | 10 §2, 12 §5 | CLOSED | DASH-02, AUD-02 | time-limited 4 h + audit; super_admin only |
 | `pwa.access` / install | Lead/FE | 10 §3.9 | CLOSED | PWA-01..05 | staff/student only; portal browser-only |
+| Nav derivation (permission vs menu) | Lead/FE | 10 UI-ADR-012; 12 §2.1 | CLOSED | RBAC-04, ROUTE-01 | 10 §2 allowlist wins; server sends nav ids; FE catalog only; permission alone never adds nav |
 | GPS permissions | PO | 09 §3; 03 §2.1 | CLOSED (post-GA) | — | No GA surface; change control required |
 
 **Permission → surface resolution (03 §2.1, no new permission):**
