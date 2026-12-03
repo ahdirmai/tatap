@@ -13,13 +13,13 @@
 1. Nyalakan tablet kiosk; aplikasi terbuka otomatis pada `/kiosk`.
 2. Pastikan **ikon gembok HTTPS** muncul dan indikator **Biometric Engine** hijau.
 3. Cek status lisensi: tidak ada banner merah/kuning.
-4. Lakukan satu scan uji dengan kartu uji; pastikan suara dan nama benar.
+4. Lakukan satu scan uji dengan kartu uji; pastikan kartu nama tampil benar dan TTS generik berbunyi tanpa menyebut nama/kelas.
 5. Jika kamera tidak muncul: pastikan sertifikat CA terpasang dan jam tablet benar.
 
 ### 1.2 Kedatangan (06:00–07:00)
 1. Siswa menatap kamera pada bingkai panduan (jarak 60–100 cm).
 2. Hasil:
-   - **Hijau** = hadir; nama, kelas, dan jam tampil; TTS menyapa.
+   - **Hijau** = hadir; nama, kelas, dan jam tampil (tanpa NISN); TTS menyapa secara generik tanpa menyebut nama/kelas.
    - **Kuning** = terlambat; poin dan catatan piket dibuat.
    - **Abu-abu** = wajah tidak dikenali; arahkan ke **Mode QR**.
    - **Merah** = indikasi spoof; minta siswa melepas penutup wajah dan ulangi.
@@ -96,6 +96,7 @@
 - Klik **Magic Link** pada WhatsApp (berlaku 24 jam, sekali pakai).
 - Lihat bukti kehadiran + foto (jika tersedia) dan ajukan izin/sakit dengan lampiran.
 - Berikan/mencabut consent biometrik melalui menu **Privasi**.
+- Permintaan ekspor/hapus data **dicatat** petugas; tidak ada SLA dan tidak ada penghapusan data sampai keputusan legal menetapkan cakupan hapus vs retensi (presensi 5 tahun ajaran, audit log 2 tahun). Jangan menjanjikan "data sudah dihapus".
 
 ### J. Super Admin (`super_admin`)
 - Hanya akses dukungan time-limited (maks. 4 jam) dengan persetujuan operator.

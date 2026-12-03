@@ -203,8 +203,8 @@ Pola reusable untuk layar data bervolume besar (T4) dan daftar operasional lain.
 | `DETECTING` | Bingkai putih, progres halus | — | 3 s → `IDLE` |
 | `LIVENESS` | Bingkai biru, "Kedipkan mata / hadap lurus" | Chime pendek | 5 s → `IDLE` |
 | `PROCESSING` | Bingkai netral, spinner minimal | — | 2 s → `ERROR` |
-| `MATCH` | Bingkai **hijau glossy**, kartu profil | TTS nama + kelas | 2 s → `IDLE` |
-| `LATE` | Bingkai **kuning amber**, badge "Terlambat" | TTS + nada peringatan | 2,5 s → `IDLE` |
+| `MATCH` | Bingkai **hijau glossy**, kartu profil | TTS generik (tanpa nama/kelas/NISN) | 2 s → `IDLE` |
+| `LATE` | Bingkai **kuning amber**, badge "Terlambat" | TTS generik + nada peringatan | 2,5 s → `IDLE` |
 | `NO_MATCH` | Bingkai netral, "Wajah belum dikenali" + tombol QR | Nada lembut | 2 s → `IDLE` |
 | `AMBIGUOUS` | Bingkai kuning, "Perlu konfirmasi petugas" (tanpa nama) | Nada perhatian | Menunggu petugas |
 | `SPOOF_SUSPECT` | Bingkai merah, "Gunakan wajah asli" | Nada peringatan | 2 s → `IDLE` |
@@ -213,6 +213,7 @@ Pola reusable untuk layar data bervolume besar (T4) dan daftar operasional lain.
 
 **Aturan penting:**
 - `AMBIGUOUS` **tidak** menampilkan nama kandidat di layar publik; detail hanya di layar petugas.
+- TTS **generik**: tidak menyebut nama, kelas, atau NISN. Kartu visual boleh menampilkan nama/kelas (10 K3), tetapi NISN tidak pernah dirender di kiosk.
 - `NO_MATCH`/`SPOOF_SUSPECT` tidak mencatat kehadiran.
 - TTS berjalan asinkron; keterlambatan TTS tidak menunda perubahan visual.
 - Saat offline: tidak ada pencocokan lokal; hasil selalu `OFFLINE_QUEUED`.

@@ -796,7 +796,7 @@ Autentikasi: service token statis (`BIOMETRIC_SERVICE_TOKEN`, dirotasi saat depl
 
 **Aturan consent & retensi terkait:**
 - Consent `BIOMETRIC` wajib aktif sebelum enrollment (`01 AC-20.1`, `08 PRIV-01`); pencabutan consent `BIOMETRIC` menghapus embedding aktif dan file sampel secara transaksional serta memblokir enrollment baru (`01 AC-20.2`, `08 PRIV-02`). Pencabutan consent `WA_NOTIFICATION` menghentikan pengiriman notifikasi WhatsApp baru.
-- Retensi arsip untuk event presensi (`5 tahun ajaran`) dan `audit_logs` (`2 tahun`) berlaku sesuai tabel di atas (arsip, bukan hapus langsung); kontrak v1.0 tidak menetapkan SLA 14 hari maupun mekanisme penghapusan DSR (*deletion safeguards*) atas catatan presensi dan audit log.
+- Retensi arsip untuk event presensi (`5 tahun ajaran`) dan `audit_logs` (`2 tahun`) berlaku sesuai tabel di atas (arsip, bukan hapus langsung); kontrak v1.0 tidak menetapkan SLA pemrosesan DSR maupun mekanisme penghapusan (*deletion safeguards*) atas catatan presensi dan audit log sampai keputusan legal.
 
 ---
 

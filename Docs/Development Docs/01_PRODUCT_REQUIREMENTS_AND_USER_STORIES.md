@@ -216,7 +216,7 @@ Sebagai Guru Piket/Kepala Sekolah, saya ingin mengoreksi presensi yang salah tan
 Sebagai Orang Tua, saya ingin memberi/mencabut consent biometrik dan notifikasi.
 - **AC-20.1** Enrollment wajah ditolak tanpa consent aktif.
 - **AC-20.2** Pencabutan consent menghapus embedding aktif dan menghentikan notifikasi WA.
-- **AC-20.3** Permintaan ekspor/hapus data diproses ≤ 14 hari dan tercatat di audit.
+- **AC-20.3** Permintaan ekspor/hapus data dicatat dan diaudit. Tidak ada SLA pemrosesan, dan **tidak ada penghapusan data** (termasuk presensi 5 tahun ajaran atau audit log 2 tahun) sampai keputusan legal menetapkan cakupan penghapusan vs retensi.
 
 ---
 
