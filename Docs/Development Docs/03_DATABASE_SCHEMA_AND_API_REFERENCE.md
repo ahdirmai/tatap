@@ -662,6 +662,8 @@ Satu sumber kebenaran untuk pemetaan fitur → peran. Matriks akses per fitur ad
 
 **Sesi anak dari Magic Link.** Token `magic_link_tokens` (hash, 24 jam, sekali pakai) hanya boleh ditukar satu kali di `POST /api/v1/portal/session` menjadi sesi server yang menyimpan `parent_user_id` (`user_id`), `student_id`, `purpose = PARENT_VIEW`, `token_id`, dan `expires_at` (tidak melebihi `magic_link_tokens.expires_at`). Sesi portal **tidak memiliki idle/absolute timeout tersendiri**: masa hidupnya mengikuti token Magic Link asal sampai `expires_at` atau logout (`POST /api/v1/portal/logout`). Setiap request O1–O4 mengambil `student_id` dari sesi server; `student_id` dari klien tidak pernah menjadi otoritas. Sesi berakhir saat logout, expiry token asal, token dicabut, atau akun nonaktif; tidak ada login permanen dan tidak ada akses lintas anak.
 
+**Surface baca kalender (D-02).** `GET /app/calendar` boleh dirender baca-saja untuk semua pemegang `calendar.view` (03 §2.1). `siswa` memakai sesi web biasa; `orang_tua` memakai sesi anak di atas — browser-only, tanpa install, dan `/app/calendar` adalah **satu-satunya** halaman `/app` yang diizinkan untuk sesi itu. Kalender bersifat school-wide dan tidak memuat data anak; seluruh kontrol tulis tetap `calendar.manage`.
+
 **Device HMAC.** Server harus memiliki secret yang dapat dipulihkan untuk menghitung HMAC, jadi `devices.secret_encrypted` menyimpan ciphertext `APP_KEY` (bukan hash satu arah). `POST /api/v1/kiosk/pair` menampilkan secret plaintext **sekali**; API admin tidak pernah mengembalikannya lagi. Rotasi mengganti ciphertext dan mencabut token lama secara atomik; revokasi (`is_active = false`) menghapus token dan request berikutnya `401` sebelum parsing/inference. Keduanya diaudit.
 
 **Status lisensi.** State diturunkan dari `school_settings` (tidak disimpan ganda):
@@ -816,6 +818,8 @@ Satu sumber kebenaran untuk pemetaan fitur → peran. Matriks akses per fitur ad
 | POST | `/api/v1/portal/logout` | portal session | `portal.view` | Akhiri sesi anak |
 
 > Pairing code disimpan sebagai hash di Valkey (TTL 10 menit, sekali pakai); `device_secret` ditampilkan sekali saat pairing dan disimpan terenkripsi di `devices.secret_encrypted`.
+>
+> **D-03 gap:** `POST /api/v1/documents` sudah menjadi endpoint pengajuan (surface T4 → `/app/documents`), tetapi request body/validasi/tipe dokumen belum ditetapkan di dokumen ini. Jangan mengarang field; tutup kontrak ini sebelum implementasi form.
 
 ### 4.2a `POST /api/v1/portal/session` — Portal Orang Tua (F-27)
 

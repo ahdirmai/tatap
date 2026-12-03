@@ -1,7 +1,8 @@
 # 13. Contract Decision Register (PLAT-00 / SPEC-01..08)
 **Proyek:** Smart School Gate & Academic Attendance System
-**Versi Dokumen:** 1.0 · **Tanggal:** 2026-12-03
+**Versi Dokumen:** 1.1 · **Tanggal:** 2026-12-03
 **Status:** Contract closure record — closed items are binding; blocked items stay blocked
+**Revisi 1.1 (2026-12-03):** D-02..D-06 diputuskan PO; status turunannya ditutup di register ini, 10, dan 12. Tidak ada layar, permission, role, atau tabel baru.
 **Pemilik:** Lead/PO · **Reviewer:** BE, FE, QA, DevOps
 
 > Dokumen ini mencatat setiap item SPEC-01..SPEC-08: pemilik, file/bagian kanonik, status, QA ID, dan bukti. Item berstatus **BLOCKED** tidak boleh diimplementasikan. Brief keputusan di §4 adalah satu paket untuk PO/CEO/legal/provider; jangan menebak jawabannya.
@@ -35,11 +36,11 @@
 | `gate.monitor` surfaces | Lead/FE | 10 §2, 12 §2 | CLOSED | MON-01, RBAC-03 | G1 read-only added to nav for kepala/wali/BK/operator; piket executes; satpam minimal |
 | `inval.manage` vs `inval.view` | Lead/PO | 03 §2.1 note; 10 T7 | CLOSED | RBAC-02 | wali/mapel/kepala read-only; operator/piket manage |
 | `master.view` read-only T4 | Lead/FE | 10 §3.2.1 J; 12 | CLOSED | RBAC-01 | write actions hidden + 403 |
-| `document.request` start surface | PO | — | BLOCKED-PO | DOC-02 | D-03 |
-| `calendar.view` surface (staff/student/parent) | PO | — | BLOCKED-PO | CAL-01 | D-02 |
-| `device.view` for satpam / kiosk diagnostic auth | PO/Lead | — | BLOCKED-PO | SEC-06..08 | D-04 |
-| `earlywarning.view` surface for kepala/BK | PO | — | BLOCKED-PO | EW-01 | D-05 |
-| M2 “Laporkan ke Piket/BK” vs `bolos.followup` | PO | — | BLOCKED-PO | BOLOS-01/02 | D-06 |
+| `document.request` start surface | PO | 10 §3.2.1; 12 §2/§4.8 | CLOSED | DOC-02 | D-03 (2026-12-03): T4 rail “Dokumen & Template WA” → “Ajukan dokumen” membuka `/app/documents`; payload `POST /api/v1/documents` belum didefinisikan (gap 03 §4.2) |
+| `calendar.view` surface (staff/student/parent) | PO | 10 §3.2 T6; 12 §2 | CLOSED | CAL-01 | D-02: `/app/calendar` read-only untuk semua peran 03 §2.1, termasuk `siswa` dan `orang_tua` |
+| `device.view` for satpam / kiosk diagnostic auth | PO/Lead | 10 §2; 12 §4.6 | CLOSED (restricted) | SEC-06..08 | D-04: tanpa surface satpam/diagnostik; T10 tetap read-only super/kepala/piket |
+| `earlywarning.view` surface for kepala/BK | PO | 10 §3.4 W2; 12 §2 | CLOSED | EW-01 | D-05: W2 school-wide read-only untuk kepala/BK |
+| M2 “Laporkan ke Piket/BK” vs `bolos.followup` | PO | 10 §3.5 M2; 12 §4.9 | CLOSED (no action) | BOLOS-01/02 | D-06: aksi disembunyikan; `bolos.followup` tetap piket/BK di B1 |
 | `profile.manage` surface | Lead/FE | 10 §2, `/app/profile` | CLOSED | AUTH-01 | app-shell profile drawer/modal, not a 40th screen |
 | `support.access` | Lead | 10 §2, 12 §5 | CLOSED | DASH-02, AUD-02 | time-limited 4 h + audit; super_admin only |
 | `pwa.access` / install | Lead/FE | 10 §3.9 | CLOSED | PWA-01..05 | staff/student only; portal browser-only |
@@ -55,11 +56,11 @@
 | `master.manage` | T4 CRUD/bulk/import/promote | CLOSED |
 | `master.view` | T4 read-only + drawer | CLOSED |
 | `calendar.manage` | T6 `/app/calendar` | CLOSED |
-| `calendar.view` | T6 read-only staff; S4/O1 card | BLOCKED-PO D-02 |
+| `calendar.view` | T6 `/app/calendar` read-only untuk semua pemegangnya (termasuk siswa/orang_tua) | CLOSED D-02 |
 | `inval.manage` | T7 manage | CLOSED |
 | `inval.view` | T7 read-only | CLOSED |
 | `device.manage` | T10 `/app/devices` + pairing | CLOSED |
-| `device.view` | T10 read-only (super/kepala/piket); satpam surface | BLOCKED-PO D-04 for satpam; rest CLOSED |
+| `device.view` | T10 read-only (super/kepala/piket); satpam tanpa surface | CLOSED D-04 (restricted) |
 | `license.manage` | T9 license card | CLOSED |
 | `backup.manage` | T9 backup card | CLOSED |
 | `audit.view` | T9 audit tab; G3 audit drawer | CLOSED |
@@ -80,16 +81,16 @@
 | `session.journal` | M3 owner/substitute | CLOSED |
 | `session.view` | M1/T4 drawer/P1 journal status | CLOSED |
 | `session.attend` | M2 | CLOSED |
-| `bolos.followup` | B1; M2 report action | D-06 for M2 report; B1 CLOSED |
+| `bolos.followup` | B1; aksi lapor M2 disembunyikan | CLOSED D-06 (no action) |
 | `bolos.view` | B1/M2/W2 | CLOSED |
 | `leave.approve` | W1 | CLOSED |
 | `leave.view` | W1 read-only for kepala/piket/BK/operator | CLOSED |
-| `earlywarning.view` | W2 for wali; kepala/BK | D-05 for kepala/BK; W2 CLOSED |
+| `earlywarning.view` | W2 wali; W2 school-wide read-only kepala/BK | CLOSED D-05 |
 | `report.export` | T8/W2/P1 | CLOSED |
 | `violation.manage` | B1 | CLOSED |
 | `violation.view` | B1; T4 read-only | CLOSED |
 | `sp.issue` | B1 | CLOSED |
-| `document.request` | `/app/documents` reserved | BLOCKED-PO D-03 |
+| `document.request` | T4 “Ajukan dokumen” → `/app/documents` | CLOSED D-03 |
 | `document.decide` | P2 | CLOSED |
 | `document.view` | P2/T4 | CLOSED |
 | `student.card` | S1 | CLOSED |
@@ -175,7 +176,7 @@
 | G1 “tandai ditindak” persistence | Lead/BE | 03 `late_handled_at/by`; 12 §3 | CLOSED | MON-01 | |
 | T1 license activation endpoint/surface | Lead/BE | 03 §4.2; 12 §2 | CLOSED | LICENSE-01/02 | |
 | Device rotate/revoke endpoint | Lead/BE | 03 §4.2; 12 §3 | CLOSED | SEC-06..08 | |
-| Pending document list endpoint | Lead/BE | 12 §3 `GET /api/v1/documents` | CLOSED | DOC-01, DOC-02 | start action still D-03 |
+| Pending document list endpoint | Lead/BE | 12 §3 `GET /api/v1/documents` | CLOSED | DOC-01, DOC-02 | start surface D-03 CLOSED (T4 action); `POST` payload still unspecified |
 | Adult-consented dataset gate | Legal/OPS | 08 §2 | BLOCKED-EXTERNAL | ACC-01, PAD-01 | D-09 |
 | GPS test IDs | QA | 09 §3; 08 §3.9 | CLOSED (post-GA) | — | |
 | No test marked pass before execution | QA | 08 header; §4 | CLOSED | — | |
@@ -237,6 +238,7 @@
 2. Only staff via T6 read-only; revoke `calendar.view` from siswa/orang_tua.
 3. A shared read-only calendar component in existing screens (no new screen).
 **Recommendation:** Option 1 without a new screen: T6 read-only for staff; S4/O1 card is a component of existing screens. **Risk:** adding a card changes S4/O1 scope; revoking permission changes 03. **Blocks:** BLK-FE-02, CAL-01 route coverage.
+**Decision (PO, 2026-12-03):** `/app/calendar` (T6) is read-only for **every** role holding `calendar.view` in 03 §2.1 — `kepala_sekolah`, `wali_kelas`, `guru_mapel`, `guru_piket`, `guru_bk`, `siswa`, `orang_tua`. `calendar.manage` (`operator_tu`) remains the only editor. No S4/O1 card and no new screen; `siswa` reaches it in the app shell and `orang_tua` through the existing child-scoped portal session (browser-only, no install, this is the only `/app` page for that session). BLK-FE-02 CLOSED.
 
 ### D-03 — `document.request` start surface (PO)
 **Question:** Which existing screen starts a document request for `operator_tu`, `wali_kelas`, `guru_mapel`, `guru_piket`, `guru_bk`?
@@ -245,6 +247,7 @@
 2. Action in T4 Documents rail for `master.view` holders; P2 stays approver-only.
 3. Action in W1 for wali; other roles use T4.
 **Recommendation:** Option 1, one shared page, no new screen. **Risk:** P2 is kepala’s approval surface; mixing request/approve needs clear separation and server checks. **Blocks:** DOC-02, FE document form.
+**Decision (PO, 2026-12-03):** Start control lives in the existing T4 workspace, not a new screen: rail “Dokumen & Template WA” → action “Ajukan dokumen” (visible only with `document.request`) opens the existing `/app/documents` page in request mode. No new route, permission, or screen. `POST /api/v1/documents` is the endpoint, but its request payload/validation is **not yet specified** in 03 §4.2 — remaining contract gap, not a surface decision. BLK-FE-03 CLOSED for surface.
 
 ### D-04 — Device view for satpam and kiosk diagnostic panel (PO/Lead)
 **Question:** How does `satpam` exercise `device.view`, and who may open K1/K8 diagnostic?
@@ -253,6 +256,7 @@
 2. Revoke `device.view` from satpam; diagnostic requires `kiosk.operate` via staff unlock.
 3. Add a read-only device card to K1 gated by a staff PIN.
 **Recommendation:** Option 1 (no new screen/permission; diagnostic is operational, read-only, PII-free). **Risk:** satpam sees device metadata; keep it to code/status/last-seen. **Blocks:** BLK-FE-04.
+**Decision (PO/Lead, 2026-12-03):** No satpam device diagnostics. `satpam` keeps `device.view` in 03 §2.1 but gets **no surface**: `/app/devices` remains T10 read-only for `super_admin`/`kepala_sekolah`/`guru_piket`, and K1/K8 diagnostics stay local kiosk tooling, not a satpam feature. No auth change, no new screen/permission. BLK-FE-04 CLOSED as won’t-build (restricted).
 
 ### D-05 — `earlywarning.view` surface for kepala/BK (PO)
 **Question:** Where do `kepala_sekolah` and `guru_bk` see early-warning data outside homeroom W2?
@@ -261,6 +265,7 @@
 2. P1 drill-down (kepala) and B1 radar (BK), reusing the same API.
 3. Remove `earlywarning.view` from kepala/BK.
 **Recommendation:** Option 2; no new screen. **Risk:** scope differences must be server-enforced. **Blocks:** EW-01 role coverage.
+**Decision (PO, 2026-12-03):** W2 `/app/early-warning` gets a **school-wide read-only mode** for `kepala_sekolah` and `guru_bk`. Wali keeps homeroom scope; row scope is server-enforced. No P1 drill-down, no B1 radar, no new screen. Export stays `report.export` (kepala only). BLK-FE-06e CLOSED.
 
 ### D-06 — M2 “Laporkan ke Piket/BK” (PO)
 **Question:** Does the M2 report action require `bolos.followup`, or is it a notification only?
@@ -269,6 +274,7 @@
 2. Require `bolos.followup`; hide action from guru_mapel/wali.
 3. Grant `bolos.followup` to guru_mapel/wali.
 **Recommendation:** Option 1 with an audited notification; follow-up mutation stays with piket/BK. **Risk:** notification spam; rate-limit and dedupe. **Blocks:** BLK-FE-06 item.
+**Decision (PO, 2026-12-03):** No action for now. M2 “Laporkan ke Piket/BK” is **hidden**; `bolos.followup` stays with `guru_piket`/`guru_bk` at B1, and no `session.attend` holder gets a report action. Re-enable only after a follow-up contract defines the permission, destination, and payload. BLK-FE-06c CLOSED as no action.
 
 ### D-07 — Cloud API provider enablement (EXTERNAL/PROVIDER)
 **Question:** Which school/provider account, phone number ID, approved templates, and opt-in evidence authorize the fallback?
@@ -298,7 +304,7 @@
 
 ## 5. Next Actions
 
-1. PO answers D-02..D-06; legal answers D-01/D-09; provider/CEO answers D-07/D-08.
-2. On answer, update 03/10/11/08 and this register in the same change.
+1. D-02..D-06 answered by PO on 2026-12-03 and closed above; legal answers D-01/D-09; provider/CEO answers D-07/D-08.
+2. Before implementing D-03, specify the `POST /api/v1/documents` request payload in 03 §4.2; the surface is already closed.
 3. QA executes only unblocked IDs; blocked IDs stay `[ ]`.
 4. DevOps closes SPEC-07 implementation items in 05/PLAT tasks; this register does not mark them passed.

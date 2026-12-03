@@ -1,6 +1,6 @@
 # 12. Route & API Map (SPEC-02)
 **Proyek:** Smart School Gate & Academic Attendance System
-**Versi Dokumen:** 1.0 · **Tanggal:** 2026-12-03 · **Status:** Approved contract — menggantikan label `proposed (SPEC-02 blocked)` di 10
+**Versi Dokumen:** 1.1 · **Tanggal:** 2026-12-03 · **Status:** Approved contract — menggantikan label `proposed (SPEC-02 blocked)` di 10; D-02..D-06 (2026-12-03) diterapkan
 **Pemilik:** Lead/PO · **Konsumen:** FE, BE, QA, DevOps
 
 > Dokumen ini adalah peta route halaman dan endpoint F-01..F-33. Permission mengikuti **03 §2.1** (satu-satunya sumber kebenaran); scope data mengikuti **11 §3**; layar mengikuti **10**. Dokumen ini tidak menambah permission, tabel, atau layar. Endpoint dengan kontrak request/response terperinci tetap di **03 §4**; endpoint lain di sini memakai schema 03 dan error envelope 03 §4.1.
@@ -11,7 +11,7 @@
 
 | Kelas route | Prefix | Auth | Catatan |
 | :--- | :--- | :--- | :--- |
-| Halaman staf/siswa (Inertia) | `/app/*` | Session + CSRF | PWA shell; cache hanya aset statis |
+| Halaman staf/siswa (Inertia) | `/app/*` | Session + CSRF | PWA shell; cache hanya aset statis. Pengecualian: `/app/calendar` read-only juga untuk sesi anak `orang_tua` (browser-only, tanpa install) |
 | Halaman portal orang tua | `/portal/*` | Sesi anak dari Magic Link | Browser-only; tanpa install prompt |
 | Kiosk | `/kiosk/*` | Device token + HMAC untuk API; halaman tanpa session | Service worker terpisah; tidak lewat tunnel |
 | API | `/api/v1/*` | Session, device, atau portal session | `Cache-Control: no-store` untuk data sensitif |
@@ -42,7 +42,7 @@
 | `/app/master/impor` | T3 (dari T4) | `master.import` | `import_batches` | DM-03, PERF-03, ROUTE-01 |
 | `/app/master/promosi` | T4 sub-route | `master.import` / `master.manage` | `student_profiles`, `classrooms` | DM-02, ROUTE-01 |
 | `/app/enrollment` | T5 | `enrollment.manage` / `enrollment.view` | `enrollment_reviews`, `face_embeddings` | ACC-02, PERF-04, PRIV-01 |
-| `/app/calendar` | T6 | `calendar.view` / `calendar.manage` | `academic_calendar` | CAL-01 |
+| `/app/calendar` | T6 | `calendar.view` (read-only, semua peran 03 §2.1) / `calendar.manage` (editor `operator_tu`) | `academic_calendar` | CAL-01 |
 | `/app/inval` | T7 | `inval.view` / `inval.manage` | `schedule_substitutions` | INVAL-01, RBAC-02 |
 | `/app/devices` | T10/F-06 | `device.view` / `device.manage` | `devices` | SEC-06..08 |
 | `/app/settings` | T9 | `school.settings` / `license.manage` / `backup.manage` / `audit.view` | `school_settings`, `audit_logs` | LICENSE, BACKUP, AUD-02 |
@@ -54,7 +54,7 @@
 | `/app/teaching/{session}/close` | M3 | `session.journal` + pemilik sesi | `teaching_sessions` | SESSION-01 |
 | `/app/leave` | W1 | `leave.view` / `leave.approve` | `leave_requests` | LEAVE-01 |
 | `/app/leave/new` | S3 | `leave.submit` | `leave_requests` | LEAVE-01 |
-| `/app/early-warning` | W2 | `earlywarning.view` | `attendance_days`, `violations` | EW-01 |
+| `/app/early-warning` | W2 | `earlywarning.view` (wali: kelas; kepala/BK: school-wide read-only) | `attendance_days`, `violations` | EW-01 |
 | `/app/discipline` | B1 | `violation.view` / `violation.manage` / `sp.issue` / `bolos.followup` | `violations`, `warning_letters` | SP-01, BOLOS-01 |
 | `/app/documents` | P2/T4 | `document.decide` / `document.request` / `document.view` | `document_requests` | DOC-01, DOC-02 |
 | `/app/reports` | T8 | `report.export` | agregat presensi | EXPORT-01, PERF-05 |
@@ -76,7 +76,7 @@ Server mengirim `nav: [{id, href, badge?}]` yang sudah diresolusi dari allowlist
 
 `operations`, `dashboard`, `master`, `enrollment`, `calendar`, `inval`, `reports`, `settings`, `devices`, `gate`, `gate-passes`, `corrections`, `teaching`, `leave`, `early-warning`, `discipline`, `documents`, `card`, `history`, `leave-new`, `kiosk`, `profile`.
 
-Aturan: permission bukan penambah nav (`report.export`/`leave.view`/`device.view`/`history.view`/`session.open`/`earlywarning.view`/`violation.view` hanya aksi atau tautan langsung); route tetap 404/403 tanpa izin; surface D-02..D-06 tidak boleh dikirim sampai disetujui.
+Aturan: permission bukan penambah nav (`report.export`/`leave.view`/`device.view`/`history.view`/`session.open`/`violation.view` hanya aksi atau tautan langsung). Pengecualian allowlist eksplisit D-02/D-05: nav `calendar` dirender untuk semua pemegang `calendar.view` (staff + `siswa`; `orang_tua` memakai tautan dari O1) dan nav `early-warning` untuk `wali_kelas`/`kepala_sekolah`/`guru_bk`. Route tetap 404/403 tanpa izin. Surface D-02..D-06 sudah disetujui 2026-12-03 (13 §4); tidak ada surface lain di luar itu.
 
 ---
 
@@ -128,8 +128,8 @@ Aturan: permission bukan penambah nav (`report.export`/`leave.view`/`device.view
 5. **Super admin:** hanya `/app/operations`, `/app/settings`, `/app/devices` (read-only `device.view`), dan `support.access` time-limited; tidak ada route Data Master harian.
 6. **Satpam:** `/kiosk`, `/app/gate` (read-only), `/app/gate-passes` (validasi). Tidak ada nilai/poin/rekap.
 7. **GPS:** route S2 dan `gps.*` tidak didaftarkan sampai change control 09 §4 disetujui.
-8. **Dokumen:** `/app/documents` dan `POST /api/v1/documents` dicadangkan untuk `document.request`, tetapi titik mulai/form pengajuan tetap **BLOCKED-PO** (13 D-03). Hanya bagian approval/riwayat P2 (`document.decide`/`document.view`) yang boleh dibangun sekarang.
-9. **Surface PO tertunda:** `/app/calendar` hanya untuk `calendar.manage` sampai D-02; `/app/devices` read-only untuk `device.view` di T10 (`super_admin`/`kepala_sekolah`/`guru_piket`) sampai D-04, dan surface `satpam` tetap diblokir; `/app/early-warning` hanya W2 (wali) sampai D-05; aksi “Laporkan ke Piket/BK” di M2 menunggu D-06. Read-only yang belum disetujui tidak boleh dirender.
+8. **Dokumen:** `/app/documents` adalah satu-satunya halaman pengajuan + approval/riwayat. Titik mulai D-03 ada di T4 rail “Dokumen & Template WA” → aksi “Ajukan dokumen” (`document.request`) yang membuka `/app/documents` mode pengajuan; bukan route/layar baru. Approval `document.decide` tetap P2. Endpoint `POST /api/v1/documents` sudah dipetakan, tetapi request payload/validasinya **belum didefinisikan** di 03 §4.2 — wajib ditutup sebelum implementasi form.
+9. **Surface PO (D-02..D-06, 2026-12-03):** `/app/calendar` read-only untuk semua pemegang `calendar.view` (termasuk `siswa`/`orang_tua`); `/app/early-warning` read-only school-wide untuk `kepala_sekolah`/`guru_bk`; `/app/devices` T10 read-only hanya `super_admin`/`kepala_sekolah`/`guru_piket` dan **tanpa** surface `satpam`/diagnostik; aksi “Laporkan ke Piket/BK” di M2 tidak dirender. Read-only tidak boleh merender kontrol tulis.
 
 ---
 
