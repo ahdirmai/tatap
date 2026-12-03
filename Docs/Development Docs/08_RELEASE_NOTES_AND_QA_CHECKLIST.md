@@ -96,7 +96,7 @@ Status di §3 tetap `[ ]` sampai record `PASS` ditautkan. Bukti `arm64` lokal ti
 
 ### 2.3 Gate Eksternal: Dataset Biometrik Dewasa
 
-`ACC-01`, `PAD-01`, `PAD-02`, dan jalur wajah `PERF-01` memerlukan subjek manusia dewasa. Dataset 50 dewasa × 5 kondisi **tidak boleh** dibangkitkan sintetis dan tidak boleh memakai wajah anak. Sebelum pengumpulan/pemakaian wajib ada: (a) consent tertulis/informed consent per subjek dengan tujuan, retensi, dan hak tarik; (b) persetujuan tertulis CEO/legal/DPO untuk penyimpanan biometrik terenkripsi di luar repo; (c) provenance + checksum + tanggal hapus; (d) lisensi model/PAD komersial yang disetujui. Tanpa (a)–(d), ID tersebut tetap `[ ]` dan dilaporkan `BLOCKED` (lihat §3.9), bukan gagal.
+`ACC-01`, `PAD-01`, `PAD-02`, dan jalur wajah `PERF-01` memerlukan subjek manusia dewasa. Dataset 50 dewasa × 5 kondisi **tidak boleh** dibangkitkan sintetis dan tidak boleh memakai wajah anak. Sebelum pengumpulan/pemakaian wajib ada: (a) consent tertulis/informed consent per subjek dengan tujuan, retensi, dan hak tarik; (b) persetujuan tertulis CEO/legal/DPO untuk penyimpanan biometrik terenkripsi di luar repo; (c) provenance + checksum + tanggal hapus; (d) lisensi model/PAD komersial yang disetujui. Tanpa (a)–(d), ID tersebut tetap `[ ]` dan dilaporkan `BLOCKED` (lihat §3.9), bukan gagal. `PERF-01` juga membutuhkan Mini PC N100 16 GB + tablet Android 10+ sebagai host/perangkat acuan; `ACC-01`/`ACC-02`/`PAD-01`/`PAD-02` membutuhkan model YuNet/SFace/PAD berlisensi yang checksum dan versinya disetujui. Bukti pada host/perangkat lain atau dataset sintetis tidak menggantikan gate ini.
 
 ---
 
@@ -120,6 +120,8 @@ Status di §3 tetap `[ ]` sampai record `PASS` ditautkan. Bukti `arm64` lokal ti
 | ACC-02 | Kualitas enrollment | Foto blur/ganda ditolak atau masuk review | 100 sampel rusak | [ ] |
 | PAD-01 | Foto layar HP, video replay, masker cetak | ≥ 95% ditolak; wajah asli ≥ 98% lolos | 50 serangan / 50 asli | [ ] |
 | PAD-02 | Ambiguous, `NO_MATCH`, dan `SPOOF_SUSPECT` (`03 §4.3`) | Hanya `MATCH` yang menulis event/presensi; `AMBIGUOUS` tidak mencatat dan meminta konfirmasi petugas/QR; `NO_MATCH`/`SPOOF_SUSPECT` tidak mencatat dan respons tanpa objek `user`/identitas kandidat | 20 kasus margin rendah + kasus `NO_MATCH`/`SPOOF_SUSPECT` | [ ] |
+| MODEL-01 | Manifest artefak model: provenance, lisensi, checksum, dimensi input/output, dan `model_version` untuk YuNet, SFace, dan PAD (`03 BIO-01`, `02 ADR-004/ADR-010`, `05 §3.2`) | Manifest cocok dengan artefak yang dirilis (checksum + lisensi + notice); `model_version = sface-2021dec`; startup dengan salah satu model dihapus, korup, checksum salah, atau versi embedding tidak kompatibel membuat `/health` melaporkan `model.loaded:false` + kode artefak (`missing_manifest`/`invalid_manifest`/`version_mismatch`/`missing_file`/`unreadable`/`checksum_mismatch`) dan `/health/ready` (Laravel) 503 tanpa inferensi/pencocokan; **0** bobot InsightFace non-komersial atau aset privat di repo/image | Verifikasi checksum manifest + startup container per model dihapus/korup + review inventaris lisensi | [ ] |
+| PIPE-01 | Pipeline preprocessing & inferensi deterministik (`03 BIO-03`, `02 ADR-004/ADR-010`): decode JPEG 256×256, YuNet + 5 landmark, align 112×112, SFace 128-d, quality, PAD, batas thread/semaphore `05 §8` | Output deterministik untuk model/versi yang dipin; decode error, no-face, multi-face, low-quality, spoof, dan service-unavailable mengembalikan outcome bertipe dan **tidak** menghasilkan embedding; PAD wajib ada untuk setiap kandidat match (missing/invalid PAD = gagal aman, bukan bypass); alignment dihitung server, bukan dari klien; jumlah thread inferensi dan semaphore tidak melebihi nilai `05 §8` | Unit test decode/no-face/multi-face/dimensi/missing-PAD + 100 sampel rusak/blur/duplikat (`ACC-02`) + 50 serangan/50 genuine (`PAD-01`) + inspeksi konfigurasi thread | [ ] |
 
 ### 3.3 Keamanan
 
@@ -147,6 +149,7 @@ Status di §3 tetap `[ ]` sampai record `PASS` ditautkan. Bukti `arm64` lokal ti
 | RBAC-04 | Denial server-side & batas row-scope lintas route (`11 §3`) | Request tanpa sesi → 401 (API)/redirect login; peran salah → 403; akun `is_active = false` → ditolak; pengguna multi-role hanya memperoleh union izin yang tetap dibatasi row-scope (rombel perwalian/jadwal diajar/diri sendiri/satu anak); pemisahan tugas `11 §6` berlaku (`operator_tu` izin/SP, `kepala_sekolah` master data, `guru_bk` enrollment, `satpam` nilai/poin/rekap); percobaan IDOR lintas kelas, siswa, atau anak mengembalikan 403/404 konsisten tanpa membocorkan keberadaan record; menyembunyikan tombol UI saja tidak dihitung lulus | [ ] |
 | SEC-09 | TLS internal CA, secure context kamera, header keamanan Caddy, & header `Cache-Control` (`G-TLS`, `02 ADR-008`, `05 §3.4`) | Tablet kiosk mempercayai root CA internal pada `https://tatap.sekolah.internal`, izin kamera (`getUserMedia`) aktif, HTTP polos ditolak; 8 header keamanan Caddy (`HSTS`, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `COOP`, `COEP`, `CORP`, `Permissions-Policy`) hadir 100%; `manifest.webmanifest`/`sw.js` mengirim `Cache-Control: no-cache` dan respons API/data siswa mengirim `Cache-Control: no-store` | [ ] |
 | LICENSE-03 | Fingerprint 2-dari-3 komponen (termasuk profil VPS) & ketahanan saat restore host baru (`F-07`, `US-04 AC-04.1`, `05 §1`) | Perubahan 1 dari 3 komponen (`product_uuid`, `machine-id`, serial disk) — termasuk profil VPS dengan `product_uuid` kosong/duplikat — tetap valid (2-dari-3 cocok); restore ke host baru dengan ≥ 2 komponen berubah masuk grace 14 hari tanpa memblokir pencatatan presensi *(prosedur re-issue vendor dicatat di §3.9)* | [ ] |
+| AUTH-01 | Autentikasi web staf/siswa, hashing password, sesi, & profil sendiri (`03 §2.2`, `03 §4.1`, `12 §2`/`§3`, `F-32`) | Login/logout staf/siswa memakai sesi Laravel server-side (idle 120 menit, absolut 12 jam); sesi kedaluwarsa → 401 tanpa membocorkan keberadaan akun; password disimpan sebagai Argon2id (`password_hash`), bukan plaintext/hash lemah; `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, dan `GET/PATCH /api/v1/me` hanya mengubah profil sendiri (`profile.manage`), IDOR/peran lain → 401/403; drawer profil bukan layar ke-40; orang tua memakai Magic Link tanpa password dan sesi portal berakhir saat token sumber kedaluwarsa/logout | [ ] |
 
 ### 3.4 Fungsional Akademik
 
@@ -161,16 +164,18 @@ Status di §3 tetap `[ ]` sampai record `PASS` ditautkan. Bukti `arm64` lokal ti
 | CORR-01 | Koreksi status hari ini (`US-19 AC-19.2/19.3`) | Tercatat before/after, alasan wajib, aktor, dan waktu di `attendance_corrections` + `audit_logs`; notifikasi ke orang tua terkirim bila status berubah (kanal mengikuti `notifications_outbox`) | [ ] |
 | CORR-02 | Koreksi > 7 hari oleh piket | Ditolak; hanya kepala sekolah | [ ] |
 | EXPORT-01 | Ekspor e-Rapor | Kolom sesuai template; 0 sel kosong salah | [ ] |
-| DOC-01 | Approve surat tugas/dispensasi (`US-06 AC-06.1/06.2`) | Pengajuan masuk antrean pending `P2` `kepala_sekolah` (endpoint daftar/riwayat dokumen menunggu peta route `SPEC-02`); approve/reject ber-audit; PDF terbit + QR verifikasi | [ ] |
+| DOC-01 | Approve surat tugas/dispensasi (`US-06 AC-06.1/06.2`) | Pengajuan masuk antrean pending `P2` `kepala_sekolah` (daftar/riwayat via `GET /api/v1/documents`; aksi mulai pengajuan D-03); approve/reject ber-audit; PDF terbit + QR verifikasi | [ ] |
 | DM-01 | Cari/filter 2.500 siswa | Hasil ≤ 500 ms; URL state shareable; ≤ 3 interaksi | [ ] |
 | DM-02 | Bulk assign 100 siswa ke rombel | Preview + audit; atomic; tidak ada partial/undo yang tidak aman | [ ] |
 | DM-03 | Impor 2.500 baris (`.xlsx` dan `.csv`) dengan 50 error (`US-02 AC-02.1/02.2/02.7`) | Kedua format diterima; laporan duplikasi NISN/NIP per baris dan baris gagal terunduh; progres job terlihat ≤ 1 detik; tidak ada partial import; ≤ 5 menit | [ ] |
 | DM-04 | Review kandidat data ganda | Side-by-side; skip/update/nonaktifkan dengan alasan + audit; tidak memindah FK otomatis | [ ] |
 | DM-05 | Keyboard/drawer data master | Fokus trap, Esc, Enter simpan, aria-live; lolos A11Y | [ ] |
-| DM-06 | Keunikan route & handoff `T3`/`T4` (`F-02`/`F-03`, `10 §3.2.1 G`) | Aksi impor dari `T4` membuka alur kanonik tunggal `T3` (`/master/impor`) dengan konteks entitas tanpa wizard kedua/layar ke-40; berpindah kembali ke `T4` mempertahankan banner progres job; peran tanpa `master.import` ditolak 403 server-side | [ ] |
+| DM-06 | Keunikan route & handoff `T3`/`T4` (`F-02`/`F-03`, `10 §3.2.1 G`) | Aksi impor dari `T4` membuka alur kanonik tunggal `T3` (`/app/master/impor`) dengan konteks entitas tanpa wizard kedua/layar ke-40; berpindah kembali ke `T4` mempertahankan banner progres job; peran tanpa `master.import` ditolak 403 server-side | [ ] |
+| ROUTE-01 | Keunikan peta route `F-01..F-33` & nav server-issued (`12 §2`–`§4`): hanya `/app/master/impor` sebagai wizard impor T3 yang dibuka dari T4, `/app/master/promosi` sub-route T4, dan `/app/profile` drawer/modal bukan layar ke-40 | Setiap fitur in-scope memetakan tepat satu route/halaman kanonik; tidak ada route impor kedua, wizard ke-40, route duplikat, atau route merge/hard-delete; nav berasal dari allowlist `10 §2` yang dikirim server, dan permission saja tidak menambah nav; route tanpa izin → 403/404; `/kiosk*` dan `/api/v1/kiosk*` tidak dipetakan Cloudflare Tunnel | [ ] |
 | DM-07 | Batch promote kenaikan kelas (`F-02`, `US-02 AC-02.3`, `10 §3.2.1 I`) | Pemetaan rombel tahun ajaran asal ke tujuan berjalan atomic 1 transaksi (rollback total bila gagal); daftar konflik tampil (tanpa rombel, nonaktif, nama duplikat, rombel belum dibuat); unduh mapping pra-commit tersedia; `student_profiles.classroom_id` terbarui tanpa menghapus/mengubah riwayat `attendance_days` maupun `audit_logs`; perubahan tercatat di `audit_logs`; peran tanpa `master.import`/`master.manage` → 403 | [ ] |
 | DM-08 | Data Health server-side, inline edit (Undo 10 dtk + konflik 409), & preferensi lokal vs URL (`F-03`, `US-02 AC-02.5/02.6/02.8`, `10 §3.2.1 B–E`) | Lima chip Data Health (potensi duplikat, tanpa rombel, guru tanpa jadwal, consent belum, enrollment) tampil sesuai izin dan klik chip memfilter tabel; angka dihitung server-side atas seluruh hasil filter, dihitung ulang setelah simpan/bulk/impor/promosi, dan chip 0 disembunyikan (semua 0 tampil "Data sehat"); inline edit hanya pada `full_name`/`phone_wa` dengan Undo 10 detik dan revert otomatis pada HTTP 409 (0 undo massal untuk bulk action); density, column chooser, urutan kolom, dan saved view pribadi tersimpan lokal (bukan di URL) | [ ] |
 | GATE-01 | State machine gerbang lengkap IN/OUT, re-entry, pulang cepat, & job harian (`F-10`/`F-11`, `03 §3.1/§3.2`, `03 §5`) | Scan IN ≤ `late_after_time` → `HADIR` (`ON_TIME`); IN > batas → `TERLAMBAT` (`LATE`, `late_minutes > 0`); IN kedua hari sama mencatat event tanpa mengubah `first_in_at`; OUT ≥ `dismissal_time` → `departure_status = NORMAL` (`day_status` tetap); OUT < `dismissal_time` tanpa pass → `departure_status = EARLY` + review (`day_status` tetap); `attendance:late-sweep` (07:30) memberi notifikasi piket tanpa menandai `ALPHA`; `attendance:close-day` (15:30) menandai `BELUM_HADIR` → `ALPHA` hanya pada `SCHOOL_DAY` (0 pada `HOLIDAY`) | [ ] |
+| GATE-02 | Idempotensi & keputusan exact match online (`03 BIO-04`, `03 §4.3`, `02 ADR-004/ADR-005/ADR-012`): top-2 per pengguna, threshold/margin dari `school_settings`, dan `client_event_id` duplikat | Hanya embedding aktif dengan `model_version` request yang dibandingkan melalui exact cosine (tanpa HNSW); tepat 2 kandidat; `MATCH` hanya jika top-1 ≥ threshold **dan** margin ≥ 0,060 (nilai settings, bukan konstanta kode); `AMBIGUOUS`/`NO_MATCH`/`SPOOF_SUSPECT` tidak menulis `gate_events`/`attendance_days`, respons tanpa identitas kandidat, dan percobaan ditolak mengikuti `AUD-01` (`gate_scan_attempts`, tanpa `user_id`/crop); `client_event_id` duplikat mengembalikan hasil event sebelumnya dan tetap 1 baris event; tulis `gate_events` + `attendance_days` atomik hanya untuk `MATCH`. Uji: threshold/margin sweep; 20 kasus margin rendah (`PAD-02`); request duplikat online; hitung baris sebelum/sesudah | [ ] |
 | INVAL-02 | Penugasan/pencabutan guru pengganti & deteksi konflik jadwal (`F-05`, `US-17 AC-17.1/17.3`, `T7`) | Penugasan pada `(schedule_id, date)` menolak guru pengganti dengan konflik jadwal di slot sama, hanya berlaku pada tanggal target, mencegah sesi ganda antara guru asli dan pengganti (1 baris `teaching_sessions`), dan pencabutan mengembalikan hak buka sesi ke guru asli | [ ] |
 | LEAVE-02 | Pengajuan izin (`S3`/`O2`), tolak wajib catatan, batal hari sama, & larangan self-approval (`F-19`/`F-26`, `US-07 AC-07.1/07.3`, `US-15 AC-15.4`, `11 §6 #2`) | Unggah 1 lampiran JPG/PNG/PDF ≤ 5 MB diterima (> 5 MB / tipe tidak sah ditolak); `W1` menampilkan pratinjau lampiran; penolakan tanpa `decision_note` ditolak; pembatalan approval pada hari sama mengembalikan status JP/harian dengan `attendance_corrections` + `audit_logs`; pemohon ditolak **403** saat mencoba menyetujui pengajuannya sendiri | [ ] |
 | EXPORT-02 | Filter ekspor e-Rapor, job antrean async > 1 rombel, & batas scope `wali_kelas` (`F-21`, `US-18 AC-18.1/18.2`, `T8`/`W2`) | Filter tahun ajaran, semester, dan rombel akurat; ekspor > 1 rombel dijalankan via antrean async tanpa memblokir HTTP worker; `wali_kelas` ditolak **403** saat meminta ekspor rombel di luar perwaliannya | [ ] |
@@ -195,6 +200,8 @@ Status di §3 tetap `[ ]` sampai record `PASS` ditautkan. Bukti `arm64` lokal ti
 | OFFLINE-03 | Clock skew 5 menit | Event `PROVISIONAL` + review | [ ] |
 | OFFLINE-04 | Antrean kiosk mencapai batas 500 event dan event berumur > 24 jam (`02 ADR-006`, `10 K8`) | Tepat 500 event dipertahankan di IndexedDB; event ke-501 menampilkan state "antrean penuh" tanpa menimpa/menghapus event lama diam-diam; event berumur > 24 jam ditandai kedaluwarsa dan tidak disinkronkan sebagai kehadiran final; crop dihapus dari IndexedDB setelah sync ACK sukses; layar offline tidak menampilkan nama/kelas/identitas | [ ] |
 | OFFLINE-05 | Batas payload `POST /api/v1/kiosk/sync-batch` (`03 §4.5`): ≤ 100 event / ≤ 8 MB, campuran `ACCEPTED`/`DUPLICATE`/`CONFLICT`, dan batch melewati batas | Batch > 100 event atau > 8 MB ditolak dengan error envelope; hasil per event sesuai kontrak; clock skew > 120 detik menghasilkan `PROVISIONAL`; retry tidak menggandakan dan tidak ada tulisan final parsial | [ ] |
+| OFFLINE-06 | Penyimpanan kiosk at-rest & kehilangan perangkat (`03 BIO-09`, `02 ADR-006`): full-disk encryption + PIN tablet, isi antrean, dan recovery operator | Tablet wajib full-disk encryption + PIN sebelum dipasangkan; IndexedDB hanya berisi crop + `direction` + `client_event_id` + `client_timestamp` (**0** nama/kelas/NISN/embedding/QR secret/status final); perangkat hilang dapat dicabut dan antrean lokal tidak dapat dibaca tanpa PIN/kunci OS; prosedur recovery operator terdokumentasi. Uji: inspeksi IndexedDB/storage; perangkat terkunci/revoked | [ ] |
+| CORR-03 | Review `PROVISIONAL`/`CONFLICT` di `G3` (`03 BIO-10`, `03 §4.5`, `02 ADR-012`, `10 G3`) | Event `PROVISIONAL`/`CONFLICT` tampil dengan crop, waktu klien/server, dan alasan; hanya peran berizin dapat accept/correct/reject; setiap aksi menulis `attendance_corrections` + `audit_logs` dengan aktor/alasan/before-after; event sumber tidak dihapus; tidak ada event provisional menjadi final tanpa aksi berizin; state `K8`/`K9` tidak membocorkan identitas. Uji: buat clock-skew & duplikat; review sebagai tiap peran | [ ] |
 | ML-01 | Privasi Magic Link tidak dikenal, rusak format, tidak valid, atau dicabut (`O3`, `F-27`) | Halaman `O3` dan respons API menampilkan status generik + langkah menghubungi TU sekolah; **0** PII anak/wali (nama, kelas, NISN, foto, riwayat, nama wali) di HTML, JSON, header, cache, maupun log; respons tidak membedakan token yang pernah ada | [ ] |
 | ML-02 | Privasi Magic Link kedaluwarsa (> 24 jam) & pemakaian ulang (`O3`, `F-27`) | Token melewati 24 jam ditolak pada `O3` tanpa PII; penukaran ulang token yang sudah `used_at` ditolak tanpa membuka sesi maupun menampilkan data anak | [ ] |
 | ML-03 | Isolasi lintas-anak Magic Link (`O1`–`O4`, `F-27`) | Token/sesi yang terikat pada Anak A menolak baca bukti (`O1`), pengajuan izin (`O2`), dan lihat/ubah consent (`O4`) untuk Anak B — termasuk bila wali yang sama terhubung ke > 1 anak di `student_guardians` dan parameter URL/body `student_id` dimanipulasi; tidak ada daftar siswa dan tidak ada login password permanen; request lintas-anak mengembalikan 403/404 generik tanpa membocorkan identitas/eksistensi anak lain | [ ] |
@@ -213,7 +220,8 @@ Status di §3 tetap `[ ]` sampai record `PASS` ditautkan. Bukti `arm64` lokal ti
 | PRIV-02 | Cabut consent | Embedding & sampel terhapus; WA berhenti | [ ] |
 | PRIV-03 | Purge capture > 30 hari | File hilang; `capture_path = NULL` | [ ] |
 | PRIV-04 | Batas retensi kanonik `03 §6` (yang memiliki timestamp skema): capture 30 hari, magic link 24 jam, payload mentah `webhook_events` 30 hari, payload sensitif `notifications_outbox` terkirim 90 hari, rotasi backup 90 hari, preservasi `audit_logs` < 2 tahun & presensi < 5 tahun ajaran | Job berjalan dengan jam deterministik tepat sebelum, pada, dan sesudah batas; 0 penghapusan prematur; payload sensitif outbox/webhook dibersihkan sambil mempertahankan status; `audit_logs` < 2 tahun dan presensi < 5 tahun ajaran tidak terhapus *(pemicu "lulus + 1 tahun" & DSR diblokir di §3.9)* | [ ] |
-| AUDIT-01 | Kelengkapan & sifat append-only `audit_logs` + antarmuka Audit `T9` (`F-08`, `10 T9`, `11 §6 #10`) | 100% aksi wajib audit (koreksi presensi, approval/tolak dokumen & izin, perubahan/void poin & SP, grant/revoke consent, lisensi, bulk/deaktivasi master, revoke device) menulis `audit_logs` lengkap (`actor_id`, `action`, `entity_type`, `entity_id`, `before`, `after`, `ip`, `created_at`) yang append-only (0 endpoint ubah/hapus); tab Audit `T9` mendukung filter tanggal/aktor & ekspor; `kepala_sekolah` hanya melihat tab Audit (read-only) di `T9` | [ ] |
+| AUD-02 | Kelengkapan & sifat append-only `audit_logs` + antarmuka Audit `T9` (`F-08`, `10 T9`, `11 §6 #10`) | 100% aksi wajib audit (koreksi presensi, approval/tolak dokumen & izin, perubahan/void poin & SP, grant/revoke consent, lisensi, bulk/deaktivasi master, revoke device) menulis `audit_logs` lengkap (`actor_id`, `action`, `entity_type`, `entity_id`, `before`, `after`, `ip`, `created_at`) yang append-only (0 endpoint ubah/hapus); tab Audit `T9` mendukung filter tanggal/aktor & ekspor; `kepala_sekolah` hanya melihat tab Audit (read-only) di `T9` | [ ] |
+| AUD-01 | Audit percobaan scan ditolak (`03 §2` `gate_scan_attempts`, `03 §4.3`–`4.5`, `SPEC-03`) | `NO_MATCH`, `AMBIGUOUS`, `SPOOF_SUSPECT`, `QR_EXPIRED`, `QR_REPLAY`, `INVALID_PAYLOAD`, dan `ACCOUNT_INACTIVE` ditulis ke `gate_scan_attempts` tanpa `user_id`, nama, crop, atau embedding; tidak mengubah `gate_events`/`attendance_days`; `client_event_id` unik dan idempoten; retensi 30 hari; query/UI tidak membocorkan identitas | [ ] |
 | BACKUP-01 | Restore ke host bersih | Row count kunci cocok; app sehat | [ ] |
 | BACKUP-02 | File backup di storage | Terenkripsi; tidak dapat dibaca tanpa key | [ ] |
 | BACKUP-03 | Kepatuhan RPO/RTO, salinan lokal 7 hari, & kebijakan retensi backup (`NFR-09`, `02 §0`, `05 §4.1/§4.2`) | Restore drill di host bersih selesai ≤ 4 jam (RTO) dari backup ≤ 24 jam (RPO); backup 23:00 menyimpan salinan lokal 7 hari di `storage/backups/`, rotasi remote 90 hari, tidak menyertakan folder capture 30 hari tanpa enkripsi, dan memicu alert bila umur backup > 26 jam | [ ] |
@@ -221,6 +229,7 @@ Status di §3 tetap `[ ]` sampai record `PASS` ditautkan. Bukti `arm64` lokal ti
 | OPS-02 | Uptime 7 hari jam sekolah (`05:30–17:00 WIB`) | ≥ 99,5% dengan interval probe & denominator menit operasional tercatat (gate terpisah dari pilot `UAT-01`) | [ ] |
 | OPS-03 | Disk 90% | Alert + purge otomatis | [ ] |
 | OPS-04 | Topologi Compose `linux/amd64`, isolasi port internal, hardening container, & token biometric (`G-STACK`, `02 §1`, `05 §2/§3.3/§7`, `QA-01`) | Image `tatap-app` & `tatap-biometric` berarsitektur `linux/amd64` berjalan sehat di Compose; scan port eksternal hanya menemukan `443/tcp` (`app`, `biometric`, `db`, `valkey`, `waha` 0 port publik); container non-root + `no-new-privileges`, `.env` mode `600`; `/v1/embed` menolak panggilan tanpa `BIOMETRIC_SERVICE_TOKEN` sah | [ ] |
+| SVC-01 | Kontrak internal Rust `POST /v1/embed` & `GET /health` (`03 BIO-02`, `03 §4.8`, `02 ADR-002`): service token, validasi content-type/dimensi/ukuran/decode sebelum inferensi, respons `embedding[128]`+quality+spoof+`model_version`+landmarks, timeout/concurrency, stateless | Tanpa token → 401; tipe/dimensi/ukuran/decode salah → error stabil tanpa inferensi; respons sukses memuat 128 dimensi + quality + spoof + versi + landmark tanpa path/stack trace; service tidak membuka koneksi PostgreSQL/Valkey dan tidak menyimpan sesi/payload; timeout dan konkurensi terbatas tidak mematikan proses; `/health` hanya mengekspos status/versi model. Uji: `cargo test` + smoke Compose; request tanpa token/malformed/oversized/corrupt/timeout; inspeksi koneksi & log | [ ] |
 | OPS-05 | Mode degradasi terkendali saat komponen gagal (`02 §4`) | (a) Biometric down / model gagal muat → `/health/ready` 503 & kiosk tampil "Mode QR" tanpa tulisan parsial; (b) PostgreSQL down → app tampil halaman maintenance (`X1`), kiosk antre IndexedDB provisional, 0 partial write; (c) Valkey down → QR fail-closed 503 (`QR-05`) & face verify tetap jalan best-effort; (d) Internet/tunnel down → kiosk LAN tetap normal & WA tertahan di outbox | [ ] |
 | OPS-06 | Ambang monitoring/alert (`05 §6`), redaksi log JSON 14 hari, & isolasi dashboard WAHA (`05 §6`, `QA-11`) | 10 sinyal alert `05 §6` (health 3×, p95 > 800 ms/15 mnt, queue > 500/5 mnt, disk > 85%, backup > 26 jam, lisensi < 30 hari, kiosk heartbeat > 5 mnt, WAHA `WORKING` false > 2 mnt, outbox > 5 mnt, 5xx > 1%/5 mnt) terpicu & pulih pada ambang; log JSON (rotasi 14 hari) berisi 0 embedding, token, `totp_secret`, atau API key WAHA; dashboard WAHA tidak dipublikasikan *(kanal alert non-WA saat WAHA mati diblokir di §3.9)* | [ ] |
 | ROLLBACK-01 | Rollback image setelah migrasi | App versi lama jalan; data tidak korup | [ ] |
@@ -255,6 +264,8 @@ Status di §3 tetap `[ ]` sampai record `PASS` ditautkan. Bukti `arm64` lokal ti
 | KIOSK-01 | **Keputusan pengguna — TTS publik kiosk tanpa identitas:** periksa audio `SpeechSynthesis` & teks `tts_message` pada `K3`, `K4`, `K7`, `DUPLICATE`, `K6`, `K5`, `K8`, dan `K9` | Ucapan maupun teks `tts_message` memuat **0** nama siswa, NISN/NIP, kelas, atau identitas personal lain — hanya status/arah/waktu netral atau instruksi umum; TTS berjalan asinkron tanpa menunda feedback visual dan fallback ke chime + teks bila voice `id-ID` tidak tersedia | [ ] |
 | KIOSK-02 | **Keputusan pengguna — kartu hasil kiosk tanpa NISN:** periksa teks tampil, atribut DOM, `aria-label`, ticker, TTS, dan payload tampilan pada `K3`, `K4`, `K6`, `K7`, `DUPLICATE`, `K5`, `K8`, dan `K9` | `NISN` / `identity_number` muncul **0 kali** di seluruh hasil kiosk; hanya identitas minimum yang diizinkan yang tampil pada state `MATCH`/`LATE`/`OUT`/`DUPLICATE`; state `K8` offline dan `K5` `AMBIGUOUS`/`SPOOF_SUSPECT` tidak menampilkan identitas siswa sama sekali | [ ] |
 | KIOSK-03 | Gate capture `K2` sebelum verifikasi (`04 §5.2`, `10 K2`): wajah tidak stabil/keluar frame, multi-wajah, terlalu jauh/dekat, dan liveness gagal | Tidak ada event/presensi sebelum capture valid; auto-capture hanya setelah wajah stabil ±300 ms; multi-wajah/terlalu jauh/dekat menampilkan state dan tidak memilih kandidat; liveness gagal → `SPOOF_SUSPECT` tanpa tulisan; timeout `DETECTING` 3 dtk / `LIVENESS` 5 dtk kembali `IDLE` | [ ] |
+| KIOSK-04 | State machine & capture kiosk `K1`–`K9` (`03 BIO-07`, `10 K1`–`K9`, `04 §5.2`): K1 ready, K2 capture, K3/K4 hasil, K5 no-match/ambiguous/spoof, K6 QR, K7 OUT, K8 offline, K9 gate pass; crop 256×256 JPEG ≤ 40 KB + UUID + timestamp; kamera ditolak/tidak ada; reduced motion/audio | Setiap state `K1`–`K9` dapat dicapai dan menampilkan state loading/error/duplikat yang benar; auto-capture hanya setelah wajah stabil ±300 ms; crop 256×256 JPEG ≤ 40 KB dengan `client_event_id` UUID dan `client_timestamp`; kamera ditolak/tidak ada/unsupported browser menampilkan instruksi dan **tidak** menulis event; tanpa scroll, target sentuh ≥ 64 px, arah IN/OUT jelas, reduced-motion & fallback audio non-blocking; `K5`/`K8` tidak menampilkan identitas. Panel diagnostik `K1`/`K8` tidak diuji sampai permission-nya ditetapkan (`BLK-FE-04`/D-04) | [ ] |
+| KIOSK-05 | Kontrak endpoint kiosk non-session (`03 BIO-05`, `03 §4.1`–`4.5`, `02 ADR-007`): `/api/v1/kiosk/config`, `/api/v1/kiosk/verify-face`, `/api/v1/kiosk/verify-qr`, `/api/v1/kiosk/sync-batch`, `/api/v1/kiosk/passes/validate` | Semua endpoint kiosk bekerja tanpa session/CSRF web; `/api/v1/kiosk/sync-batch` hanya menerima event `FACE_REC` dan mengembalikan `ACCEPTED`/`DUPLICATE`/`CONFLICT` per item; error memakai envelope + `request_id`; log tidak memuat crop, embedding, TOTP/device secret, pairing code, atau token; respons gagal tidak memuat identitas | [ ] |
 
 ### 3.9 Blocker Kontrak Terbuka & Catatan Scope
 
@@ -262,19 +273,17 @@ Perilaku yang kontrak kanoniknya belum ditetapkan **tidak** ditambahkan sebagai 
 
 | Area / Gate | Blocker | Syarat sebelum ID uji ditambahkan / dijalankan |
 | :--- | :--- | :--- |
-| DSR Export & Delete (`SPEC-03`, `SPEC-05`, `US-20`) | `03` belum punya skema/route/otorisasi DSR; SLA 14 hari pada `01 AC-20.3` tidak didukung dan **dihapus dari cakupan uji**; **safeguard penghapusan data terblokir oleh keputusan CEO/legal yang wajib ada** mengenai benturan hak hapus vs retensi presensi 5 tahun ajaran dan audit log 2 tahun | Keputusan tertulis CEO/legal soal scope hapus & pengecualian retensi + kontrak skema/route DSR di `03` + ketetapan SLA PO |
-| Audit percobaan kiosk ditolak (`SPEC-03`) | `03` `gate_events.user_id NOT NULL` tidak dapat menyimpan percobaan `NO_MATCH`, `AMBIGUOUS`, `SPOOF_SUSPECT`, atau QR gagal tanpa melanggar constraint atau membuat ID palsu | `03` menetapkan skema/tabel audit percobaan ditolak tanpa PII/biometrik mentah |
-| Fallback WAHA → Cloud API & status outbox (`SPEC-04`, `COM-01`, `COM-03`) | Status terminal `FAILED` vs `DEAD`, pemicu fallback WAHA → Cloud API resmi, aturan template/opt-in fallback, dan kontrak signature webhook Cloud API (berbeda dari HMAC-SHA512 WAHA) belum ditetapkan di `02`/`03` | `02`/`03` menetapkan transisi status outbox, trigger fallback, dan verifikasi webhook Cloud API |
-| Celah permission-tanpa-surface (`SPEC-01`) | (1) `document.request` belum punya layar pengajuan di `10`; (2) `T10` visibilitas `super_admin` & sesi dukungan ≤ 4 jam (`support.access`) belum punya kontrak skema/surface konsisten; (3) batas `P2` vs `W1` untuk `leave_requests`, surface `leave.view`/`calendar.view` (non-operator & siswa/ortu)/`device.view`/`earlywarning.view` (`kepala_sekolah`/`guru_bk`), `session.journal` pada `wali_kelas`, otorisasi panel diagnostik read-only kiosk `K1`/`K8`, enforcement `pwa.access`, serta celah koreksi hari ke-1 s.d. ke-7 (`01 AC-19.1`) belum ditutup | Lead/PO menyelaraskan `03 §2.1`, `10`, dan `11` pada seluruh item `SPEC-01` |
-| Check-in wajah sesi guru & peta route lengkap (`SPEC-02`, `SPEC-04`) | `03 §4.6` `POST /api/v1/teacher/sessions/open` belum membawa payload crop wajah/QR dan auth kiosk terpisah dari sesi guru; peta route penuh `/app/*` untuk `F-01..F-33` dan endpoint penerbitan QR `S1` belum dipublikasikan di `03` | `03`/`10` menerbitkan peta route lengkap dan kontrak check-in sesi guru |
-| Retensi "lulus + 1 tahun", expiry Gate Pass, ambang SP, & semantik workflow (`SPEC-03`, `SPEC-04`, `ENG-01`) | (1) `users`/`student_profiles` belum punya `graduated_at` untuk purge embedding/foto lulus + 1 tahun; (2) mekanisme transisi otomatis `EXPIRED` Gate Pass (job vs lazy); (3) ambang poin SP 1–3, konflik peran approval SP tingkat lanjut (`01 §2` `kepala_sekolah` vs `03 §2.1`/`11 §4` hanya `guru_bk`), & namespace global `verification_code` (`warning_letters` vs `document_requests`); (4) kontrak sesi anak pasca-penukaran Magic Link (`SPEC-05`); (5) persistensi job impor/review enrollment & ambang duplikat wajah antar-siswa (`AC-03.4`), monotonic `last_seen_at` lisensi, pemetaan enum `academic_calendar`, kesegaran cache dashboard 60 dtk vs badge > 15 dtk, definisi "alpha 2 hari berturut-turut" melintasi libur, transisi konflik scan gerbang di hari izin disetujui (`04 §6.2`), waktu muncul kartu install PWA (`10 §3.9` "setelah login" vs `04 §11.3` "setelah 2 sesi"), dan tujuan QR fisik kartu CR80 | `03` dan dokumen terkait menutup kontrak persistensi/workflow tersebut |
+| DSR Export & Delete (`SPEC-03`, `SPEC-05`, `US-20`) | Ekspor & penyimpanan DSR (`data_subject_requests`, `03 §2/§6`) sudah ditutup di `13`; **penghapusan data tetap `BLOCKED-LEGAL` (D-01)** karena benturan hak hapus vs retensi presensi 5 tahun ajaran dan audit 2 tahun. SLA 14 hari `01 AC-20.3` tetap di luar cakupan uji | Keputusan tertulis CEO/legal (D-01) soal scope hapus & pengecualian retensi; sampai itu tidak ada ID uji hapus DSR |
+| Audit percobaan kiosk ditolak (`SPEC-03`) | Kontrak ditutup: `03` kanonik memuat `gate_scan_attempts` (tanpa `user_id`/crop) dan `13` menutup `AUD-01`; implementasi migrasi/kode & eksekusi uji belum dijalankan, sehingga `AUD-01` tetap `[ ]` | Jalankan migrasi + kode lalu uji `AUD-01`; tidak ada blocker kontrak |
+| Fallback WAHA → Cloud API & status outbox (`SPEC-04`, `COM-01`, `COM-03`) | Kontrak transisi outbox (`FAILED`, tanpa `DEAD`), pemicu fallback, dan verifikasi webhook Cloud API ditutup di `03 §4.1` (`CLOSED-CONDITIONAL`); eksekusi fallback menunggu akun provider, template, dan bukti opt-in (D-07, eksternal) | Provider/PO menyediakan akun, template, dan bukti opt-in; sampai itu fallback Cloud API tidak dijalankan |
+| Surface permission D-02..D-06 (`SPEC-01`) | Masih terbuka: (1) `calendar.view` surface (D-02); (2) `document.request` start surface (D-03); (3) `device.view` satpam & auth panel diagnostik (D-04); (4) `earlywarning.view` kepala/BK (D-05); (5) aksi lapor M2 vs `bolos.followup` (D-06). `support.access`, `pwa.access`, `session.journal` M3, visibilitas `T10`, dan koreksi hari ke-1..7 sudah ditutup di `13` | PO menjawab D-02..D-06; `03`/`10`/`11` diselaraskan sebelum surface dikirim |
+| Retensi "lulus + 1 tahun" & ambang SP (`SPEC-03`, `SPEC-04`, `ENG-01`) | (1) `users`/`student_profiles` belum punya `graduated_at` untuk purge embedding/foto lulus + 1 tahun; (2) ambang poin SP 1–3 & konflik peran approval SP tingkat lanjut (`01 §2` `kepala_sekolah` vs `03 §2.1`/`11 §4` hanya `guru_bk`); (3) definisi "alpha 2 hari berturut-turut" melintasi libur & transisi konflik scan gerbang di hari izin disetujui (`04 §6.2`); (4) ambang duplikat wajah antar-siswa (`AC-03.4`) | `03`/`04` menutup kontrak retensi & ambang tersebut |
 | Deployment, pemulihan, & alerting non-WA (`SPEC-07`) | (1) Pipeline build/uji `linux/amd64`, kebijakan provenance/signing image yang disetujui Lead, & NTP/timezone; (2) prosedur & alert renewal CA internal Caddy + re-trust tablet; (3) daftar final tabel inti untuk asersi row count `BACKUP-01`/`BACKUP-03`, keputusan backup terenkripsi vs re-pair `waha/sessions`, dan prosedur vendor re-issue lisensi pasca-restore pada fingerprint baru (`LICENSE-03`); (4) prosedur drain antrean & maintenance window migrasi (`ROLLBACK-01`); (5) kanal alert operasional resmi ketika WAHA mati (karena `05 §6` menyebut alert WA) | DevOps/Lead menetapkan kontrak `SPEC-07` pada `05` dan prosedur `DO-02..11` |
 | Kalibrasi biometrik, model PAD, & keputusan ACC-01 (`SPEC-08`) | Ambang cosine `0,450`, margin `0,060`, dan threshold skor PAD masih placeholder sampai kalibrasi Sprint 0; pemilihan bobot model PAD komersial & provenance/consent tertulis dataset wajib ditetapkan; bila `ACC-01` gagal, klaim rilis terblokir sampai keputusan tertulis CEO/PO (turunkan klaim akurasi vs lisensi model komersial) | QA/BE/CEO mencatat hasil kalibrasi Sprint 0, inventaris model/consent, dan keputusan `ACC-01` |
-| **Gate eksternal** dataset biometrik dewasa (`SPEC-06`, `SPEC-08`, §2.3) | `ACC-01`, `PAD-01`, `PAD-02`, dan jalur wajah `PERF-01` membutuhkan 50 subjek dewasa × 5 kondisi dengan consent tertulis, persetujuan CEO/legal/DPO untuk penyimpanan terenkripsi di luar repo, provenance/checksum/tanggal hapus, dan lisensi model/PAD komersial. Dilarang memakai data biometrik anak atau data siswa nyata; dataset sintetis tidak menggantikan validasi FAR/FRR | Persetujuan tertulis (a)–(d) pada §2.3 diterima QA sebelum koleksi/pemakaian; sampai itu ID terkait dilaporkan `BLOCKED`, bukan `PASS`/`FAIL` |
+| **Gate eksternal** dataset, model, & host biometrik (`SPEC-06`, `SPEC-08`, §2.3) | `ACC-01`, `PAD-01`, `PAD-02`, dan jalur wajah `PERF-01` membutuhkan 50 subjek dewasa × 5 kondisi dengan consent tertulis, persetujuan CEO/legal/DPO untuk penyimpanan terenkripsi di luar repo, provenance/checksum/tanggal hapus, dan lisensi model/PAD komersial. `PERF-01` juga membutuhkan Mini PC N100 16 GB + tablet Android 10+ acuan; `MODEL-01`/`PIPE-01` membutuhkan artefak YuNet/SFace/PAD final beserta checksum, notice, dan `model_version`. Dilarang memakai data biometrik anak atau data siswa nyata; dataset sintetis tidak menggantikan validasi FAR/FRR | Persetujuan tertulis (a)–(d) pada §2.3, inventaris artefak model/PAD final, dan host N100/tablet acuan tersedia serta dicatat QA; sampai itu ID terkait dilaporkan `BLOCKED`, bukan `PASS`/`FAIL` |
 | Matriks 5 template cetak (`SPEC-01`, `10`) | `PRINT-01` menyebut lima template dan ukuran (A4 portrait, 80 mm, CR80 85,6 × 54 mm, A4 landscape), tetapi `10` hanya memuat satu baris DoD "Cetak 5 template lulus uji A4/80mm/CR80" dan tidak mengenumerasi template, orientasi, margin, atau QR per template | UIUX/PO menerbitkan matriks cetak kanonik di `10`; sampai itu `PRINT-01` tidak boleh dieksekusi/diklaim lulus |
-| Aktivasi lisensi `T1` (`SPEC-01`, `SPEC-07`) | `10 T1` memiliki state aktivasi (unggah file lisensi, sukses/gagal), tetapi `03 §4.2` tidak memuat endpoint aktivasi dan `02 ADR-009`/`05 §3.7` tidak menetapkan kontrak unggah/aktivasi | Lead/BE menetapkan permukaan + endpoint aktivasi; sampai itu state aktivasi tidak memiliki ID uji |
-| Aksi `G1` "tandai ditindak" (`SPEC-02`) | `10 G1` menyebut aksi "tandai ditindak", tetapi `03` tidak memiliki field/route status tindak lanjut; `MON-01` baru mencakup `late_reason` | `03` menetapkan field/route tindak lanjut atau `10` menghapus aksi; sampai itu tidak ada ID uji untuk aksi tersebut |
-| Endpoint/surface revoke & rotasi device (`SPEC-02`, `SEC-08`, `SEC-10`) | `03` menetapkan perilaku pencabutan/rotasi dan kolom `devices.is_active`/`secret_encrypted`, tetapi `03 §4.2` tidak memuat method/path revoke atau rotate; `10` hanya menyebut nonaktifkan perangkat di rail T4 dan pairing di K1/T10 | Tech Lead menerbitkan endpoint/surface revoke & rotate; `SEC-08`/`SEC-10` tetap `[ ]` sampai dapat dieksekusi |
+
+**Kontrak tertutup, implementasi belum dijalankan:** TOTP QR server-side (`QR-04`), check-in wajah sesi guru (`SESSION-01`), peta route penuh `F-01..F-33` (`ROUTE-01`), revoke/rotate device (`SEC-08`/`SEC-10`), aktivasi lisensi `T1` (`LICENSE-01`/`02`), dan aksi G1 "tandai ditindak" (`MON-01`) sudah ditutup di `03`/`12`/`13`. Item-item ini bukan blocker kontrak lagi, tetapi implementasi/uji belum dijalankan sehingga seluruh ID tetap `[ ]` dan belum P0.
 
 **Catatan scope:** GPS self-attendance (`F-25`/`S2`) adalah **post-GA** (`09 §3`) dan tidak memiliki skenario uji v1.0.0-GA. `Docs/Prototype/*` bersifat simulasi dan **tidak pernah** menjadi bukti QA (catatan: prototype `mobile.js` menampilkan teks draft offline yang bertentangan dengan kontrak network-only `04 §11.5`/`10 §3.9`, dan prototype `parent.js` menampilkan teks SLA 14 hari yang diabaikan).
 
@@ -286,7 +295,7 @@ Perilaku yang kontrak kanoniknya belum ditetapkan **tidak** ditambahkan sebagai 
 Rilis `v1.0.0-GA` hanya boleh dikirim bila **semua item P0 berikut lulus dengan bukti terverifikasi**:
 - `PERF-01`, `PERF-02`, `ACC-01`, `PAD-01`, `SEC-01`, `SEC-02`, `SEC-05`, `QR-01`, `QR-02`, `LICENSE-01`, `BOLOS-01`, `OFFLINE-01`, `WA-01`, `WA-04`, `WA-05`, `PWA-01`, `PWA-02`, `DM-01`, `DM-02`, `DM-03`, `DM-04`, `PRIV-01`, `PRIV-02`, `BACKUP-01`, `OPS-01`.
 
-> ID baru di §3 (termasuk `SPEC-06`, `SEC-10`, `KIOSK-03`) belum ditetapkan sebagai P0; release owner meninjau dan menetapkan perubahan daftar P0 pada §4.1 setelah kontrak `PLAT-00` diterima.
+> ID di §3 yang belum P0 (termasuk `SPEC-06`, `SEC-10`, `KIOSK-03`, `AUD-01`, `AUTH-01`, `AUD-02`, `ROUTE-01`, serta `MODEL-01`, `PIPE-01`, `SVC-01`, `GATE-02`, `KIOSK-04`/`05`, `OFFLINE-06`, `CORR-03`) tetap `[ ]` dan belum ditetapkan sebagai P0; release owner meninjau dan menetapkan perubahan daftar P0 pada §4.1 setelah kontrak `PLAT-00` diterima.
 
 ### 4.2 Syarat Rilis & Pemisahan Gate
 1. Tidak ada defect terbuka severity **Critical/High**.
@@ -312,8 +321,8 @@ Rilis `v1.0.0-GA` hanya boleh dikirim bila **semua item P0 berikut lulus dengan 
 | NFR-03 availability | `OPS-01`, `OPS-02`, `OPS-05` |
 | NFR-04 akurasi | `ACC-01`, `ACC-02` *(duplikat antar-siswa diblokir §3.9)* |
 | NFR-05 anti-spoof | `PAD-01`, `PAD-02`, `KIOSK-03` |
-| NFR-06 keamanan | `SEC-01`..`10`, `RBAC-01`..`04`, `QR-01`..`05` |
-| NFR-07 privasi | `PRIV-01`..`04`, `AUDIT-01`, `ML-01`..`03`, `KIOSK-01`..`02` *(DSR & lulus+1 thn diblokir §3.9)* |
+| NFR-06 keamanan | `SEC-01`..`10`, `RBAC-01`..`04`, `QR-01`..`05`, `AUTH-01` |
+| NFR-07 privasi | `PRIV-01`..`04`, `AUD-02`, `ML-01`..`03`, `KIOSK-01`..`02` *(DSR & lulus+1 thn diblokir §3.9)* |
 | NFR-08 offline | `OFFLINE-01`..`05` |
 | NFR-09 backup | `BACKUP-01`..`03`, `ROLLBACK-01` |
 | NFR-10 lisensi | `LICENSE-01`..`03` |
@@ -321,69 +330,69 @@ Rilis `v1.0.0-GA` hanya boleh dikirim bila **semua item P0 berikut lulus dengan 
 | NFR-12 kompatibilitas | `COMPAT-01` |
 | NFR-13 PWA | `PWA-01`..`06` |
 | NFR-14 gateway WA | `WA-01`..`06` *(fallback Cloud API diblokir §3.9)* |
-| NFR-15 Data Master UX | `DM-01`..`08`, `PERF-03` |
+| NFR-15 Data Master UX | `DM-01`..`08`, `PERF-03`, `ROUTE-01` |
 
 ### 5.2 User Story (`01 §4`, `US-01`..`US-20`) → Test ID
 
 | User Story | Ringkasan & AC | Test ID |
 | :--- | :--- | :--- |
 | US-01 | Setup Wizard & White-Label (`AC-01.1`–`01.4`) | `SETUP-01`..`03`, `PRINT-01`, `UX-04` |
-| US-02 | Impor Dapodik, Workspace Data Master, & Kenaikan Kelas (`AC-02.1`–`02.8`) | `PERF-03`, `DM-01`..`08`, `RBAC-01`, `UX-04` |
+| US-02 | Impor Dapodik, Workspace Data Master, & Kenaikan Kelas (`AC-02.1`–`02.8`) | `PERF-03`, `DM-01`..`08`, `ROUTE-01`, `RBAC-01`, `UX-04` |
 | US-03 | Batch Face Enrollment (`AC-03.1`–`03.4`) | `PERF-04`, `ACC-02`, `PRIV-01`, `UX-04` *(AC-03.4 ambang duplikat diblokir §3.9)* |
-| US-04 | Lisensi Fingerprint & Backup (`AC-04.1`–`04.4`) | `LICENSE-01`..`03`, `BACKUP-01`..`03` *(monotonic/re-issue diblokir §3.9)* |
+| US-04 | Lisensi Fingerprint & Backup (`AC-04.1`–`04.4`) | `LICENSE-01`..`03`, `BACKUP-01`..`03` *(prosedur re-issue §3.9)* |
 | US-05 | Executive Bento Dashboard (`AC-05.1`–`05.3`) | `DASH-01`, `PRINT-01`, `UX-04` |
-| US-06 | Approval & Verifikasi Dokumen (`AC-06.1`–`06.3`) | `DOC-01`, `PRINT-01`..`02`, `AUDIT-01` *(`document.request` diblokir §3.9)* |
-| US-07 | Monitoring Rombel & Verifikasi Izin (`AC-07.1`–`07.3`) | `LEAVE-01`, `LEAVE-02`, `AUDIT-01`, `UX-04` |
+| US-06 | Approval & Verifikasi Dokumen (`AC-06.1`–`06.3`) | `DOC-01`, `PRINT-01`..`02`, `AUD-02` *(`document.request` diblokir §3.9)* |
+| US-07 | Monitoring Rombel & Verifikasi Izin (`AC-07.1`–`07.3`) | `LEAVE-01`, `LEAVE-02`, `AUD-02`, `UX-04` |
 | US-08 | Rekap Rapor & Early Warning (`AC-08.1`–`08.2`) | `EW-01`, `EXPORT-01`, `EXPORT-02`, `PRINT-01`, `UX-04` |
-| US-09 | Presensi Diri & Buka Sesi JP (`AC-09.1`–`09.2`) | `SESSION-01`, `SESSION-02`, `ATT-01` *(check-in wajah guru diblokir §3.9)* |
+| US-09 | Presensi Diri & Buka Sesi JP (`AC-09.1`–`09.2`) | `SESSION-01`, `SESSION-02`, `ATT-01` |
 | US-10 | Deteksi Bolos Jam Tengah (`AC-10.1`–`10.3`) | `BOLOS-01`, `BOLOS-02`, `ATT-01`, `SP-01` |
 | US-11 | Kiosk Face Recognition (`AC-11.1`–`11.4`) | `PERF-01`..`02`, `ACC-01`, `PAD-01`..`02`, `SEC-01`, `SEC-09`, `GATE-01`, `MON-01`, `OFFLINE-01`..`05`, `KIOSK-01`..`03`, `UX-01`..`04` |
 | US-12 | Gate Pass Izin Keluar (`AC-12.1`–`12.3`) | `GATEPASS-01`..`03`, `BOLOS-02`, `PRINT-01`, `UX-04` |
-| US-13 | Poin Pelanggaran & Generator SP (`AC-13.1`–`13.3`) | `SP-01`, `HIST-01`, `PRINT-01`..`02`, `AUDIT-01` *(ambang SP diblokir §3.9)* |
+| US-13 | Poin Pelanggaran & Generator SP (`AC-13.1`–`13.3`) | `SP-01`, `HIST-01`, `PRINT-01`..`02`, `AUD-02` *(ambang SP diblokir §3.9)* |
 | US-14 | Dynamic QR (`AC-14.1`–`14.2`) & GPS opsional (`AC-14.3`) | `QR-01`..`05`, `HIST-01`, `PRINT-01`; `AC-14.3` → **Post-GA (di luar v1.0 GA per `09 §3`)** |
 | US-15 | Notifikasi WA & Magic Link (`AC-15.1`–`15.5`) | `WA-01`..`06`, `ML-01`..`03`, `LEAVE-02` *(Cloud API fallback diblokir §3.9)* |
-| US-16 | Kalender Akademik & Shift Jam (`AC-16.1`–`16.3`) | `CAL-01`, `UX-04` *(mapping enum & surface baca diblokir §3.9)* |
+| US-16 | Kalender Akademik & Shift Jam (`AC-16.1`–`16.3`) | `CAL-01`, `UX-04` *(surface baca D-02 di §3.9)* |
 | US-17 | Penugasan Guru Pengganti / Inval (`AC-17.1`–`17.3`) | `INVAL-01`, `INVAL-02`, `RBAC-02`, `UX-04` |
 | US-18 | Ekspor Rekap Siap e-Rapor (`AC-18.1`–`18.2`) | `EXPORT-01`, `EXPORT-02`, `PERF-05`, `UX-04` |
-| US-19 | Koreksi Presensi Ber-audit (`AC-19.1`–`19.3`) | `CORR-01`, `CORR-02`, `OFFLINE-03`, `AUDIT-01` *(hari ke-1..7 diblokir §3.9)* |
-| US-20 | Consent & Hak Subjek Data (`AC-20.1`–`20.3`) | `PRIV-01`..`04`, `AUDIT-01` *(AC-20.3 DSR & lulus+1 thn diblokir §3.9)* |
+| US-19 | Koreksi Presensi Ber-audit (`AC-19.1`–`19.3`) | `CORR-01`, `CORR-02`, `OFFLINE-03`, `AUD-02` |
+| US-20 | Consent & Hak Subjek Data (`AC-20.1`–`20.3`) | `PRIV-01`..`04`, `AUD-02` *(AC-20.3 DSR & lulus+1 thn diblokir §3.9)* |
 
 ### 5.3 Fitur (`11 §5`, `F-01`..`F-33`) → Layar (`10`) → Permission (`03 §2.1`) → Test ID
 
 | Fitur | Nama Fitur | US | Layar | Permission (`03 §2.1`) | Lingkup GA (`09`) | Test ID & Catatan Blocker (§3.9) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | F-01 | Setup wizard & white-label | US-01 | T2 | `school.settings` | IN (v1.0 GA) | `SETUP-01`..`03`, `PRINT-01`, `RBAC-04`, `UX-04` |
-| F-02 | Impor Dapodik & batch promote | US-02 | T3, T4 | `master.import` | IN (v1.0 GA) | `PERF-03`, `DM-03`, `DM-06`, `DM-07`, `RBAC-04`, `UX-04` |
+| F-02 | Impor Dapodik & batch promote | US-02 | T3, T4 | `master.import` | IN (v1.0 GA) | `PERF-03`, `DM-03`, `DM-06`, `DM-07`, `ROUTE-01`, `RBAC-04`, `UX-04` |
 | F-03 | Data Master workspace | US-02 | T4 | `master.manage`, `master.view` | IN (v1.0 GA) | `DM-01`, `DM-02`, `DM-04`, `DM-05`, `DM-08`, `RBAC-01`, `RBAC-04`, `UX-04` |
-| F-04 | Kalender akademik & shift jam | US-16 | T6 | `calendar.manage`, `calendar.view` | IN (v1.0 GA) | `CAL-01`, `RBAC-04`, `UX-04` *(surface `calendar.view` & mapping enum di §3.9)* |
+| F-04 | Kalender akademik & shift jam | US-16 | T6 | `calendar.manage`, `calendar.view` | IN (v1.0 GA) | `CAL-01`, `RBAC-04`, `UX-04` *(surface `calendar.view` D-02 di §3.9)* |
 | F-05 | Guru pengganti (inval) | US-17 | T7 | `inval.manage`, `inval.view` | IN (v1.0 GA) | `INVAL-01`, `INVAL-02`, `RBAC-02`, `RBAC-04`, `UX-04` |
 | F-06 | Device registry & pairing kiosk | Ops | T10, K1 | `device.manage`, `device.view` | IN (v1.0 GA) | `SEC-01`, `SEC-06`..`08`, `SEC-10`, `RBAC-04`, `UX-04` *(panel diagnostik di §3.9)* |
-| F-07 | Lisensi, backup & restore | US-04 | T1, T9 | `license.manage`, `backup.manage`, `support.access` | IN (v1.0 GA) | `LICENSE-01`..`03`, `BACKUP-01`..`03`, `ROLLBACK-01`, `UX-04` *(`support.access` & `SPEC-07` di §3.9)* |
-| F-08 | Audit log & retensi | US-19/20 | G3, T9 | `audit.view` | IN (v1.0 GA) | `AUDIT-01`, `PRIV-04`, `RBAC-04`, `UX-04` *(audit percobaan ditolak di §3.9)* |
-| F-09 | Consent & hak subjek data | US-20 | O4, T4, T5 | `consent.manage`, `consent.view` | IN (v1.0 GA) | `PRIV-01`..`04`, `RBAC-04`, `UX-04` *(DSR export/delete & lulus+1 thn di §3.9)* |
+| F-07 | Lisensi, backup & restore | US-04 | T1, T9 | `license.manage`, `backup.manage`, `support.access` | IN (v1.0 GA) | `LICENSE-01`..`03`, `BACKUP-01`..`03`, `ROLLBACK-01`, `UX-04` *(SPEC-07 di §3.9)* |
+| F-08 | Audit log & retensi | US-19/20 | G3, T9 | `audit.view` | IN (v1.0 GA) | `AUD-02`, `PRIV-04`, `RBAC-04`, `UX-04` *(audit percobaan ditolak di §3.9)* |
+| F-09 | Consent & hak subjek data | US-20 | O4, T4, T5 | `consent.manage`, `consent.view` | IN (v1.0 GA) | `PRIV-01`..`04`, `RBAC-04`, `UX-04` *(hapus DSR D-01 di §3.9)* |
 | F-10 | Kiosk face recognition | US-11 | K1–K8 | `kiosk.configure`, `kiosk.operate` | IN (v1.0 GA) | `PERF-01`..`02`, `ACC-01`, `PAD-01`..`02`, `SEC-01`, `SEC-04`..`05`, `SEC-09`, `GATE-01`, `OFFLINE-01`..`05`, `KIOSK-01`..`03`, `OPS-05`, `UX-01`..`04` |
 | F-11 | Dynamic QR gerbang | US-11/14 | K6 | `kiosk.operate` | IN (v1.0 GA) | `QR-01`..`05`, `GATE-01`, `OPS-05`, `UX-04` |
-| F-12 | Gate pass | US-12 | G2, K9 | `gatepass.issue`, `gatepass.validate`, `gatepass.view` | IN (v1.0 GA) | `GATEPASS-01`..`03`, `BOLOS-02`, `PRINT-01`, `RBAC-04`, `UX-04` *(transisi expiry di §3.9)* |
-| F-13 | Monitor gerbang & keterlambatan | US-11/12 | G1 | `gate.monitor` (baca) + `attendance.correct.today` (aksi G1) | IN (v1.0 GA) | `MON-01`, `RBAC-03`, `RBAC-04`, `UX-04` *(semantik "tandai ditindak" di §3.9)* |
-| F-14 | Koreksi presensi & review konflik | US-19 | G3 | `attendance.correct.today`, `attendance.correct.history` | IN (v1.0 GA) | `CORR-01`, `CORR-02`, `OFFLINE-03`, `AUDIT-01`, `RBAC-04`, `UX-04` *(hari ke-1..7 di §3.9)* |
+| F-12 | Gate pass | US-12 | G2, K9 | `gatepass.issue`, `gatepass.validate`, `gatepass.view` | IN (v1.0 GA) | `GATEPASS-01`..`03`, `BOLOS-02`, `PRINT-01`, `RBAC-04`, `UX-04` |
+| F-13 | Monitor gerbang & keterlambatan | US-11/12 | G1 | `gate.monitor` (baca) + `attendance.correct.today` (aksi G1) | IN (v1.0 GA) | `MON-01`, `RBAC-03`, `RBAC-04`, `UX-04` |
+| F-14 | Koreksi presensi & review konflik | US-19 | G3 | `attendance.correct.today`, `attendance.correct.history` | IN (v1.0 GA) | `CORR-01`, `CORR-02`, `OFFLINE-03`, `AUD-02`, `RBAC-04`, `UX-04` |
 | F-15 | Batch face enrollment | US-03 | T5 | `enrollment.manage`, `enrollment.view` | IN (v1.0 GA) | `PERF-04`, `ACC-02`, `PRIV-01`, `RBAC-04`, `UX-04` *(ambang duplikat & review queue di §3.9)* |
-| F-16 | Sesi JP & jurnal mengajar | US-09 | M1, M3 | `session.open`, `session.journal`, `session.view` | IN (v1.0 GA) | `SESSION-01`, `SESSION-02`, `INVAL-01`, `RBAC-04`, `UX-04` *(check-in wajah guru & `session.journal` di §3.9)* |
+| F-16 | Sesi JP & jurnal mengajar | US-09 | M1, M3 | `session.open`, `session.journal`, `session.view` | IN (v1.0 GA) | `SESSION-01`, `SESSION-02`, `INVAL-01`, `RBAC-04`, `UX-04` |
 | F-17 | Presensi kelas (JP) | US-09/10 | M2 | `session.attend`, `attendance.view` | IN (v1.0 GA) | `ATT-01`, `BOLOS-01`, `BOLOS-02`, `PWA-06`, `RBAC-04`, `UX-04` |
 | F-18 | Deteksi bolos jam tengah | US-10 | M2, B1 | `bolos.followup`, `bolos.view` | IN (v1.0 GA) | `BOLOS-01`, `BOLOS-02`, `ATT-01`, `SP-01`, `RBAC-04`, `UX-04` |
-| F-19 | Perwalian & verifikasi izin | US-07 | W1 | `leave.approve`, `leave.view` | IN (v1.0 GA) | `LEAVE-01`, `LEAVE-02`, `AUDIT-01`, `RBAC-04`, `UX-04` *(surface `leave.view` & konflik scan di §3.9)* |
+| F-19 | Perwalian & verifikasi izin | US-07 | W1 | `leave.approve`, `leave.view` | IN (v1.0 GA) | `LEAVE-01`, `LEAVE-02`, `AUD-02`, `RBAC-04`, `UX-04` *(konflik scan di §3.9)* |
 | F-20 | Early warning & rekap | US-08 | W2 | `earlywarning.view`, `report.export` | IN (v1.0 GA) | `EW-01`, `EXPORT-01`, `EXPORT-02`, `PRINT-01`, `RBAC-04`, `UX-04` |
 | F-21 | Ekspor e-Rapor | US-18 | T8, W2 | `report.export` | IN (v1.0 GA) | `EXPORT-01`, `EXPORT-02`, `PERF-05`, `RBAC-04`, `UX-04` |
-| F-22 | Poin pelanggaran & SP 1–3 | US-13 | B1 | `violation.manage`, `violation.view`, `sp.issue` | IN (v1.0 GA) | `SP-01`, `PRINT-01`..`02`, `AUDIT-01`, `RBAC-04`, `UX-04` *(ambang SP & eskalasi di §3.9)* |
-| F-23 | Approval dokumen & QR verifikasi | US-06 | P2 | `document.request`, `document.decide`, `document.view` | IN (v1.0 GA) | `DOC-01`, `PRINT-01`..`02`, `SEC-03`, `AUDIT-01`, `RBAC-04`, `UX-04` *(`document.request` di §3.9)* |
+| F-22 | Poin pelanggaran & SP 1–3 | US-13 | B1 | `violation.manage`, `violation.view`, `sp.issue` | IN (v1.0 GA) | `SP-01`, `PRINT-01`..`02`, `AUD-02`, `RBAC-04`, `UX-04` *(ambang SP & eskalasi di §3.9)* |
+| F-23 | Approval dokumen & QR verifikasi | US-06 | P2 | `document.request`, `document.decide`, `document.view` | IN (v1.0 GA) | `DOC-01`, `PRINT-01`..`02`, `SEC-03`, `AUD-02`, `RBAC-04`, `UX-04` *(`document.request` di §3.9)* |
 | F-24 | Kartu pelajar digital (TOTP) | US-14 | S1 | `student.card`, `kiosk.operate` | IN (v1.0 GA) | `QR-04`, `QR-01`..`05`, `KIOSK-01`..`02`, `PRINT-01`, `RBAC-04`, `UX-04` |
 | F-25 | Absen GPS | US-14 | S2 | `gps.attend`, `gps.manage`, `gps.view` | **Post-GA (`09 §3`)** | *(Di luar v1.0.0-GA; tidak ada ID uji GA)* |
 | F-26 | Pengajuan izin/sakit | US-07/15 | S3, O2 | `leave.submit` | IN (v1.0 GA) | `LEAVE-02`, `ML-03`, `PWA-06`, `SEC-03`, `RBAC-04`, `UX-04` |
-| F-27 | Portal magic link & bukti kehadiran | US-15 | O1–O3 | `portal.view` | IN (v1.0 GA) | `WA-01`, `WA-03`, `ML-01`..`03`, `PWA-05`..`06`, `UX-04` *(sesi anak di §3.9)* |
+| F-27 | Portal magic link & bukti kehadiran | US-15 | O1–O3 | `portal.view` | IN (v1.0 GA) | `WA-01`, `WA-03`, `ML-01`..`03`, `PWA-05`..`06`, `UX-04` |
 | F-28 | Riwayat & poin siswa | US-13/14 | S4 | `history.view` | IN (v1.0 GA) | `HIST-01`, `RBAC-04`, `UX-04` |
 | F-29 | Dashboard eksekutif | US-05 | P1 | `dashboard.executive` | IN (v1.0 GA) | `DASH-01`, `PRINT-01`, `RBAC-04`, `UX-04` |
-| F-30 | Dashboard operasional TU | Ops | T10 | `dashboard.operational` | IN (v1.0 GA) | `DASH-02`, `OPS-01`..`06`, `RBAC-04`, `UX-04` *(visibilitas `super_admin` di §3.9)* |
+| F-30 | Dashboard operasional TU | Ops | T10 | `dashboard.operational` | IN (v1.0 GA) | `DASH-02`, `OPS-01`..`06`, `RBAC-04`, `UX-04` |
 | F-31 | Pengaturan & antrean notifikasi WA | US-15 | T10, O1 | `notification.manage` | IN (v1.0 GA) | `DASH-02`, `WA-01`..`06`, `RBAC-04`, `UX-04` *(fallback Cloud API di §3.9)* |
-| F-32 | Autentikasi & profil sendiri | Ops | T1, X1 | `profile.manage` | IN (v1.0 GA) | `SEC-02`..`04`, `RBAC-04`, `UX-04` *(peta route auth/profil di §3.9)* |
+| F-32 | Autentikasi & profil sendiri | Ops | T1, X1 | `profile.manage` | IN (v1.0 GA) | `AUTH-01`, `SEC-02`..`04`, `RBAC-04`, `UX-04` |
 | F-33 | Shell PWA & status offline | Ops | semua surface | `pwa.access` | IN (v1.0 GA) | `PWA-01`..`06`, `UX-04` |
 
 ### 5.4 Gate Sprint 0 (`02 §7`)
@@ -399,7 +408,7 @@ Rilis `v1.0.0-GA` hanya boleh dikirim bila **semua item P0 berikut lulus dengan 
 | `G-LICENSE` | `LICENSE-01`, `LICENSE-02`, `LICENSE-03` | Ed25519 offline, 2-dari-3 fingerprint, grace 14 hari → read-only |
 | `G-WA` | `WA-01`, `WA-04`, `WA-05` | WAHA self-host + HMAC webhook + re-pair |
 | `G-PWA` | `PWA-01`..`06` | App shell offline, 0 cache data sensitif, update prompt |
-| `G-DM` | `DM-01`..`08`, `PERF-03` | 2.500 baris responsif, impor atomic ≤ 5 mnt, bulk ber-audit, keunikan `T3`/`T4` |
+| `G-DM` | `DM-01`..`08`, `PERF-03`, `ROUTE-01` | 2.500 baris responsif, impor atomic ≤ 5 mnt, bulk ber-audit, keunikan `T3`/`T4` |
 
 ### 5.5 Cakupan 39 Layar (`10 §3`)
 
@@ -416,27 +425,27 @@ Rilis `v1.0.0-GA` hanya boleh dikirim bila **semua item P0 berikut lulus dengan 
 | K7 | F-10/F-12 | `GATE-01`, `GATEPASS-01`..`03`, `KIOSK-01`, `KIOSK-02` | |
 | K8 | F-10 | `OFFLINE-01`..`05`, `KIOSK-01`, `KIOSK-02`, `OPS-05` | |
 | K9 | F-12 | `GATEPASS-01`..`03`, `KIOSK-01`, `KIOSK-02` | |
-| T1 | F-07/F-32 | `LICENSE-01`..`03`, `SEC-02`..`04` | State aktivasi diblokir §3.9 |
+| T1 | F-07/F-32 | `LICENSE-01`..`03`, `AUTH-01`, `SEC-02`..`04` | |
 | T2 | F-01 | `SETUP-01`..`03` | |
-| T3 | F-02 | `DM-03`, `DM-06` | |
-| T4 | F-03 | `DM-01`..`08`, `RBAC-01` | |
+| T3 | F-02 | `DM-03`, `DM-06`, `ROUTE-01` | |
+| T4 | F-03 | `DM-01`..`08`, `ROUTE-01`, `RBAC-01` | |
 | T5 | F-15 | `PERF-04`, `ACC-02`, `PRIV-01` | Review queue/duplikat diblokir §3.9 |
-| T6 | F-04 | `CAL-01`, `RBAC-04` | Surface `calendar.view` diblokir §3.9 |
+| T6 | F-04 | `CAL-01`, `RBAC-04` | Surface `calendar.view` D-02 §3.9 |
 | T7 | F-05 | `INVAL-01`, `INVAL-02`, `RBAC-02` | |
 | T8 | F-21 | `EXPORT-01`, `EXPORT-02`, `PERF-05` | |
-| T9 | F-07/F-08 | `LICENSE-01`..`03`, `BACKUP-01`..`03`, `ROLLBACK-01`, `AUDIT-01` | |
-| T10 | F-06/F-30/F-31 | `DASH-02`, `SEC-06`..`08`, `SEC-10`, `OPS-01`..`06`, `WA-06` | Visibilitas `super_admin` diblokir §3.9 |
+| T9 | F-07/F-08 | `LICENSE-01`..`03`, `BACKUP-01`..`03`, `ROLLBACK-01`, `AUD-02` | |
+| T10 | F-06/F-30/F-31 | `DASH-02`, `SEC-06`..`08`, `SEC-10`, `OPS-01`..`06`, `WA-06` | |
 | P1 | F-29 | `DASH-01`, `PRINT-01` | |
-| P2 | F-23 | `DOC-01`, `PRINT-01`, `PRINT-02`, `AUDIT-01`, `SEC-03` | `document.request` diblokir §3.9 |
-| G1 | F-13 | `MON-01`, `RBAC-03` | "Tandai ditindak" diblokir §3.9 |
+| P2 | F-23 | `DOC-01`, `PRINT-01`, `PRINT-02`, `AUD-02`, `SEC-03` | `document.request` diblokir §3.9 |
+| G1 | F-13 | `MON-01`, `RBAC-03` | |
 | G2 | F-12 | `GATEPASS-01`..`03`, `PRINT-01` | |
-| G3 | F-14 | `CORR-01`, `CORR-02`, `OFFLINE-03`, `AUDIT-01` | Koreksi hari ke-1..7 diblokir §3.9 |
+| G3 | F-14 | `CORR-01`, `CORR-02`, `OFFLINE-03`, `AUD-02` | |
 | B1 | F-18/F-22 | `BOLOS-01`, `SP-01`, `PRINT-01`, `PRINT-02` | Ambang SP diblokir §3.9 |
 | W1 | F-19 | `LEAVE-01`, `LEAVE-02` | |
 | W2 | F-20 | `EW-01`, `EXPORT-01`, `EXPORT-02` | |
-| M1 | F-16 | `SESSION-01`, `SESSION-02`, `INVAL-01` | Check-in wajah guru diblokir §3.9 |
+| M1 | F-16 | `SESSION-01`, `SESSION-02`, `INVAL-01` | |
 | M2 | F-17 | `ATT-01`, `BOLOS-01`, `BOLOS-02`, `PWA-06` | |
-| M3 | F-16 | `SESSION-02`, `PWA-06` | `session.journal` `wali_kelas` diblokir §3.9 |
+| M3 | F-16 | `SESSION-02`, `PWA-06` | |
 | S1 | F-24 | `QR-04`, `QR-01`..`05`, `PWA-05` | |
 | S2 | F-25 | — | **Post-GA** (`09 §3`) |
 | S3 | F-26 | `LEAVE-02`, `SEC-03`, `PWA-06` | |
@@ -444,12 +453,12 @@ Rilis `v1.0.0-GA` hanya boleh dikirim bila **semua item P0 berikut lulus dengan 
 | O1 | F-27/F-31 | `WA-01`, `WA-03`, `ML-01`..`03`, `PWA-05`, `PWA-06` | |
 | O2 | F-26/F-27 | `LEAVE-02`, `ML-03`, `PWA-06` | |
 | O3 | F-27 | `ML-01`, `ML-02` | |
-| O4 | F-09/F-27 | `PRIV-01`, `PRIV-02`, `ML-03` | DSR diblokir §3.9 |
+| O4 | F-09/F-27 | `PRIV-01`, `PRIV-02`, `ML-03` | Hapus DSR D-01 §3.9 |
 | X1 | F-32/F-33 | `UX-04` | |
 
 ### 5.6 Hasil Audit Traceability AC (`01 §4`)
 
-Audit 2026-12-03 membandingkan 08 dengan `01` (68 AC), `11` (`F-01`..`33`), `10` (39 layar), dan `03`/`04`/`05`/`09`. Tidak ada ID dihapus/diganti; tidak ada status `[ ]` yang diubah menjadi lulus. Ringkasan: **61 AC traceable penuh**, **6 blocked/parsial** (`AC-03.4`, `AC-06.1` antrean dokumen, `AC-13.2` ambang SP, `AC-15.1` fallback Cloud API, `AC-19.1` hari 1–7, `AC-20.3`), **1 post-GA** (`AC-14.3`). Dua belas ID lama diperkuat targetnya agar AC yang sebelumnya hanya tersirat kini terukur (`DM-03`, `DM-08`, `LICENSE-01`, `DOC-01`, `BOLOS-02`, `PAD-02`, `CAL-01`, `CORR-01`, `A11Y-01`, `SESSION-02`, `GATEPASS-01`, `INVAL-01`), dan dua ID baru ditambahkan untuk kontrak kanonik yang belum punya uji (`SEC-10` rotasi secret, `KIOSK-03` gate capture).
+Audit 2026-12-03 membandingkan 08 dengan `01` (68 AC), `11` (`F-01`..`33`), `10` (39 layar), dan `03`/`04`/`05`/`09`. Tidak ada status `[ ]` yang diubah menjadi lulus. Ringkasan: **61 AC traceable penuh**, **6 blocked/parsial** (`AC-03.4`, `AC-06.1` antrean dokumen, `AC-13.2` ambang SP, `AC-15.1` fallback Cloud API, `AC-19.1` hari 1–7, `AC-20.3`), **1 post-GA** (`AC-14.3`). Dua belas ID lama diperkuat targetnya agar AC yang sebelumnya hanya tersirat kini terukur (`DM-03`, `DM-08`, `LICENSE-01`, `DOC-01`, `BOLOS-02`, `PAD-02`, `CAL-01`, `CORR-01`, `A11Y-01`, `SESSION-02`, `GATEPASS-01`, `INVAL-01`), dan dua ID baru ditambahkan untuk kontrak kanonik yang belum punya uji (`SEC-10` rotasi secret, `KIOSK-03` gate capture). Selaras dengan kontrak `12`/`13`, ID audit umum lama diganti nama menjadi `AUD-02`, dan `AUTH-01`/`ROUTE-01` ditambahkan; ketiganya tetap `[ ]` dan belum P0.
 
 | US | AC → Test ID | Status |
 | :--- | :--- | :--- |
@@ -459,7 +468,7 @@ Audit 2026-12-03 membandingkan 08 dengan `01` (68 AC), `11` (`F-01`..`33`), `10`
 | US-04 | `04.1` `LICENSE-03`; `04.2` `LICENSE-01`; `04.3` `BACKUP-02`/`BACKUP-03`; `04.4` `LICENSE-02` | Traceable |
 | US-05 | `05.1`–`05.3` `DASH-01` | Traceable |
 | US-06 | `06.1` `DOC-01`; `06.2` `DOC-01`/`PRINT-02`; `06.3` `PRINT-01`/`PRINT-02` | Parsial: antrean dokumen & `document.request` §3.9 |
-| US-07 | `07.1` `LEAVE-02`; `07.2` `LEAVE-01`; `07.3` `LEAVE-02`/`AUDIT-01` | Traceable |
+| US-07 | `07.1` `LEAVE-02`; `07.2` `LEAVE-01`; `07.3` `LEAVE-02`/`AUD-02` | Traceable |
 | US-08 | `08.1` `EW-01`; `08.2` `EXPORT-01` | Traceable |
 | US-09 | `09.1` `SESSION-01`/`SESSION-02`; `09.2` `SESSION-01` | Traceable |
 | US-10 | `10.1` `BOLOS-01`/`ATT-01`; `10.2` `BOLOS-01`; `10.3` `BOLOS-02` | Traceable |
@@ -471,5 +480,25 @@ Audit 2026-12-03 membandingkan 08 dengan `01` (68 AC), `11` (`F-01`..`33`), `10`
 | US-16 | `16.1`–`16.3` `CAL-01` | Traceable |
 | US-17 | `17.1`/`17.3` `INVAL-02`; `17.2` `INVAL-01` | Traceable |
 | US-18 | `18.1` `EXPORT-01`/`EXPORT-02`; `18.2` `PERF-05`/`EXPORT-02` | Traceable |
-| US-19 | `19.1` `CORR-01`/`CORR-02`; `19.2`/`19.3` `CORR-01` | `19.1` hari 1–7 blocked §3.9 |
+| US-19 | `19.1` `CORR-01`/`CORR-02`; `19.2`/`19.3` `CORR-01` | Traceable |
 | US-20 | `20.1` `PRIV-01`; `20.2` `PRIV-02`; `20.3` — | `20.3` blocked §3.9 |
+
+### 5.7 Biometrik/Kiosk (`03` BIO-01..BIO-11) → Test ID
+
+Matriks ini memetakan setiap task `03_BIOMETRIC_KIOSK_QR_OFFLINE.md` ke ID §3. ID baru di bawah (`MODEL-01`, `PIPE-01`, `SVC-01`, `GATE-02`, `KIOSK-04`/`05`, `OFFLINE-06`, `CORR-03`) dan `AUD-01` tetap `[ ]` dan **belum** ditetapkan sebagai P0; ID lama tidak diubah/dinomori ulang. Prasyarat bersifat per-ID, bukan blanket: `SVC-01` auth/input boundary (`401`/`415`/`400`/`422`/`413`, `503 model_unavailable`) dapat dijalankan tanpa bobot model; `MODEL-01` subset manifest hilang/invalid/version mismatch/file hilang/korup dan readiness fail-closed dapat dijalankan tanpa bobot, sedangkan provenance/checksum/lisensi PAD artefak final tetap `BLOCKED`; `AUD-01` tetap `[ ]` sampai migrasi + kode `gate_scan_attempts` dijalankan, bukan karena dataset; `PIPE-01` memerlukan model + PAD berlisensi; `ACC-01`, `ACC-02`, `PAD-01`, `PAD-02`, dan jalur wajah `PERF-01` memerlukan dataset dewasa ber-consent, artefak model/PAD berlisensi, dan N100/tablet acuan (§2.3).
+
+| Task | Cakupan yang dipetakan | Test ID | Prasyarat / catatan blokir |
+| :--- | :--- | :--- | :--- |
+| BIO-01 | Inventaris model, source/lisensi/checksum/notice, manifest `model_version`, bentuk input/output, load pada `linux/amd64`, readiness fail-closed bila model hilang/korup/tidak didukung, larangan bobot non-komersial | `MODEL-01`; `OPS-01`, `OPS-05` | Subset loader/readiness (manifest hilang/invalid/version mismatch/file hilang/korup) dapat diuji tanpa bobot; provenance/checksum/PAD-license acceptance `BLOCKED` sampai artefak final disetujui |
+| BIO-02 | Service Rust internal, token service, validasi content-type/dimensi/ukuran/decode sebelum inferensi, respons `embedding[128]`+quality+spoof+versi+landmark, timeout/konkurensi, stateless tanpa PostgreSQL/Valkey | `SVC-01`; `OPS-04`, `OPS-01` | Auth/input-boundary (401/415/400/422/413) dan `503 model_unavailable` dapat diuji tanpa bobot; respons embedding penuh menunggu model |
+| BIO-03 | Decode JPEG 256×256, YuNet + 5 landmark, align 112×112, SFace 128-d, quality, PAD, outcome bertipe, PAD wajib, alignment server-side, batas thread/semaphore | `PIPE-01`; `ACC-02`, `PAD-01`, `KIOSK-03`, `PERF-02` | Menunggu model + PAD berlisensi; `PAD-01` juga menunggu 50 serangan/50 genuine dewasa ber-consent |
+| BIO-04 | Top-2 per pengguna aktif, exact cosine tanpa HNSW, threshold/margin dari settings, `MATCH`/`AMBIGUOUS`/`NO_MATCH`/`SPOOF_SUSPECT`/`DUPLICATE`, tulis `gate_events`+`attendance_days` atomik, audit percobaan ditolak, larangan identitas pada hasil gagal | `GATE-02`, `AUD-01`; `GATE-01`, `ACC-01`, `PAD-02`, `PERF-01` | Idempotensi/decision matrix menunggu route + model + gallery; `AUD-01` menunggu migrasi + kode `gate_scan_attempts`; `ACC-01`/`PERF-01` `BLOCKED` tanpa dataset/model/N100 |
+| BIO-05 | `/api/v1/kiosk/config`, `/api/v1/kiosk/verify-face`, `/api/v1/kiosk/verify-qr`, `/api/v1/kiosk/sync-batch`, `/api/v1/kiosk/passes/validate`; device token+HMAC, timestamp ±60 dtk, rate limit, sync FACE-only ≤100/≤8 MB, pass checkpoint, request ID/audit tanpa payload sensitif | `KIOSK-05`; `SEC-01`, `SEC-04`, `SEC-06`..`08`, `SEC-10`, `OFFLINE-05`, `GATEPASS-01`..`03` | Endpoint/skema device + route kiosk harus tersedia; auth/limit/batch dapat diuji tanpa model |
+| BIO-06 | Penerbitan QR server-side, TOTP 10 dtk/toleransi 0, tolak >12 dtk, replay Valkey 20 dtk, `QR_EXPIRED`/`QR_REPLAY`, fail-closed tanpa Valkey, QR offline nonaktif, tanpa secret | `QR-01`..`05`; `KIOSK-01`..`02` | Tidak ada ID baru; route TOTP + Valkey diperlukan; tidak bergantung model |
+| BIO-07 | Entry `/kiosk` terpisah, secure context, capture 256×256 ≤40 KB + UUID/timestamp, state `K1`–`K9`, QR fallback, arah IN/OUT, 64 px, tanpa scroll, reduced motion, TTS non-identitas, larangan identitas `AMBIGUOUS`/`SPOOF`/`NO_MATCH`/offline | `KIOSK-04`; `KIOSK-01`..`03`, `UX-01`..`03`, `A11Y-01`, `SEC-09`, `COMPAT-01`, `OFFLINE-01`/`04`, `PWA-05`/`06` | Mount `/kiosk` menunggu SPEC-02 disetujui; panel diagnostik `K1`/`K8` `BLOCKED` oleh `BLK-FE-04`/D-04 dan tidak diuji |
+| BIO-08 | PERF-01/02, ACC-01/02, PAD-01/02 pada host acuan dan dataset disetujui | `PERF-01`..`02`, `ACC-01`..`02`, `PAD-01`..`02`; `MODEL-01`, `PIPE-01` | **BLOCKED**: wajib dataset 50 dewasa × 5 kondisi ber-consent + persetujuan CEO/legal/DPO + provenance/checksum, model YuNet/SFace/PAD berlisensi, dan N100 16 GB + tablet Android 10+; data sintetis/host lain tidak menggantikan |
+| BIO-09 | Antrean IndexedDB kiosk-only (crop/direction/`client_event_id`/timestamp), cap 500, TTL 24 jam, queue-full/expired, `OFFLINE_QUEUED` provisional tanpa identitas, sync batch/retry/ACK/delete, tanpa local matching, PWA tidak dapat membaca queue | `OFFLINE-01`..`06`; `PWA-05`/`06`, `KIOSK-01`..`02`, `OPS-05` | `OFFLINE-06` menunggu tablet/OS terkonfigurasi; tidak ada ID baru untuk cap/TTL karena `OFFLINE-04` sudah mencakup |
+| BIO-10 | Review `PROVISIONAL`/`CONFLICT` `G3`, crop/waktu/reason, accept/correct/reject berizin, `attendance_corrections`+`audit_logs`, source event dipertahankan, G1 terpisah dari hasil publik, tanpa kebocoran identitas `K8`/`K9` | `CORR-03`, `AUD-01`; `CORR-01`..`02`, `OFFLINE-03`/`05`, `MON-01`, `RBAC-03`, `AUD-02` | Menunggu route/skema review `G3` + permission koreksi; `AUD-01` menunggu migrasi + kode `gate_scan_attempts`; audit append-only |
+| BIO-11 | Tunnel menolak `/kiosk*` & `/api/v1/kiosk*`, fail-closed HMAC/device/stale/replay cache/model/PAD/license, isolasi cache PWA vs IndexedDB kiosk, matriks kegagalan kamera/WAHA/PostgreSQL/Valkey/restart biometric, Chrome Android 10/12/14 + Edge | `SEC-01`/`05`, `QR-05`, `OPS-01`/`05`, `PWA-05`/`06`, `COMPAT-01`, `KIOSK-04`; `LICENSE-01` | Matriks kegagalan kamera/browser ada di `KIOSK-04`; tunnel scan & failure matrix menunggu release-candidate image; tidak ada ID baru khusus BIO-11 |
+
+**Aturan status:** Tidak ada baris di atas yang boleh dinyatakan `PASS` dari kode/scaffold, prototype, atau laporan agen. `BLOCKED` berarti prasyarat eksternal belum ada; bukan lulus dan bukan gagal. `ACC-01`, `PAD-01`, `PAD-02`, dan `PERF-01` tetap `BLOCKED` sampai dataset dewasa ber-consent, model/PAD berlisensi, dan N100/tablet acuan tersedia serta dicatat `run_id`, checksum, dan host.
