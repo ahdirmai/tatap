@@ -114,14 +114,15 @@ not on this branch):
 nvm use                       # 22.22.2
 npm ci --engine-strict
 npm run typecheck             # tsc --noEmit
-npm test                      # vitest run (7/7 reported by FE)
+npm test                      # vitest run (2 files, 7/7 at 699f47e)
 npm run build                 # vite build
 npm run dev                   # vite
 ```
 
 CI: `.github/workflows/frontend.yml` runs the same four checks on
-`ubuntu-latest` (linux/amd64). The FE-reported local runs are not a substitute
-for the first green CI pipeline, and no remote/runner exists yet.
+`ubuntu-latest` (linux/amd64). FE fresh-verified all four commands at
+`feat/PLAT-01-FE-Shell` `699f47e` (exit 0; 7/7 tests), but that is not a
+substitute for the first green CI pipeline; no remote/runner exists yet.
 
 Compose topology and health smoke:
 
@@ -149,7 +150,7 @@ Done in the PLAT-01 slices:
 - [x] Pinned Composer and Cargo lockfiles, base images, and test commands.
 - [x] `.env.example` names only; `.env` ignored.
 - [x] Backend CI workflow `.github/workflows/backend.yml` (PHP tests, Rust fmt/clippy/tests, Compose config) on `ubuntu-latest`.
-- [x] Frontend toolchain on `feat/PLAT-01-FE-Shell` (Node 22.22.2, `npm ci --engine-strict`, typecheck, Vitest 7/7, Vite build, frontend CI); not merged here.
+- [x] Frontend toolchain on `feat/PLAT-01-FE-Shell` @ `699f47e` (Node 22.22.2, `npm ci --engine-strict`, typecheck, Vitest 7/7, Vite build, frontend CI; all exit 0 on that commit); not merged here.
 - [x] `php artisan test` fixed by removing the empty `tests/Unit` suite from `phpunit.xml`.
 
 Verified locally on this branch (2026-12-03, macOS arm64):
