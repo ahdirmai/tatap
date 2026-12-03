@@ -31,7 +31,7 @@ grep -Eq '^APP_VERSION=.+' .env || set_env APP_VERSION local
 docker compose config --quiet
 docker compose build
 docker compose up -d --wait db valkey
-docker compose run --rm app php artisan migrate --force
+docker compose run --rm app php artisan migrate --seed --force
 docker compose up -d --wait
 docker compose ps
 

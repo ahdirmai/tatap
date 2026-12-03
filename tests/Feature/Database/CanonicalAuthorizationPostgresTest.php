@@ -229,6 +229,25 @@ class CanonicalAuthorizationPostgresTest extends TestCase
         $this->assertSame($expected, $actual);
     }
 
+    public function test_reseed_removes_stale_assignment_between_canonical_rows(): void
+    {
+        $this->seed(CanonicalAuthorizationSeeder::class);
+
+        $roleId = DB::connection(self::CONNECTION)->table('roles')->where('name', 'satpam')->value('id');
+        $permissionId = DB::connection(self::CONNECTION)->table('permissions')->where('name', 'school.settings')->value('id');
+        DB::connection(self::CONNECTION)->table('role_permissions')->insert([
+            'role_id' => $roleId,
+            'permission_id' => $permissionId,
+        ]);
+
+        $this->seed(CanonicalAuthorizationSeeder::class);
+
+        $this->assertDatabaseMissing('role_permissions', [
+            'role_id' => $roleId,
+            'permission_id' => $permissionId,
+        ], self::CONNECTION);
+    }
+
     public function test_repeated_seeding_leaves_identical_rows(): void
     {
         $this->seed(CanonicalAuthorizationSeeder::class);
@@ -340,9 +359,10 @@ class CanonicalAuthorizationPostgresTest extends TestCase
 
     public function test_database_seeder_installs_canonical_authorization_without_demo_accounts(): void
     {
-        $this->seed(DatabaseSeeder::class);
-
         $connection = DB::connection(self::CONNECTION);
+        $connection->table('users')->delete();
+
+        $this->seed(DatabaseSeeder::class);
 
         $this->assertSame(count(self::ROLES), $connection->table('roles')->count());
         $this->assertSame(count(self::PERMISSION_MATRIX), $connection->table('permissions')->count());

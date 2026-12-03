@@ -127,13 +127,12 @@ class CanonicalAuthorizationSeeder extends Seeder
             }
         }
 
-        // Remove stale assignments only from canonical roles. Rows for
-        // non-canonical roles, and the permissions themselves, are untouched.
-        DB::table('role_permissions')
-            ->whereIn('role_id', array_values($roleIds))
-            ->whereNotIn('permission_id', $permissionIds->map(static fn ($id): int => (int) $id)->values()->all())
-            ->delete();
+        DB::transaction(function () use ($roleIds, $assignments): void {
+            DB::table('role_permissions')
+                ->whereIn('role_id', array_values($roleIds))
+                ->delete();
 
-        DB::table('role_permissions')->insertOrIgnore($assignments);
+            DB::table('role_permissions')->insert($assignments);
+        });
     }
 }

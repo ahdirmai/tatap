@@ -318,7 +318,7 @@ WA_TEMPLATE_ATTENDANCE=attendance_v1
 
 ### 3.7 Urutan Aktivasi
 1. `docker compose up -d db valkey` → tunggu sehat.
-2. `docker compose run --rm app php artisan migrate --force`.
+2. `docker compose run --rm app php artisan migrate --seed --force` (fresh install only; upgrade needs the approved identity-mapping migration).
 3. `docker compose up -d biometric app caddy worker scheduler waha tunnel`.
 4. Buka `https://tatap.sekolah.internal/setup`.
 5. Unggah file lisensi; sistem menampilkan fingerprint untuk verifikasi vendor.
@@ -370,6 +370,7 @@ Catat hasil (durasi, jumlah baris kunci) di log operasional. Target RTO 4 jam.
 5. `docker compose up -d`.
 6. Cek `/health/ready`, 3 scan uji, dan log error 10 menit.
 7. Jika gagal: rollback ke tag sebelumnya + restore dump pra-migrasi.
+**PLAT-03 upgrade gate:** databases that already applied the PLAT-01 framework `users` migration cannot run the canonical UUID-user migration automatically. Stop before step 4, retain the pre-migration backup, and wait for an approved identity-mapping/data-migration procedure. Do not drop or remap user IDs manually; current records lack a canonical `identity_number` mapping guarantee.
 
 ### 5.2 Aturan Migrasi
 - Migrasi harus **backward-compatible satu versi** (expand → migrate → contract).

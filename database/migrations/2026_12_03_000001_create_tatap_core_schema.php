@@ -18,6 +18,28 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('users')) {
+            $idType = DB::selectOne(<<<'SQL'
+                SELECT data_type
+                FROM information_schema.columns
+                WHERE table_schema = current_schema()
+                  AND table_name = 'users'
+                  AND column_name = 'id'
+            SQL)?->data_type;
+
+            if ($idType !== 'uuid') {
+                throw new RuntimeException(
+                    'PLAT-03 cannot upgrade a pre-existing non-UUID users table automatically. '
+                    .'Back up the database and provide an approved identity mapping before migration.'
+                );
+            }
+
+            throw new RuntimeException(
+                'PLAT-03 canonical tables are already present but untracked by this migration. '
+                .'Refusing to overwrite an existing schema.'
+            );
+        }
+
         DB::statement(<<<'SQL'
             CREATE TABLE school_settings (
                 id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
