@@ -15,6 +15,7 @@
   "dependencies": {
     "@inertiajs/react": "2.3.29",
     "lucide-react": "1.87.0",
+    "qrcode.react": "4.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

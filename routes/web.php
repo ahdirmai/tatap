@@ -32,3 +32,10 @@ Route::prefix('api/v1')->middleware(ValidateCsrfToken::class)->group(function ()
         Route::get('portal/child', [PortalSessionController::class, 'child']);
     });
 });
+
+foreach (['tatap_platform_bio_wa.php', 'tatap_data_master.php', 'tatap_academic_eng.php', 'tatap_pages.php'] as $routePartial) {
+    $partialPath = __DIR__.'/'.$routePartial;
+    if (is_file($partialPath)) {
+        require $partialPath;
+    }
+}

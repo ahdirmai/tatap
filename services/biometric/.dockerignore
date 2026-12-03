@@ -1,1 +1,3 @@
+target/
 services/biometric/target/
+tests/fixtures/

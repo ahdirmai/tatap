@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/fonts/plus-jakarta-sans-var.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --ease-swiss: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F4F5F7;
+    color: #0F172A;
+    font-style: normal;
+    scroll-padding-top: 6rem;
+  }
+
+  body {
+    background-color: #F4F5F7;
+    color: #0F172A;
+    overflow-x: hidden;
+  }
+
+  * {
+    font-style: normal;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid #0F172A;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.bento-shadow {
+  box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.06);
+}
+
+.bento-shadow-hover {
+  box-shadow: 0 16px 36px -12px rgba(15, 23, 42, 0.1);
+}
+
+.pill-shadow {
+  box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.12);
+}
+
+@keyframes kioskScan {
+  0% {
+    transform: translateY(-28px);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateY(28px);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(-28px);
+    opacity: 0.25;
+  }
+}
+
+.animate-kiosk-scan {
+  animation: kioskScan 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes skeletonPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.animate-skeleton {
+  animation: skeletonPulse 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-kiosk-scan,
+  .animate-skeleton {
+    animation: none;
+  }
+
+  .reveal-motion {
+    transform: none !important;
+    transition-property: opacity !important;
+    transition-duration: 240ms !important;
+  }
+}

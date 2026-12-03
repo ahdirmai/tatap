@@ -36,7 +36,7 @@
 | `gate.monitor` surfaces | Lead/FE | 10 §2, 12 §2 | CLOSED | MON-01, RBAC-03 | G1 read-only added to nav for kepala/wali/BK/operator; piket executes; satpam minimal |
 | `inval.manage` vs `inval.view` | Lead/PO | 03 §2.1 note; 10 T7 | CLOSED | RBAC-02 | wali/mapel/kepala read-only; operator/piket manage |
 | `master.view` read-only T4 | Lead/FE | 10 §3.2.1 J; 12 | CLOSED | RBAC-01 | write actions hidden + 403 |
-| `document.request` start surface | PO | 10 §3.2.1; 12 §2/§4.8 | CLOSED | DOC-02 | D-03 (2026-12-03): T4 rail “Dokumen & Template WA” → “Ajukan dokumen” membuka `/app/documents`; payload `POST /api/v1/documents` belum didefinisikan (gap 03 §4.2) |
+| `document.request` start surface | PO | 10 §3.2.1; 12 §2/§4.8; 03 §4.6b | CLOSED | DOC-02 | D-03 (2026-12-03): T4 rail “Dokumen & Template WA” → “Ajukan dokumen” membuka `/app/documents`; request payload `POST /api/v1/documents` ditutup di 03 §4.6b (CEO approved) |
 | `calendar.view` surface (staff/student/parent) | PO | 10 §3.2 T6; 12 §2 | CLOSED | CAL-01 | D-02: `/app/calendar` read-only untuk semua peran 03 §2.1, termasuk `siswa` dan `orang_tua` |
 | `device.view` for satpam / kiosk diagnostic auth | PO/Lead | 10 §2; 12 §4.6 | CLOSED (restricted) | SEC-06..08 | D-04: tanpa surface satpam/diagnostik; T10 tetap read-only super/kepala/piket |
 | `earlywarning.view` surface for kepala/BK | PO | 10 §3.4 W2; 12 §2 | CLOSED | EW-01 | D-05: W2 school-wide read-only untuk kepala/BK |
@@ -176,7 +176,7 @@
 | G1 “tandai ditindak” persistence | Lead/BE | 03 `late_handled_at/by`; 12 §3 | CLOSED | MON-01 | |
 | T1 license activation endpoint/surface | Lead/BE | 03 §4.2; 12 §2 | CLOSED | LICENSE-01/02 | |
 | Device rotate/revoke endpoint | Lead/BE | 03 §4.2; 12 §3 | CLOSED | SEC-06..08 | |
-| Pending document list endpoint | Lead/BE | 12 §3 `GET /api/v1/documents` | CLOSED | DOC-01, DOC-02 | start surface D-03 CLOSED (T4 action); `POST` payload still unspecified |
+| Pending document list endpoint | Lead/BE | 12 §3 `GET /api/v1/documents`; 03 §4.6b | CLOSED | DOC-01, DOC-02 | start surface D-03 CLOSED (T4 action); `POST /api/v1/documents` payload CLOSED di 03 §4.6b (CEO approved) |
 | Adult-consented dataset gate | Legal/OPS | 08 §2 | BLOCKED-EXTERNAL | ACC-01, PAD-01 | D-09 |
 | GPS test IDs | QA | 09 §3; 08 §3.9 | CLOSED (post-GA) | — | |
 | No test marked pass before execution | QA | 08 header; §4 | CLOSED | — | |
@@ -247,7 +247,7 @@
 2. Action in T4 Documents rail for `master.view` holders; P2 stays approver-only.
 3. Action in W1 for wali; other roles use T4.
 **Recommendation:** Option 1, one shared page, no new screen. **Risk:** P2 is kepala’s approval surface; mixing request/approve needs clear separation and server checks. **Blocks:** DOC-02, FE document form.
-**Decision (PO, 2026-12-03):** Start control lives in the existing T4 workspace, not a new screen: rail “Dokumen & Template WA” → action “Ajukan dokumen” (visible only with `document.request`) opens the existing `/app/documents` page in request mode. No new route, permission, or screen. `POST /api/v1/documents` is the endpoint, but its request payload/validation is **not yet specified** in 03 §4.2 — remaining contract gap, not a surface decision. BLK-FE-03 CLOSED for surface.
+**Decision (PO, 2026-12-03; Payload CEO Approved):** Start control lives in the existing T4 workspace, not a new screen: rail “Dokumen & Template WA” → action “Ajukan dokumen” (visible only with `document.request`) opens the existing `/app/documents` page in request mode. No new route, permission, or screen. `POST /api/v1/documents` request payload (`type`: `SURAT_TUGAS|DISPENSASI|LAINNYA`, `title`, `subject_user_id?`, `payload`: `{ description, effective_date?, end_date?, destination?, reference_number? }`) is now specified and CLOSED in `03 §4.6b`. BLK-FE-03 FULLY CLOSED.
 
 ### D-04 — Device view for satpam and kiosk diagnostic panel (PO/Lead)
 **Question:** How does `satpam` exercise `device.view`, and who may open K1/K8 diagnostic?
@@ -305,6 +305,6 @@
 ## 5. Next Actions
 
 1. D-02..D-06 answered by PO on 2026-12-03 and closed above; legal answers D-01/D-09; provider/CEO answers D-07/D-08.
-2. Before implementing D-03, specify the `POST /api/v1/documents` request payload in 03 §4.2; the surface is already closed.
+2. `POST /api/v1/documents` request payload contract is now CLOSED in `03 §4.6b` (CEO approved); D-03 surface and payload are both ready for implementation.
 3. QA executes only unblocked IDs; blocked IDs stay `[ ]`.
 4. DevOps closes SPEC-07 implementation items in 05/PLAT tasks; this register does not mark them passed.

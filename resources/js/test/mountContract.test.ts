@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 // Contract agreed with BE in DEVELOPER_GUIDE.md ("Inertia mount contract").
@@ -20,9 +20,5 @@ describe('Laravel mount contract', () => {
 
     expect(entry).toContain("import.meta.glob('./pages/**/*.tsx')")
     expect(entry).toContain('is not implemented')
-  })
-
-  it('has no registered page until SPEC-02 accepts the route map', () => {
-    expect(existsSync(join(process.cwd(), 'resources/js/pages'))).toBe(false)
   })
 })

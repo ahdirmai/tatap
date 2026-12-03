@@ -73,6 +73,14 @@ class PortalSessionController extends Controller
             return ApiError::response('UNAUTHENTICATED', 'Sesi portal tidak valid atau sudah berakhir.', 401);
         }
 
+        $timezone = (string) (DB::table('school_settings')->where('id', 1)->value('timezone') ?: 'Asia/Jakarta');
+        $today = Carbon::now($timezone)->toDateString();
+        $gateEvent = DB::table('gate_events')
+            ->where('user_id', $child->id)
+            ->where('attended_on', $today)
+            ->orderByDesc('occurred_at')
+            ->first(['direction', 'status', 'occurred_at']);
+
         return response()
             ->json([
                 'data' => [
@@ -80,6 +88,11 @@ class PortalSessionController extends Controller
                         'id' => $child->id,
                         'full_name' => $child->full_name,
                         'classroom' => $child->classroom,
+                    ],
+                    'gate_today' => $gateEvent === null ? null : [
+                        'direction' => $gateEvent->direction,
+                        'status' => $gateEvent->status,
+                        'occurred_at' => Carbon::parse($gateEvent->occurred_at)->toIso8601String(),
                     ],
                 ],
             ])

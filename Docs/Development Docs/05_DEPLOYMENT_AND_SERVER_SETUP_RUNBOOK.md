@@ -1,8 +1,8 @@
 # 05. Deployment, Server Setup & Operations Runbook
 **Proyek:** Smart School Gate & Academic Attendance System
 **Versi Dokumen:** 1.2 · **Tanggal:** 2026-12-03 · **Status:** Revised — PLAT-00 menambah provenance amd64, maintenance/queue drain, NTP/CA, row-count restore, WAHA-down monitoring
-**Model Distribusi:** Single-Tenant On-Premise / Dedicated VPS per sekolah
-**Stack:** Laravel 12 + Octane/FrankenPHP, Rust biometric service, PostgreSQL 16 + pgvector, Valkey 8, Caddy 2
+**Model Distribusi:** Single-Tenant Engine — 3 Mode Layanan Terkelola: (1) SaaS `app.tatapabsen.id` (`TATAP_WHITE_LABEL=false`), (2) Dedicated White-Label `[namasekolah].tatapabsen.id` (`TATAP_WHITE_LABEL=true`), (3) Managed On-Premise (Server & Domain Sekolah). Staging/preview sementara menggunakan Daytona default preview URL.
+**Stack:** Laravel 12 + Octane/FrankenPHP, Rust/Axum + ONNX biometric service, React 19/Inertia 2 + Kiosk standalone, PostgreSQL 16 + pgvector, Valkey 8, WAHA (+ Meta Cloud API fallback), Caddy 2. Landing page `tatapabsen.id` dideploy terpisah dari folder `landing/`.
 
 > Nilai SLO, retensi, lisensi, dan kapasitas mengikuti 02 §0. Runbook ini adalah prosedur operasional, bukan pengganti dokumen arsitektur.
 
@@ -22,9 +22,16 @@
 
 **Target performa:** p95 ≤ 600 ms di LAN pada 50 scan berurutan (08 PERF-01). N100 dengan 2 thread ORT mampu memproses ±7.500 vektor exact scan.
 
-### Paket B: Cloud VPS
-- 4 vCPU, 8 GB RAM, 160 GB NVMe, internet sekolah ≥ 50 Mbps.
-- Catatan lisensi: sebagian VPS mengekspos `product_uuid` kosong/duplikat. Gunakan fingerprint 2-dari-3; jika `product_uuid` tidak tersedia, aktivasi memakai `machine-id` + serial disk.
+### Paket B: Server Terkelola Vendor (Managed Cloud — `app.tatapabsen.id` & `[namasekolah].tatapabsen.id`)
+Semua mode tetap memakai **1 codebase single-tenant** dengan **isolasi basis data PostgreSQL per sekolah** dan flag env `TATAP_WHITE_LABEL=false|true` serta `TATAP_DEPLOYMENT_MODE=saas|dedicated_whitelabel|on_premise`:
+
+| Skala Layanan | Spesifikasi VPS / Dedicated (Region SG / JKT) | Perkiraan Kapasitas | Catatan Arsitektur |
+| :--- | :--- | :--- | :--- |
+| **Starter (1–5 Sekolah)** | **4 vCPU (x86_64), 8 GB RAM, 160 GB NVMe**, 100+ Mbps, Ubuntu 24.04 LTS | Hingga ~5.000 siswa total | 1 PostgreSQL (DB terpisah per sekolah), 1 Rust ONNX Biometric Service stateless (2–4 thread), 1 Valkey, WAHA, Caddy TLS otomatis. |
+| **Growth (6–20 Sekolah)** | **8 vCPU, 16–32 GB RAM, 320–500 GB NVMe**, 1 Gbps | Hingga ~20.000 siswa total | Skala horizontal Rust Biometric (`2–4` replika) untuk menahan spike gerbang pagi `06:15–07:15 WIB`; backup `age` + `rclone` harian. |
+| **Staging / Demo (Daytona)** | Sandbox Linux Daytona (`daytona-v0`) | Demo & QA end-to-end | Menggunakan **Daytona default preview URL** selama domain `tatapabsen.id` belum aktif; memisahkan preview App TATAP dan Landing Page (`landing/` + proxy AI Advisor ke `router.ahdirmai.my.id` model `rvr/deepseek-1017`). |
+
+- Catatan lisensi cloud VPS: sebagian VPS mengekspos `product_uuid` kosong/duplikat. Gunakan fingerprint 2-dari-3 (`machine-id` + hostname/serial disk).
 
 ### Kiosk
 - Tablet Android ≥ 10, RAM ≥ 4 GB, kamera depan ≥ 1080p, Chrome ≥ 120.

@@ -39,3 +39,7 @@ worktrees/
 
 # BIO-01: weights are mounted at deploy, never committed.
 /models/*.onnx
+
+# Landing page build artifacts
+landing/node_modules
+landing/dist

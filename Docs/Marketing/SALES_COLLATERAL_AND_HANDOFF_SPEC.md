@@ -57,20 +57,21 @@ Seluruh desain Brand Kit, copywriting media sosial, dan pitch Sales wajib meruju
 
 ---
 
-### 1.3 Tabel Paket Harga Resmi (Single Source of Truth)
+### 1.3 Struktur Mode Layanan Resmi (Single Source of Truth — Service Model)
 
-Merujuk pada `07_BUSINESS_MODEL_CANVAS.md`, seluruh materi Sales dan rujukan harga publik wajib menggunakan rentang berikut:
+Merujuk pada `07_BUSINESS_MODEL_CANVAS.md` v2.0 & `LANDING_PAGE_BRIEF.md`, TATAP dipasarkan sebagai **layanan terkelola (Managed Service — bukan jual putus project/source code)** dalam 3 mode deployment dengan basis data terisolasi per sekolah:
 
-| Paket / Komponen | Rentang Harga Resmi | Cakupan & Ketentuan Utama | Segmen Utama |
+| Mode Layanan | Domain & Server | White-Label & Cakupan | Segmen Ideal |
 | :--- | :--- | :--- | :--- |
-| **1. Lisensi Software Perpetual** *(Sekali Beli)* | **Rp 7.500.000 – Rp 15.000.000** / sekolah | Lisensi permanen (*Hardware UUID-locked*) berdasarkan kuota jumlah siswa. Cocok untuk sekolah yang sudah memiliki Mini PC/Server lokal atau Dedicated VPS sendiri. | Sekolah dengan tim IT/perangkat eksisting; pengadaan software terpisah. |
-| **2. Paket Turnkey Hardware Bundling + Setup Server** | **Rp 15.000.000 – Rp 28.000.000** / sekolah | **Terima beres (*plug & play*):** Lisensi Perpetual + Mini PC Server *pre-installed & stress-tested* + 1–2 unit Kiosk Stand siap pakai + instalasi & *onboarding* operator/guru. | SMP/SMA/SMK Swasta, SIT, Yayasan Multi-Sekolah, dan pengadaan BOS/SIPLah paket lengkap. |
-| **3. Annual Maintenance Contract (AMC) & WA Gateway** *(Recurring)* | **Rp 2.500.000 – Rp 4.500.000** / tahun *(mulai Tahun ke-2)* | Garansi perbaikan *bug*, *update* fitur & penyesuaian format Dapodik/e-Rapor, manajemen *cloud backup*, dukungan grup WA khusus, serta perpanjangan kuota API WhatsApp Gateway. | Seluruh sekolah pengguna aktif mulai Tahun ke-2. |
-| **4. Enterprise Custom Add-on** *(Project-Based)* | **Penawaran & Jadwal Terpisah** | Jasa kustomisasi khusus tingkat yayasan (mis. integrasi pembayaran SPP atau e-Rapor internal yayasan) yang dikerjakan **hanya setelah** sistem absensi utama terpasang stabil. | Yayasan Multi-Sekolah / Sekolah Swasta besar dengan kebutuhan integrasi khusus. |
+| **1. SaaS Siap Pakai** | `app.tatapabsen.id` (server terkelola TATAP) | Branding standar TATAP (tanpa white-label); SSL, backup harian, update Dapodik/e-Rapor, & monitoring WA Gateway otomatis. | Sekolah yang ingin langsung aktif cepat dengan efisiensi biaya maksimal tanpa beli server. |
+| **2. Dedicated White-Label** *(Paling Populer)* | `[namasekolah].tatapabsen.id` (server terkelola TATAP, instance terisolasi) | **White-label penuh** (logo sekolah, nama sekolah, warna aksen, kop PDF resmi); terima beres tanpa urus server/Docker. | SMP/SMA/SMK Swasta, SIT, & sekolah unggulan yang menjaga citra institusi. |
+| **3. Managed On-Premise** | Domain & Mini PC/server milik sekolah | **White-label penuh**, 100% data fisik di gedung sekolah, kecepatan LAN penuh & tahan internet mati; tetap di bawah kontrak layanan pemeliharaan & lisensi aktif. | Sekolah Negeri / Yayasan besar (> 1.000 siswa) dengan kebijakan penyimpanan data lokal. |
+| **4. Enterprise Custom Add-on** *(Terpisah)* | Mengikuti mode inti sekolah/yayasan | Integrasi khusus yayasan (mis. sistem pembayaran SPP) hanya dikerjakan setelah layanan presensi inti berjalan stabil. | Yayasan Multi-Sekolah dengan kebutuhan khusus. |
 
-> **Pedoman Komunikasi Harga (Sosmed vs Proposal Sales):**
-> - Di **materi publik media sosial**, hindari menyebut seluruh tabel teknis secara mentah agar tidak membingungkan calon prospek; gunakan penjangkaran nilai: *"Beli Putus (Perpetual License) mulai Rp 7,5 Jt — tanpa biaya langganan per-siswa bulanan. Tersedia paket Turnkey siap pakai & jalur SIPLah/Dana BOS."*
-> - Penentuan angka pasti di dalam rentang ditetapkan oleh Sales Specialist setelah mengetahui **estimasi jumlah siswa**, **jumlah gerbang/Kiosk**, dan **kebutuhan hardware**.
+> **Pedoman Komunikasi Harga (Landing Page, Sosmed & Sales):**
+> - Di **landing page (`tatapabsen.id`) dan media sosial**, **jangan mencantumkan angka harga nominal kaku**. Arahkan calon prospek ke **AI Needs Advisor (Chat AI) → CTA WhatsApp** agar menerima rekomendasi mode layanan yang pas dan ringkasan kualifikasi otomatis dikirim ke tim Sales.
+> - Penawaran biaya layanan (biaya aktivasi/onboarding + paket layanan semesteran/tahunan) diberikan oleh Sales Specialist setelah kualifikasi kapasitas siswa, jumlah titik gerbang, dan pilihan mode server selesai.
+> - *Catatan Staging:* Sebelum domain `tatapabsen.id` aktif, demo langsung disajikan melalui **Daytona default preview URL**.
 
 ---
 

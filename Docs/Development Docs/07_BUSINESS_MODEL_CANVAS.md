@@ -1,127 +1,36 @@
-# 07. Business Model Canvas (BMC)
-**Produk:** Smart School Gate & Academic Attendance System (Single-Tenant Turnkey)
-**Versi Dokumen:** 1.1 · **Tanggal:** 2026-12-03 · **Status:** Revised — menggantikan v1.0
-**Target Pasar:** SD, SMP, SMA, SMK negeri/swasta, dan yayasan pendidikan
+# 07. Business Model Canvas (BMC) — Managed Service Edition
+**Produk:** TATAP — Smart School Gate & Academic Attendance Service  
+**Revisi:** 2.0 (2026-12-03 — Diselaraskan ke Model Layanan Terkelola / Productized Service: SaaS `app.tatapabsen.id`, Dedicated White-Label `[namasekolah].tatapabsen.id`, & Managed On-Premise)  
+**Target Pasar:** Sekolah Negeri & Swasta (SD, SMP, SMA, SMK) serta Yayasan Pendidikan Multi-Sekolah  
 
 ---
 
-## 1. Ringkasan Model
+## 1. Filosofi Model Bisnis (Jual Service, Bukan Jual Project)
+TATAP **tidak menjual putus source code atau menyerahkan proyek lepas**. Sekolah berlangganan **layanan operasional presensi ujung ke ujung yang dikelola penuh oleh tim TATAP** (pemeliharaan sistem, pembaruan format Dapodik/e-Rapor, pemantauan biometrik & WhatsApp Gateway, backup harian, dan dukungan operasional).
 
-Penjualan **lisensi perpetual per sekolah** (sekali bayar) + opsi **paket turnkey** (server Mini PC + kiosk + instalasi + pelatihan). Pendapatan berulang berasal dari **support/maintenance tahunan opsional** dan **add-on kustom**. Produk berjalan on-premise; data siswa tidak keluar dari sekolah.
+Satu engine **single-tenant** melayani 3 mode deployment dengan isolasi basis data per sekolah (`TATAP_WHITE_LABEL=false|true`, 0% perubahan logic bisnis):
+1. **SaaS Siap Pakai (`app.tatapabsen.id`):** Berjalan di server TATAP tanpa white-label; aktivasi tercepat dan biaya layanan paling efisien.
+2. **Dedicated White-Label (`[namasekolah].tatapabsen.id`):** Berjalan di server terkelola TATAP dengan subdomain, logo, warna aksen, dan kop PDF resmi sekolah.
+3. **Managed On-Premise (Server & Domain Sekolah):** Berjalan di Mini PC/server lokal di gedung sekolah untuk kecepatan LAN penuh & penyimpanan data fisik di sekolah, tetap di bawah kontrak layanan aktif & lisensi terkelola.
 
----
-
-## 2. Sembilan Blok BMC
-
-### 1. Customer Segments
-- **Sekolah negeri** (SMA/SMK/SMP) dengan anggaran BOS dan kebutuhan disiplin gerbang.
-- **Sekolah swasta/yayasan** yang mengejar diferensiasi dan layanan orang tua.
-- **Yayasan multi-sekolah** (pembelian bertahap per unit).
-- **Sekolah pilot** yang ingin membuktikan ROI sebelum anggaran besar.
-
-### 2. Value Propositions
-1. **Gerbang cepat:** verifikasi wajah p95 ≤ 600 ms di LAN, jauh di bawah 2 detik; antrean pagi berkurang.
-2. **Anti-bolos jam tengah:** validasi otomatis gerbang ↔ JP ↔ gate pass; bukan sekadar mesin absen.
-3. **Zero-app untuk orang tua:** WhatsApp (gateway self-host default) + magic link; tidak perlu instal aplikasi.
-4. **PWA tanpa app store:** guru/siswa cukup install dari browser; orang tua tetap memakai magic link tanpa aplikasi.
-5. **Dapodik/e-Rapor ready:** impor dan ekspor format yang sudah dipakai sekolah; tidak input ganda.
-6. **Data tetap di sekolah:** on-premise, backup terenkripsi, consent biometrik, audit.
-7. **Operasional 30 menit:** paket Docker Compose + SOP + pelatihan; tanpa tim IT tetap.
-8. **Kepatuhan:** model berlisensi komersial, QR internal (bukan klaim TTE legal), retensi data jelas.
-
-### 3. Channels
-- **Direct B2B:** pitching + demo langsung ke kepala sekolah, waka kesiswaan, ketua yayasan.
-- **SIPLah / pengadaan resmi** untuk penyerapan dana BOS.
-- **MKKS/PGRI, seminar pendidikan, komunitas operator Dapodik.**
-- **Demo kit portabel** (1 Mini PC + 1 tablet kiosk) untuk presentasi di ruang kepala sekolah.
-- **Konten video** uji scan < 2 detik dan simulasi bolos jam tengah.
-
-### 4. Customer Relationships
-- **Onboarding terpandu:** instalasi, impor Dapodik, enrollment, pelatihan operator (1 hari).
-- **Support tahun pertama** termasuk update model/format Dapodik.
-- **Kontrak maintenance opsional** (tahunan) untuk patch, backup drill, dan pendampingan.
-- **Komunitas pengguna** (grup WA operator) untuk tips dan feedback.
-- **SLA support:** respons 1 hari kerja; darurat gerbang 4 jam pada jam sekolah.
-
-### 5. Revenue Streams
-| Stream | Model | Rentang Harga |
-| :--- | :--- | :--- |
-| Lisensi software perpetual | Sekali bayar, per sekolah, kuota siswa | Rp 7.500.000 – Rp 15.000.000 |
-| Paket turnkey (hardware + setup) | Sekali bayar | Rp 15.000.000 – Rp 28.000.000 |
-| Maintenance/support tahunan | Opsional, 15–20% harga lisensi | Rp 1.500.000 – Rp 2.500.000/tahun |
-| Add-on kustom (SPP, PSrE, integrasi) | Proyek terpisah | Sesuai penawaran |
-| Pelatihan tambahan | Per sesi | Rp 1.000.000 – Rp 2.000.000 |
-
-### 6. Key Resources
-- **Aplikasi:** Laravel 12 + Rust biometric service (ONNX), React/Inertia, PostgreSQL/pgvector, Valkey.
-- **Model:** YuNet (MIT) + SFace (Apache-2.0); opsi model komersial berlisensi untuk akurasi lebih tinggi.
-- **Sistem lisensi offline** (Ed25519, fingerprint 2-dari-3) dan SOP instalasi.
-- **Demo kit portabel** dan dataset uji performa.
-- **Tim:** Lead, UI/UX, BE, FE, QA, DevOps; mitra hardware.
-
-### 7. Key Activities
-- Pengembangan & tuning pipeline wajah, state machine presensi, dan dashboard.
-- Hardening keamanan (TLS, device auth, RBAC, audit) dan kepatuhan PDP.
-- Pre-install, stress-test, dan quality check paket Mini PC sebelum dikirim.
-- Pelatihan operator/guru dan pendampingan minggu pertama.
-- Pemeliharaan format Dapodik/e-Rapor dan pembaruan model.
-
-### 8. Key Partners
-- **Distributor hardware IT:** Mini PC N100, tablet kiosk, kamera wide-angle, stand.
-- **Gateway WhatsApp self-host** (WAHA/OpenWA) + opsi Cloud API resmi sebagai fallback.
-- **Mitra pengadaan sekolah / CV rekanan** (SIPLah, BOS).
-- **Komunitas operator Dapodik & MKKS.**
-- **Konsultan hukum/PDP** untuk review consent & DPA (opsional, sekali proyek).
-
-### 9. Cost Structure
-| Komponen | Sifat | Catatan |
-| :--- | :--- | :--- |
-| COGS hardware bundling | Variabel | Mini PC, tablet, kamera, stand, kabel |
-| Pengembangan & QA | Tetap | Tim 5 spesialis + benchmark |
-| Lisensi model komersial (opsional) | Tetap/sekali | Hanya bila ACC-01 tidak terpenuhi |
-| WhatsApp self-host | Variabel | Server/RAM; tanpa biaya per pesan (unofficial) |
-| WhatsApp Cloud API fallback | Variabel | Biaya per pesan bila sekolah butuh jalur resmi |
-| Dukungan & pelatihan | Variabel | Transport, waktu trainer |
-| Infrastruktur demo & CI | Tetap | Runner build, domain, tunnel |
-| Pemasaran & demo lapangan | Variabel | Transport, materi, demo kit |
+*Tahap Staging / Preview:* Selama domain produksi `tatapabsen.id` belum aktif, layanan demo & staging dideploy menggunakan **Daytona default preview URL**.
 
 ---
 
-## 3. Unit Economics Ringkas (Indikatif)
+## 2. Visual Matrix Business Model Canvas
 
-| Item | Nilai |
+| 8. Key Partners (Mitra Utama) | 7. Key Activities (Aktivitas Utama) | 2. Value Propositions (Proposisi Nilai) | 4. Customer Relationships (Hubungan Pelanggan) | 1. Customer Segments (Segmen Pelanggan) |
+| :--- | :--- | :--- | :--- | :--- |
+| • **Penyedia Infrastruktur Cloud & Sandbox** (VPS Dedicated / Daytona staging).<br>• **Distributor Hardware Kiosk** (Mini PC N100, Tablet Kiosk, Stand, Webcam — opsional untuk mode On-Premise).<br>• **Penyedia WhatsApp Gateway** (WAHA self-hosted & Official Meta Cloud API fallback).<br>• **Mitra Pengadaan Sekolah / Rekanan BOS & SIPLah**.<br>• **Komunitas Operator Dapodik & MKKS**. | • Pengembangan & pemeliharaan engine tunggal **Laravel 12 + Rust ONNX Biometric + React Inertia + PostgreSQL `pgvector`**.<br>• Provisioning & pemeliharaan instance per sekolah (SaaS / Subdomain White-Label / On-Premise).<br>• Onboarding impor Dapodik, perekaman wajah awal, & pelatihan 10 peran sekolah.<br>• Monitoring SLA, backup terenkripsi harian, & pembaruan format Dapodik/e-Rapor. | • **Terima Beres Tanpa Tim IT Server:** Bisa langsung aktif di `app.tatapabsen.id` atau `[namasekolah].tatapabsen.id`, atau dipasang lokal On-Premise.<br>• **Absensi Wajah Cepat (< 2 Detik) & Dynamic QR 10 Detik:** Bebas antrean gerbang pagi.<br>• **Anti-Bolos Jam Tengah (`BOLOS_JP`):** Validasi otomatis Gerbang ↔ Jam Pelajaran ↔ Gate Pass ↔ Radar BK & cetak SP.<br>• **Zero-App WA Magic Link Orang Tua:** Foto kehadiran & pengajuan izin langsung di browser HP tanpa instal aplikasi.<br>• **Sahabat Dapodik & e-Rapor:** Impor Excel Dapodik, ekspor rekap e-Rapor, tampilan **Glossy Bento Swiss**. | • **AI Needs Advisor (`tatapabsen.id`):** Konsultasi kebutuhan otomatis yang langsung merekomendasikan mode layanan terbaik dan menyambungkan ke WhatsApp tim.<br>• **Live Demo 15 Menit & Pendampingan Onboarding.**<br>• **Dedicated WhatsApp Support Group** khusus Operator TU, Piket, dan BK selama kontrak layanan aktif.<br>• **Program Referensi Kepala Sekolah / Yayasan.** | • **SMP/SMA/SMK Swasta & Sekolah Islam Terpadu** (Prioritas tinggi untuk mode Dedicated White-Label `[namasekolah].tatapabsen.id`).<br>• **Sekolah Kecil/Menengah Hemat Anggaran** (Prioritas untuk mode SaaS `app.tatapabsen.id`).<br>• **Sekolah Negeri & Yayasan Besar (> 1.000 siswa)** (Prioritas untuk Managed On-Premise atau Dedicated White-Label lewat anggaran tahunan/semesteran). |
+| | **6. Key Resources (Sumber Daya Utama)** | | **3. Channels (Saluran Distribusi)** | |
+| | • **Proprietary Single-Tenant Engine & IP** (tidak diserahkan sebagai source code proyek).<br>• **Sistem Lisensi Offline Ed25519 & Flag White-Label**.<br>• **Landing Page `tatapabsen.id` + AI Needs Advisor**.<br>• **SOP Onboarding & Docker Compose / Daytona Provisioning**. | | • **Landing Page `tatapabsen.id`** (app marketing terpisah) dengan **AI Needs Advisor → WhatsApp CTA** (tanpa daftar harga kaku).<br>• **Direct B2B Pitching & Live Demo 15 Menit** ke Kepala Sekolah, Waka Kesiswaan, dan Ketua Yayasan.<br>• **Konten Demo Kecepatan & Anti-Bolos** di media sosial & grup Operator Dapodik/MKKS.<br>• **Jalur Pengadaan Resmi Sekolah / SIPLah** untuk kontrak layanan tahunan. | |
+
+---
+
+## 3. Struktur Biaya & Aliran Pendapatan (Cost & Revenue)
+
+| 9. Cost Structure (Struktur Biaya) | 5. Revenue Streams (Aliran Pendapatan) |
 | :--- | :--- |
-| Harga lisensi rata-rata | Rp 11.000.000 |
-| Harga turnkey rata-rata | Rp 21.000.000 |
-| COGS hardware per sekolah | Rp 9.000.000 – Rp 14.000.000 |
-| Biaya WA per siswa/bulan | Rp 300 – Rp 800 (tergantung template & volume) |
-| Gross margin lisensi (tanpa hardware) | ≥ 85% |
-| Gross margin turnkey | 25–40% |
-| Target sekolah tahun 1 | 10–20 |
+| • **Infrastruktur Server Terkelola:** VPS/Cloud server untuk host instance `app.tatapabsen.id` & `[namasekolah].tatapabsen.id`, storage backup, serta environment staging Daytona.<br>• **Biaya Operasional Engineering & SLA:** Pengembangan fitur, pembaruan model biometrik ONNX, pemeliharaan WA Gateway, dan dukungan pelanggan.<br>• **Biaya Pemasaran & Demo:** Kampanye konten, demo jarak jauh/lapangan.<br>• **COGS Hardware (Opsional, Pass-Through):** Hanya jika sekolah memilih bundling pengadaan Tablet Kiosk / Mini PC. | 1. **Biaya Aktivasi & Onboarding Layanan (One-Time Setup):** Provisioning instance/subdomain atau instalasi On-Premise, impor Excel Dapodik, bantuan enrollment wajah awal, dan pelatihan staf.<br>2. **Langganan Layanan Terkelola (Recurring — Semesteran / Tahunan):** Berjenjang sesuai kapasitas siswa dan mode layanan (**SaaS `app.tatapabsen.id`** · **Dedicated White-Label `[namasekolah].tatapabsen.id`** · **Managed On-Premise**), mencakup pemeliharaan, update, backup, SLA support, dan operasional WA Gateway.<br>3. **Paket Yayasan Multi-Sekolah (Enterprise SLA):** Kontrak terpusat untuk beberapa sekolah/subdomain dalam satu yayasan.<br>4. **Enterprise Custom Add-On (Terpisah):** Integrasi khusus yayasan (mis. tagihan SPP) dikerjakan terpisah setelah layanan presensi inti berjalan stabil. |
 
----
-
-## 4. Risiko Bisnis & Mitigasi
-
-| Risiko | Dampak | Mitigasi |
-| :--- | :--- | :--- |
-| Akurasi 1:N tidak memenuhi FAR target | Kepercayaan sekolah turun | Benchmark Sprint 0; opsi lisensi model komersial; fallback QR |
-| Sekolah tanpa internet stabil | WA tertunda | Outbox + retry; portal tetap LAN |
-| Kekhawatiran privasi orang tua | Penolakan adopsi | Consent transparan, retensi 30 hari, data on-prem |
-| Model lisensi non-komersial | Risiko hukum | Hanya YuNet/SFace; audit lisensi sebelum rilis |
-| Ketergantungan satu vendor hardware | Pasokan | Dua mitra hardware, spesifikasi minimum |
-| Nomor WhatsApp diblokir (ToS) | Notifikasi berhenti | Nomor khusus, warm-up, no blast, fallback Cloud API |
-| Sesi WAHA hilang | Perlu pairing ulang | SOP re-pair default; backup sesi opsional dan wajib terenkripsi |
-| Dukungan tersebar | Biaya operasional | SOP, remote tunnel time-limited, kontrak maintenance |
-
----
-
-## 5. Perubahan dari v1.0
-
-- Klaim "single native binary" dihapus; diganti "satu paket deploy on-premise".
-- Stack diperbarui: Laravel 12 + Rust biometric service.
-- Ditambahkan biaya lisensi model dan opsi gateway WhatsApp self-host/Cloud API.
-- Ditambahkan PWA dan Data Master workspace sebagai nilai adopsi.
-- Ditambahkan gateway WhatsApp self-host (WAHA) dengan risiko ToS dan fallback Cloud API.
-- Ditambahkan kepatuhan PDP sebagai bagian proposisi nilai.
-- Target akurasi tidak lagi diklaim tanpa benchmark (lihat 08 ACC-01).
+> **Kebijakan Komunikasi Harga:** Di landing page publik (`tatapabsen.id`), harga tidak ditampilkan dalam angka nominal tetap; seluruh calon sekolah diarahkan melalui **AI Needs Advisor → WhatsApp CTA** untuk mendapatkan estimasi layanan sesuai kapasitas siswa, jumlah gerbang, dan pilihan mode server.

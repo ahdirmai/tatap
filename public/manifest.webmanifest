@@ -1,0 +1,20 @@
+{
+  "name": "TATAP — Presensi Gerbang & Akademik Sekolah",
+  "short_name": "TATAP",
+  "description": "Smart School Gate & Academic Attendance System",
+  "start_url": "/app",
+  "scope": "/app",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f5f7",
+  "theme_color": "#0f172a",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/icons/tatap-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

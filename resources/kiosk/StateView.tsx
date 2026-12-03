@@ -1,6 +1,12 @@
-import type { RefObject } from 'react'
+import { useState, type RefObject } from 'react'
 import { QUEUE_LIMIT, type KioskState } from './state'
 import type { PublicResult } from './types'
+
+export type PairingPanelProps = {
+  busy: boolean
+  error: string | null
+  onSubmit: (pairingCode: string) => void
+}
 
 type StateViewProps = {
   state: KioskState
@@ -19,6 +25,7 @@ type StateViewProps = {
   onClearExpired: () => void
   onToggleDiagnostics: () => void
   onReset: () => void
+  pairing?: PairingPanelProps
 }
 
 function resultTone(result: PublicResult): string {
@@ -152,6 +159,45 @@ function errorBody(code: string): string {
   }
 }
 
+function PairingForm({ busy, error, onSubmit }: PairingPanelProps) {
+  const [code, setCode] = useState('')
+  const trimmed = code.trim()
+
+  return (
+    <form
+      className="mx-auto mt-5 flex w-full max-w-sm flex-col gap-3 text-left"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (trimmed !== '' && !busy) onSubmit(trimmed)
+      }}
+    >
+      <div className="field">
+        <label htmlFor="kiosk-pairing-code">Kode pairing dari operator TU</label>
+        <input
+          id="kiosk-pairing-code"
+          className="input text-lg"
+          value={code}
+          onChange={(event) => setCode(event.target.value)}
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          disabled={busy}
+        />
+      </div>
+      <button
+        type="submit"
+        className="kiosk-button kiosk-button-primary kiosk-button-tall"
+        disabled={busy || trimmed === ''}
+      >
+        {busy ? 'Memasangkan…' : 'Pasangkan perangkat'}
+      </button>
+      <p role="alert" aria-live="polite" className="min-h-5 text-sm font-medium text-status-danger-fg">
+        {error ?? ''}
+      </p>
+    </form>
+  )
+}
+
 function StageHint({ state }: { state: KioskState }) {
   if (!state.paired) {
     return (
@@ -218,6 +264,7 @@ export function StateView({
   onClearExpired,
   onToggleDiagnostics,
   onReset,
+  pairing,
 }: StateViewProps) {
   const cameraBlocked = !state.paired
   const captureDisabled =
@@ -298,6 +345,7 @@ export function StateView({
           {state.result === null ? (
             <div className="kiosk-stage-copy" aria-live="polite">
               <StageHint state={state} />
+              {!state.paired && pairing ? <PairingForm {...pairing} /> : null}
             </div>
           ) : null}
           {state.result ? <ResultCard result={state.result} /> : null}

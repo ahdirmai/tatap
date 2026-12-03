@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="TATAP Favicon">
+  <title>TATAP Favicon (Optical Bold for 16px–32px Browser Tabs)</title>
+  <!-- Solid Swiss Ink Container -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#0F172A"/>
+
+  <!-- Optically Reinforced Viewfinder Corners -->
+  <g stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 23V17.5C13 15.0147 15.0147 13 17.5 13H23"/>
+    <path d="M41 13H46.5C48.9853 13 51 15.0147 51 17.5V23"/>
+    <path d="M13 41V46.5C13 48.9853 15.0147 51 17.5 51H23"/>
+    <path d="M41 51H46.5C48.9853 51 51 48.9853 51 46.5V41"/>
+  </g>
+
+  <!-- High-Contrast Lime Scan Beam + Crisp Stem -->
+  <rect x="19" y="21.5" width="26" height="7" rx="3.5" fill="#BEF264"/>
+  <rect x="28.5" y="32" width="7" height="14" rx="3.5" fill="#FFFFFF"/>
+</svg>

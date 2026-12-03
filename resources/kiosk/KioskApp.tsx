@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
+import { clearCredentials, createKioskTransport, fetchKioskConfig, pairDevice } from './apiClient'
 import {
   CameraUnavailableError,
   CropTooLargeError,
@@ -76,6 +77,8 @@ export function KioskApp({ queue, paired, transport, speak = browserSpeech }: Ki
   const [syncBusy, setSyncBusy] = useState(false)
   const [qrOpen, setQrOpen] = useState(false)
   const [qrError, setQrError] = useState<string | null>(null)
+  const [pairingBusy, setPairingBusy] = useState(false)
+  const [pairingError, setPairingError] = useState<string | null>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const qrVideoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -85,8 +88,35 @@ export function KioskApp({ queue, paired, transport, speak = browserSpeech }: Ki
   const transportRef = useRef(transport)
   const stateRef = useRef(state)
 
-  transportRef.current = transport
   stateRef.current = state
+
+  useEffect(() => {
+    if (transport !== undefined) transportRef.current = transport
+  }, [transport])
+
+  const forgetCredentials = () => {
+    clearCredentials()
+    transportRef.current = undefined
+  }
+
+  const handlePair = async (pairingCode: string): Promise<void> => {
+    setPairingBusy(true)
+    setPairingError(null)
+    try {
+      const pairedKiosk = await pairDevice(pairingCode)
+      await fetchKioskConfig(pairedKiosk.credentials)
+      transportRef.current = createKioskTransport(pairedKiosk.credentials)
+      dispatch({ type: 'paired', paired: true })
+    } catch (error) {
+      setPairingError(
+        error instanceof KioskHttpError
+          ? error.message
+          : 'Pairing gagal. Periksa jaringan lalu minta kode baru ke operator TU.',
+      )
+    } finally {
+      setPairingBusy(false)
+    }
+  }
 
   useEffect(() => {
     const timer = setInterval(() => setClock(new Date()), 1000)
@@ -119,7 +149,7 @@ export function KioskApp({ queue, paired, transport, speak = browserSpeech }: Ki
   }, [])
 
   useEffect(() => {
-    if (!paired || qrOpen) {
+    if (!state.paired || qrOpen) {
       setCameraReady(false)
       return
     }
@@ -154,7 +184,7 @@ export function KioskApp({ queue, paired, transport, speak = browserSpeech }: Ki
       stopKioskCamera(streamRef.current)
       streamRef.current = null
     }
-  }, [paired, qrOpen])
+  }, [state.paired, qrOpen])
 
   useEffect(() => {
     if (state.result === null) return
@@ -209,7 +239,7 @@ export function KioskApp({ queue, paired, transport, speak = browserSpeech }: Ki
 
   const handleCapture = async (): Promise<void> => {
     const video = videoRef.current
-    if (!paired || video === null || !cameraReady) return
+    if (!stateRef.current.paired || video === null || !cameraReady) return
     dispatch({ type: 'camera', phase: 'PROCESSING' })
 
     let crop: string
@@ -248,6 +278,7 @@ export function KioskApp({ queue, paired, transport, speak = browserSpeech }: Ki
     } catch (error) {
       if (error instanceof KioskHttpError) {
         if (error.status === 401 || error.status === 403) {
+          forgetCredentials()
           dispatch({ type: 'paired', paired: false })
           return
         }
@@ -274,7 +305,7 @@ export function KioskApp({ queue, paired, transport, speak = browserSpeech }: Ki
 
   const handleSync = async (): Promise<void> => {
     const activeTransport = transportRef.current
-    if (!paired || stateRef.current.offline || activeTransport === undefined || syncingRef.current) {
+    if (!stateRef.current.paired || stateRef.current.offline || activeTransport === undefined || syncingRef.current) {
       return
     }
     syncingRef.current = true
@@ -295,10 +326,10 @@ export function KioskApp({ queue, paired, transport, speak = browserSpeech }: Ki
   }
 
   useEffect(() => {
-    if (!state.offline && paired && transport !== undefined && state.queueCount > 0) {
+    if (!state.offline && state.paired && transportRef.current !== undefined && state.queueCount > 0) {
       void handleSync()
     }
-  }, [state.offline, paired, transport])
+  }, [state.offline, state.paired, state.queueCount])
 
   const finishQr = (response: VerifyResponse) => {
     setQrOpen(false)
@@ -357,6 +388,7 @@ export function KioskApp({ queue, paired, transport, speak = browserSpeech }: Ki
       } catch (error) {
         if (error instanceof KioskHttpError) {
           if (error.status === 401 || error.status === 403) {
+            forgetCredentials()
             setQrOpen(false)
             dispatch({ type: 'paired', paired: false })
           } else {
@@ -431,6 +463,7 @@ export function KioskApp({ queue, paired, transport, speak = browserSpeech }: Ki
         onClearExpired={() => void handleClearExpired()}
         onToggleDiagnostics={() => setDiagnosticsOpen((open) => !open)}
         onReset={() => dispatch({ type: 'reset' })}
+        pairing={{ busy: pairingBusy, error: pairingError, onSubmit: (code) => void handlePair(code) }}
       />
 
       {qrOpen ? (

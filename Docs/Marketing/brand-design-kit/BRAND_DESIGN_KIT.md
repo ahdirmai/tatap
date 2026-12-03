@@ -16,9 +16,9 @@
 **TATAP** berasal dari bahasa Indonesia *"tatap"* — tindakan paling alami manusia saat menyapa dan hadir. Di gerbang sekolah, siswa cukup menatap layar Kiosk selama **kurang dari 2 detik** tanpa antre, tanpa sentuh, dan tanpa kartu hilang; sistem langsung memverifikasi identitas secara biometrik, mengawasi konsistensi kehadiran hingga setiap Jam Pelajaran (JP), dan mengirim ketenangan nyata ke WhatsApp orang tua.
 
 ### 1.2 Brand Positioning
-* **Kategori Produk:** *Smart School Gate & Academic Attendance System* (Single-Tenant Turnkey On-Premise).
+* **Kategori Produk:** *Smart School Gate & Academic Attendance Service* (Layanan Terkelola — 3 Mode: SaaS `app.tatapabsen.id`, Dedicated White-Label `[namasekolah].tatapabsen.id`, & Managed On-Premise).
 * **Posisi Ekosistem Sekolah:** **Sistem Pendamping (*Companion System*) Dapodik & e-Rapor Kemendikbud** yang berfokus tajam pada **Kehadiran, Keamanan Gerbang, dan Kedisiplinan Siswa** — bukan pengganti SIAKAD atau LMS.
-* **Model Kepemilikan:** **Aset Milik Sekolah (*Perpetual License*, On-Premise)** — dibeli sekali tanpa biaya langganan per siswa per bulan, 100% data tersimpan di server lokal (Mini PC) milik sekolah, dan tetap operasional meski internet padam (*offline-first*).
+* **Model Layanan (Service, Bukan Jual Project):** Sekolah berlangganan **layanan operasional terkelola** (per semester / per tahun) tanpa harus membeli source code atau mengurus server sendiri. Tersedia 3 pilihan deployment dengan basis data terisolasi per sekolah: (1) **SaaS `app.tatapabsen.id`** (langsung pakai, tanpa white-label), (2) **Dedicated White-Label `[namasekolah].tatapabsen.id`** (logo, nama, & kop PDF sekolah di server terkelola TATAP), dan (3) **Managed On-Premise** (berjalan di Mini PC/server lokal sekolah tetap dengan pemeliharaan & dukungan penuh). Selama domain `tatapabsen.id` belum aktif, demo berjalan di Daytona preview URL.
 * **Pembeda Utama (4 Pilar Produk):**
   1. **Face Recognition < 2 Detik:** Mesin biometrik *in-process* (Rust + ONNX + `pgvector`) berkecepatan lokal 300ms–650ms, lengkap dengan *liveness anti-spoofing* dan *fallback* Dynamic QR TOTP 10 detik.
   2. **Anti-Bolos Jam Tengah:** Validasi otomatis silang antara log gerbang pagi (`gate_logs`) dan presensi per Jam Pelajaran (`lesson_attendances`) dengan status otomatis `BOLOS_JP`, Gate Pass Piket, hingga Early Warning Radar & cetak Surat Peringatan (SP) BK dalam 1 klik.
@@ -58,10 +58,11 @@ Berdasarkan **`09_SCOPE_BOUNDARY_AND_MODULE_MATRIX.md`**, seluruh konten media s
 * **Biometrik & Gerbang:** Face Recognition **< 2 detik** (*target internal 300ms–650ms di jaringan lokal LAN*), *anti-spoofing / liveness check* (FAR < 0,1%), suara sapaan otomatis, *fallback* **Dynamic QR Code TOTP** (berubah tiap 10 detik, anti-screenshot), serta **Offline-First** (tetap menyimpan presensi di Kiosk saat internet putus).
 * **Akademik & Kedisiplinan:** Dukungan **8 Role** ekosistem sekolah, manajemen rombel & kenaikan kelas massal (*batch promote*), roster jadwal JP, kalender akademik & shift jam dinamis (upacara Senin, Jumat pulang cepat, jadwal Ramadan), penugasan **Guru Pengganti (*Inval*)**, **Jurnal Mengajar Digital ringkas** (2–3 baris topik ajar), deteksi otomatis **Bolos Jam Tengah (`BOLOS_JP`)**, **Gate Pass** izin keluar sementara, **Poin Tata Tertib & Generator PDF SP 1–3 / Surat Panggilan Orang Tua**, serta persetujuan surat tugas/dispensasi dengan **QR TTE Kepala Sekolah**.
 * **Interoperabilitas & Kepemilikan:** **Impor Excel Dapodik**, **Batch Face Enrollment** dari folder pas foto (< 150ms/foto) atau rekam kamera 3 detik, **Ekspor Rekap Sakit/Izin/Alpha format e-Rapor Kemendikbud**, **Notifikasi WA otomatis (< 10 detik) + Magic Link Orang Tua**, **Setup < 30 menit** (Docker turnkey), kapasitas hingga **2.500 siswa** pada 1 Mini PC N100/Core i5, *auto-backup* malam hari, dan proteksi lisensi *Hardware UUID*.
-* **Struktur Paket Resmi (Acuan Transparansi):**
-  * Lisensi Software Perpetual (Sekali Beli): kisaran **Rp 7,5 juta – Rp 15 juta/sekolah** (sesuai kuota siswa).
-  * Paket Turnkey Bundling Hardware + Setup Server (Mini PC + 1–2 Kiosk Stand siap pakai): kisaran **Rp 15 juta – Rp 28 juta/sekolah**.
-  * Annual Maintenance & WA Gateway (Mulai Tahun ke-2): kisaran **Rp 2,5 juta – Rp 4,5 juta/tahun**.
+* **Struktur Komunikasi Paket Layanan (Tanpa Nominal Kaku di Publik):**
+  * **SaaS Siap Pakai (`app.tatapabsen.id`):** Langsung aktif di server TATAP tanpa white-label; biaya layanan paling efisien.
+  * **Dedicated White-Label (`[namasekolah].tatapabsen.id`):** Subdomain, logo, dan kop PDF resmi sekolah di atas server terkelola TATAP.
+  * **Managed On-Premise:** Berjalan di Mini PC / server & domain milik sekolah, tetap dikelola & diperbarui penuh oleh tim TATAP.
+  * **Aturan CTA:** Landing page (`tatapabsen.id`) dan media sosial tidak memajang tabel harga nominal kaku — prospek diarahkan melalui **AI Needs Advisor → Chat WhatsApp** untuk mendapatkan rekomendasi paket & estimasi sesuai jumlah siswa dan jumlah gerbang.
 
 ### 2.2 Yang DILARANG Diklaim sebagai Fitur Bawaan (Out-of-Scope v1.0)
 | Topik Terlarang di Klaim v1.0 | Aturan Komunikasi Marketing & Sosmed |

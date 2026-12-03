@@ -20,6 +20,7 @@ pub const VERSION_MISMATCH: &str = "version_mismatch";
 pub const MISSING_FILE: &str = "missing_file";
 pub const UNREADABLE: &str = "unreadable";
 pub const CHECKSUM_MISMATCH: &str = "checksum_mismatch";
+pub const LOAD_FAILED: &str = "load_failed";
 
 /// Safe readiness detail for `/health`: status codes only, never paths or secrets.
 #[derive(Debug, Clone)]
@@ -41,6 +42,21 @@ impl ModelHealth {
             pad: status,
         }
     }
+}
+
+/// SHA-256-verified artifact payloads held in memory to prevent TOCTOU races
+/// between manifest verification and ONNX Runtime session creation.
+pub struct VerifiedArtifacts {
+    pub detection_bytes: Vec<u8>,
+    pub recognition_bytes: Vec<u8>,
+    pub pad_file: String,
+    pub pad_bytes: Vec<u8>,
+}
+
+/// Combined health report and optional verified bytes from a single disk scan.
+pub struct VerifiedInventory {
+    pub health: ModelHealth,
+    pub artifacts: Option<VerifiedArtifacts>,
 }
 
 #[derive(Deserialize)]
@@ -69,49 +85,86 @@ struct Artifact {
 
 /// Inspect the mounted inventory once at startup. Missing artifacts are a normal,
 /// reported state, not a crash: readiness and inference depend on `loaded`.
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn inspect(models_dir: &Path, expected_version: &str) -> ModelHealth {
+    load_verified(models_dir, expected_version).health
+}
+
+/// Inspect and read the mounted inventory once, verifying manifest schema,
+/// `model_version`, and SHA-256 checksums for all three artifacts.
+pub fn load_verified(models_dir: &Path, expected_version: &str) -> VerifiedInventory {
     let Ok(text) = fs::read_to_string(models_dir.join(MANIFEST_FILE)) else {
-        return ModelHealth::unavailable(expected_version, MISSING_MANIFEST);
+        return VerifiedInventory {
+            health: ModelHealth::unavailable(expected_version, MISSING_MANIFEST),
+            artifacts: None,
+        };
     };
     let Ok(manifest) = serde_json::from_str::<Manifest>(&text) else {
-        return ModelHealth::unavailable(expected_version, INVALID_MANIFEST);
+        return VerifiedInventory {
+            health: ModelHealth::unavailable(expected_version, INVALID_MANIFEST),
+            artifacts: None,
+        };
     };
 
     let version = manifest.model_version.clone();
     if version != expected_version {
-        return ModelHealth::unavailable(version, VERSION_MISMATCH);
+        return VerifiedInventory {
+            health: ModelHealth::unavailable(version, VERSION_MISMATCH),
+            artifacts: None,
+        };
     }
 
-    let detection = inspect_artifact(models_dir, &manifest.artifacts.detection);
-    let recognition = inspect_artifact(models_dir, &manifest.artifacts.recognition);
-    let pad = inspect_artifact(models_dir, &manifest.artifacts.pad);
+    let (detection, detection_bytes) =
+        read_verified_artifact(models_dir, &manifest.artifacts.detection);
+    let (recognition, recognition_bytes) =
+        read_verified_artifact(models_dir, &manifest.artifacts.recognition);
+    let (pad, pad_bytes) = read_verified_artifact(models_dir, &manifest.artifacts.pad);
 
-    ModelHealth {
-        version,
-        loaded: detection == READY && recognition == READY && pad == READY,
-        detection,
-        recognition,
-        pad,
+    let loaded = detection == READY && recognition == READY && pad == READY;
+    let artifacts = match (detection_bytes, recognition_bytes, pad_bytes) {
+        (Some(detection_bytes), Some(recognition_bytes), Some(pad_bytes)) if loaded => {
+            Some(VerifiedArtifacts {
+                detection_bytes,
+                recognition_bytes,
+                pad_file: manifest.artifacts.pad.file,
+                pad_bytes,
+            })
+        }
+        _ => None,
+    };
+
+    VerifiedInventory {
+        health: ModelHealth {
+            version,
+            loaded,
+            detection,
+            recognition,
+            pad,
+        },
+        artifacts,
     }
 }
 
-fn inspect_artifact(models_dir: &Path, artifact: &Artifact) -> &'static str {
+fn read_verified_artifact(
+    models_dir: &Path,
+    artifact: &Artifact,
+) -> (&'static str, Option<Vec<u8>>) {
     if !valid_metadata(artifact) {
-        return INVALID_MANIFEST;
+        return (INVALID_MANIFEST, None);
     }
 
     let path = models_dir.join(&artifact.file);
     let bytes = match fs::read(path) {
         Ok(bytes) => bytes,
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return MISSING_FILE,
-        Err(_) => return UNREADABLE,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return (MISSING_FILE, None),
+        Err(_) => return (UNREADABLE, None),
     };
     let digest = hex::encode(Sha256::digest(&bytes));
     if digest != artifact.sha256.to_ascii_lowercase() {
-        return CHECKSUM_MISMATCH;
+        return (CHECKSUM_MISMATCH, None);
     }
 
-    READY
+    (READY, Some(bytes))
 }
 
 fn valid_metadata(artifact: &Artifact) -> bool {

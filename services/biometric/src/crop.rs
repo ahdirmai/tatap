@@ -2,7 +2,7 @@
 //! dimensions are exactly the 256x256 crop negotiated in 03 §4.8 / ADR-004.
 //! Validation happens before any model work and never returns an embedding.
 
-use image::GenericImageView;
+use image::{GenericImageView, RgbImage};
 
 pub const MAX_CROP_BYTES: usize = 40 * 1024;
 pub const CROP_EDGE: u32 = 256;
@@ -35,8 +35,9 @@ pub fn is_jpeg(content_type: Option<&str>) -> bool {
         .is_some_and(|value| value.trim().eq_ignore_ascii_case(JPEG_CONTENT_TYPE))
 }
 
-/// Validate content type, byte ceiling, JPEG decode, and exact crop dimensions.
-pub fn validate_crop(content_type: Option<&str>, bytes: &[u8]) -> Result<(), CropError> {
+/// Validate content type, byte ceiling, JPEG decode, and exact crop dimensions,
+/// returning the decoded 256x256 RGB image for downstream inference.
+pub fn decode_crop(content_type: Option<&str>, bytes: &[u8]) -> Result<RgbImage, CropError> {
     if !is_jpeg(content_type) {
         return Err(CropError::UnsupportedMediaType);
     }
@@ -54,7 +55,13 @@ pub fn validate_crop(content_type: Option<&str>, bytes: &[u8]) -> Result<(), Cro
         return Err(CropError::Dimensions { width, height });
     }
 
-    Ok(())
+    Ok(image.to_rgb8())
+}
+
+/// Validate content type, byte ceiling, JPEG decode, and exact crop dimensions.
+#[cfg_attr(not(test), allow(dead_code))]
+pub fn validate_crop(content_type: Option<&str>, bytes: &[u8]) -> Result<(), CropError> {
+    decode_crop(content_type, bytes).map(|_| ())
 }
 
 #[cfg(test)]

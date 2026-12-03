@@ -819,7 +819,7 @@ Satu sumber kebenaran untuk pemetaan fitur → peran. Matriks akses per fitur ad
 
 > Pairing code disimpan sebagai hash di Valkey (TTL 10 menit, sekali pakai); `device_secret` ditampilkan sekali saat pairing dan disimpan terenkripsi di `devices.secret_encrypted`.
 >
-> **D-03 gap:** `POST /api/v1/documents` sudah menjadi endpoint pengajuan (surface T4 → `/app/documents`), tetapi request body/validasi/tipe dokumen belum ditetapkan di dokumen ini. Jangan mengarang field; tutup kontrak ini sebelum implementasi form.
+> **D-03 closed (CEO approved):** Request payload, validasi, dan respons `POST /api/v1/documents` serta `POST /api/v1/documents/{id}/decide` ditetapkan di §4.6b di bawah.
 
 ### 4.2a `POST /api/v1/portal/session` — Portal Orang Tua (F-27)
 
@@ -989,6 +989,42 @@ Response:
 - Body: `schedule_id`, `method` (`FACE_REC`|`DYNAMIC_QR`), `client_event_id`, dan `face_crop` atau `qr_payload`.
 - Wajib sesi guru + `session.open`; memverifikasi wajah/QR guru yang sama dengan `teacher_id` jadwal (atau pengganti inval), bukan siswa.
 - Sukses mengembalikan `check_in_at` + `verification_method`; kegagalan tidak membuka sesi dan tidak menulis presensi siswa. Tidak memakai device token/HMAC kiosk.
+
+### 4.6b `POST /api/v1/documents` & `POST /api/v1/documents/{id}/decide` — Dokumen Sekolah (F-23, D-03)
+
+Menutup kontrak pengajuan dokumen (D-03, CEO approved). Semua respons mengirim `Cache-Control: no-store` dan memakai error envelope §4.1.
+
+**`POST /api/v1/documents`** (session + `document.request`):
+```json
+{
+  "type": "SURAT_TUGAS",
+  "title": "Surat Tugas Pendampingan Lomba OSN Matematika",
+  "subject_user_id": "8f14e45f-ea71-4b2c-9a11-001122334455",
+  "payload": {
+    "description": "Mendampingi tim OSN tingkat kota di SMA Negeri 1.",
+    "effective_date": "2026-12-05",
+    "end_date": "2026-12-06",
+    "destination": "SMA Negeri 1 Jakarta",
+    "reference_number": "ST/2026/XII/014"
+  }
+}
+```
+- `type` (wajib): enum `SURAT_TUGAS` | `DISPENSASI` | `LAINNYA` (selaras constraint `document_requests.type`).
+- `title` (wajib): string, 3–150 karakter.
+- `subject_user_id` (opsional, nullable): UUID `users.id` aktif yang menjadi subjek surat.
+- `payload` (wajib, objek JSONB):
+  - `description` (wajib): string, 5–2000 karakter.
+  - `effective_date` (opsional, nullable): tanggal `Y-m-d`.
+  - `end_date` (opsional, nullable): tanggal `Y-m-d`, wajib `>= effective_date` bila keduanya diisi.
+  - `destination` (opsional, nullable): string, maks. 150 karakter.
+  - `reference_number` (opsional, nullable): string, maks. 60 karakter.
+- Respons `201`: baris `document_requests` tersimpan (`status = 'PENDING'`, `requested_by = actor`, `verification_code = null`), tercatat di `audit_logs`.
+
+**`POST /api/v1/documents/{id}/decide`** (session + `document.decide`, khusus `kepala_sekolah`):
+- Body: `decision` (`APPROVED` | `REJECTED`), `decision_note` (opsional, maks. 500 karakter).
+- Anti self-approval (`11 §6`): ditolak `403` bila `requested_by == actor`.
+- Hanya menerima status `PENDING` (selain itu `409`).
+- Bila `APPROVED`: menghasilkan `verification_code` unik global (`TATAP-DOC-<ULID>`, kompatibel dengan verifikasi publik `GET /verify/{code}` tanpa PII), mengisi `decided_by`/`decided_at`/`decision_note`, dan mencatat `audit_logs`.
 
 ### 4.7 Health
 
