@@ -1,0 +1,9 @@
+# Test fixture, not deployment config. Mirrors 05 §3.5: portal host only.
+tunnel: 00000000-0000-0000-0000-000000000000
+credentials-file: /etc/cloudflared/creds.json
+ingress:
+  - hostname: portal.sekolah.domain.id
+    service: https://caddy:443
+    originRequest:
+      noTLSVerify: true
+  - service: http_status:404

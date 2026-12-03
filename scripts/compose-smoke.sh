@@ -50,6 +50,19 @@ curl -kfsS --resolve "tatap.sekolah.internal:${https_port}:127.0.0.1" \
   "https://tatap.sekolah.internal:${https_port}/health"
 echo
 
+# SEC-05: the public portal host must never serve kiosk routes, even though the
+# tunnel (when configured) terminates at Caddy.
+for path in /kiosk /api/v1/kiosk/health; do
+  code="$(curl -ks -o /dev/null -w '%{http_code}' \
+    --resolve "portal.sekolah.domain.id:${https_port}:127.0.0.1" \
+    "https://portal.sekolah.domain.id:${https_port}${path}")"
+  if [ "$code" != "404" ]; then
+    echo "FAIL: portal host ${path} returned ${code}, expected 404" >&2
+    exit 1
+  fi
+done
+echo "OK: public portal host denies /kiosk and /api/v1/kiosk paths (404)"
+
 published="$(docker compose config --format json \
   | jq -r '[.services | to_entries[] | select((.value.ports // []) | length > 0) | .key] | join(",")')"
 if [ "$published" != "caddy" ]; then

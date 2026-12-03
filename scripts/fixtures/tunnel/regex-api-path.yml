@@ -1,0 +1,7 @@
+# Invalid fixture: regex path also matches /api/v1/kiosk/*.
+tunnel: 00000000-0000-0000-0000-000000000000
+ingress:
+  - hostname: portal.sekolah.domain.id
+    path: /api/v1/.*
+    service: https://caddy:443
+  - service: http_status:404

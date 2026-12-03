@@ -1,0 +1,8 @@
+# Invalid fixture: Host header override routes the tunnel to the local kiosk site.
+tunnel: 00000000-0000-0000-0000-000000000000
+ingress:
+  - hostname: portal.sekolah.domain.id
+    service: https://caddy:443
+    originRequest:
+      httpHostHeader: tatap.sekolah.internal
+  - service: http_status:404

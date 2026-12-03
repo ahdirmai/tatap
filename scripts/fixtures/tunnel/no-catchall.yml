@@ -1,0 +1,5 @@
+# Invalid fixture: no catch-all, so non-matching paths never get a 404.
+tunnel: 00000000-0000-0000-0000-000000000000
+ingress:
+  - hostname: portal.sekolah.domain.id
+    service: https://caddy:443

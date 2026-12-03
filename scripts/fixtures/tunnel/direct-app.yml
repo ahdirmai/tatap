@@ -1,0 +1,6 @@
+# Invalid fixture: tunnel reaches the app directly, bypassing Caddy's kiosk 404.
+tunnel: 00000000-0000-0000-0000-000000000000
+ingress:
+  - hostname: portal.sekolah.domain.id
+    service: http://app:8000
+  - service: http_status:404
