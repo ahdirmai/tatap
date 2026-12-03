@@ -124,20 +124,29 @@ CI: `.github/workflows/frontend.yml` runs the same four checks on
 `feat/PLAT-01-FE-Shell` `699f47e` (exit 0; 7/7 tests), but that is not a
 substitute for the first green CI pipeline; no remote/runner exists yet.
 
-Compose topology and health smoke:
+Compose topology and health smoke (always use a unique project name; this branch
+verified with `tatap-plat01-be`):
 
 ```bash
+export COMPOSE_PROJECT_NAME=tatap-plat01-be   # or -p tatap-plat01-be per command
 docker compose config --quiet
-docker compose build
-docker compose up -d --wait
-docker compose exec app curl -fsS http://127.0.0.1:8000/health        # {"status":"ok"}
-docker compose exec app curl -fsS http://biometric:9001/health       # {"status":"ok","service":"biometric"}
+docker compose up -d --build --wait
+docker compose exec app curl -fsS http://127.0.0.1:8000/health          # {"status":"ok"}
+docker compose exec app curl -fsS http://127.0.0.1:8000/health/ready    # 200, components ok
+docker compose exec app curl -fsS http://biometric:9001/health          # {"status":"ok","service":"biometric"}
+docker compose stop biometric
+docker compose exec app curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/health/ready  # 503
 docker compose down -v
 ```
 
+`/health/ready` reports `database`, `valkey`, and `biometric`; it returns 503
+with `"status":"degraded"` and the failed component when a dependency is down.
+Biometric is checked only when `BIOMETRIC_URL` is set. Disk and license
+components are not implemented yet (PLAT-06/PLAT-09).
+
 No service publishes a host port; the App HTTP port is reachable only inside the
 `internal` Docker network. There is no Caddy/TLS ingress in this local topology;
-PLAT-02 adds Caddy, worker, scheduler, releases, and `/health/ready`.
+PLAT-02 adds Caddy, worker, scheduler, and release images.
 
 ## PLAT-01 status
 
@@ -150,6 +159,7 @@ Done in the PLAT-01 slices:
 - [x] Pinned Composer and Cargo lockfiles, base images, and test commands.
 - [x] `.env.example` names only; `.env` ignored.
 - [x] Backend CI workflow `.github/workflows/backend.yml` (PHP tests, Rust fmt/clippy/tests, Compose config) on `ubuntu-latest`.
+- [x] Dependency readiness `/health/ready` integrated from `feat/PLAT-02-readiness` `41e9077` (cherry-picked as `7df8078`) and fixed: deterministic Valkey check via the `readiness` cache store, `config/tatap.php` maps `BIOMETRIC_URL`, phpredis in the app image, Guzzle declared. Returns 503 + failed components.
 - [x] Frontend toolchain on `feat/PLAT-01-FE-Shell` @ `699f47e` (Node 22.22.2, `npm ci --engine-strict`, typecheck, Vitest 7/7, Vite build, frontend CI; all exit 0 on that commit); not merged here.
 - [x] `php artisan test` fixed by removing the empty `tests/Unit` suite from `phpunit.xml`.
 
@@ -157,11 +167,17 @@ Verified locally on this branch (2026-12-03, macOS arm64):
 
 ```text
 composer install                         OK (115 packages, lockfile verified)
-php artisan test                         PASS 1 test, 2 assertions
-php artisan route:list --path=health     GET|HEAD health → bootstrap/app.php:15
+php artisan test                         PASS 4 tests, 13 assertions
+php artisan test (REDIS_PORT=1)          PASS 4 tests (no host-Redis dependency)
+php artisan route:list --path=health     GET|HEAD health, GET|HEAD health/ready
 cargo test --manifest-path ...           PASS 1 test
 cargo fmt --check / clippy -D warnings   PASS
+vendor/bin/pint --test                   PASS
 DB_PASSWORD=… docker compose config -q   OK
+compose -p tatap-plat01-be up --wait     app/db/valkey/biometric healthy
+ready (all up)                           200 {"database":"ok","valkey":"ok","biometric":"ok"}
+ready (biometric stopped)                503 {"biometric":"failed"}
+docker port on every container           empty
 ```
 
 Not done / owned elsewhere (no completion claim):
@@ -169,7 +185,8 @@ Not done / owned elsewhere (no completion claim):
 - [ ] First green CI pipeline and linux/amd64 proof: the workflows are defined but no remote or runner exists yet.
 - [ ] Playwright E2E harness (QA-00; frontend unit tests exist on the FE slice).
 - [ ] Release app/biometric images, Caddy ingress, worker/scheduler, migrations
-  on startup, `/health/ready`, internal service token (PLAT-02).
+  on startup, internal service token, and readiness components for disk/license
+  (PLAT-02/06/09).
 - [ ] Canonical schema, roles, permissions, and domain routes (PLAT-03/04 and
   domain tasks). The default Laravel migrations are framework scaffolding, not
   the TATAP schema.
