@@ -6,9 +6,12 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Middleware\AuthenticateStaffSession;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('api/v1')->group(function (): void {
+// The web group already starts the session; ValidateCsrfToken is repeated here
+// so the /api/v1 mutation contract is explicit at the route boundary.
+Route::prefix('api/v1')->middleware(ValidateCsrfToken::class)->group(function (): void {
     Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
     Route::middleware([AuthenticateStaffSession::class, 'permission:profile.manage'])->group(function (): void {

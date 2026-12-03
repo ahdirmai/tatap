@@ -61,6 +61,9 @@ class StaffSessionAuthTest extends AuthTestCase
         $this->createUser('198765432109876543', ['operator_tu'], password: 'correct-password');
         $this->createUser('198765432109876544', ['operator_tu'], password: 'correct-password', active: false);
         $this->createUser('628123456789', ['orang_tua'], password: null);
+        $this->createUser('198765432109876545', ['operator_tu'], password: 'correct-password')
+            ->forceFill(['deleted_at' => now()])
+            ->saveQuietly();
 
         $responses = [
             $this->postJson('/api/v1/auth/login', [
@@ -77,6 +80,10 @@ class StaffSessionAuthTest extends AuthTestCase
             ]),
             $this->postJson('/api/v1/auth/login', [
                 'identity_number' => '628123456789',
+                'password' => 'correct-password',
+            ]),
+            $this->postJson('/api/v1/auth/login', [
+                'identity_number' => '198765432109876545',
                 'password' => 'correct-password',
             ]),
         ];
@@ -212,6 +219,23 @@ class StaffSessionAuthTest extends AuthTestCase
         $this->assertDatabaseMissing('sessions', ['id' => $login['id']], 'pg_test');
     }
 
+    public function test_soft_deleted_account_cannot_reuse_an_existing_session(): void
+    {
+        $user = $this->createUser('198765432109876543', ['operator_tu']);
+        $login = $this->login($user);
+
+        $user->forceFill(['deleted_at' => now()])->saveQuietly();
+
+        // A real request resolves the guard anew; the test process keeps it cached.
+        $this->app['auth']->forgetGuards();
+
+        $this->getJson('/api/v1/me')
+            ->assertStatus(401)
+            ->assertJsonPath('error.code', 'UNAUTHENTICATED');
+
+        $this->assertDatabaseMissing('sessions', ['id' => $login['id']], 'pg_test');
+    }
+
     public function test_logout_destroys_the_server_session_and_old_cookie_is_rejected(): void
     {
         $user = $this->createUser('198765432109876543', ['operator_tu']);
@@ -238,6 +262,71 @@ class StaffSessionAuthTest extends AuthTestCase
         $newId = $response->getCookie(config('session.cookie'))->getValue();
 
         $this->assertNotSame($oldToken, $this->sessionToken($newId));
+    }
+
+    public function test_session_mutations_require_csrf_and_accept_the_xsrf_cookie(): void
+    {
+        $user = $this->createUser('198765432109876543', ['operator_tu']);
+        $login = $this->login($user);
+
+        $xsrf = $login['response']->getCookie('XSRF-TOKEN', false);
+        $this->assertNotNull($xsrf);
+
+        // Valid CSRF is normally skipped in the testing environment; disable that bypass.
+        $this->app['env'] = 'local';
+
+        try {
+            $this->patchJson('/api/v1/me', ['full_name' => 'Blocked'])
+                ->assertStatus(419)
+                ->assertJsonPath('error.code', 'CSRF_TOKEN_MISMATCH');
+
+            $this->withHeader('X-XSRF-TOKEN', 'not-a-valid-token')
+                ->patchJson('/api/v1/me', ['full_name' => 'Blocked'])
+                ->assertStatus(419);
+
+            $this->withHeader('X-XSRF-TOKEN', $xsrf->getValue())
+                ->patchJson('/api/v1/me', ['full_name' => 'Allowed'])
+                ->assertOk()
+                ->assertJsonPath('data.full_name', 'Allowed');
+        } finally {
+            $this->app['env'] = 'testing';
+        }
+
+        $this->assertSame('Allowed', $user->fresh()->full_name);
+    }
+
+    public function test_login_requires_csrf_when_the_test_bypass_is_disabled(): void
+    {
+        $user = $this->createUser('198765432109876543', ['operator_tu']);
+
+        $this->app['env'] = 'local';
+
+        try {
+            $primer = $this->getJson('/api/v1/me')->assertStatus(401);
+
+            $session = $primer->getCookie(config('session.cookie'), false);
+            $xsrf = $primer->getCookie('XSRF-TOKEN', false);
+
+            $this->assertNotNull($session);
+            $this->assertNotNull($xsrf);
+
+            $this->withUnencryptedCookie(config('session.cookie'), $session->getValue());
+
+            $credentials = [
+                'identity_number' => $user->identity_number,
+                'password' => 'secret-password',
+            ];
+
+            $this->postJson('/api/v1/auth/login', $credentials)
+                ->assertStatus(419)
+                ->assertJsonPath('error.code', 'CSRF_TOKEN_MISMATCH');
+
+            $this->withHeader('X-XSRF-TOKEN', $xsrf->getValue())
+                ->postJson('/api/v1/auth/login', $credentials)
+                ->assertOk();
+        } finally {
+            $this->app['env'] = 'testing';
+        }
     }
 
     public function test_unauthenticated_requests_receive_a_401_envelope(): void
