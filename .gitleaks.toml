@@ -1,0 +1,16 @@
+# Secret scanning policy (PLAT-01/DO-06): extend gitleaks' default rule set.
+# Build artifacts and the generated local .env are not source; the tracked tree
+# and git history remain in scope.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Generated or ignored local artifacts, never source"
+paths = [
+  '''(^|/)vendor/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)target/''',
+  '''(^|/)storage/''',
+  '''(^|/)public/build/''',
+  '''(^|/)\.env$''',
+]

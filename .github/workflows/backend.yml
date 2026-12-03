@@ -16,7 +16,10 @@ on:
       - 'services/biometric/**'
       - 'Dockerfile'
       - 'docker-compose.yml'
+      - 'Caddyfile'
       - '.env.example'
+      - '.gitleaks.toml'
+      - 'scripts/**'
       - '.github/workflows/backend.yml'
   pull_request:
     paths:
@@ -33,7 +36,10 @@ on:
       - 'services/biometric/**'
       - 'Dockerfile'
       - 'docker-compose.yml'
+      - 'Caddyfile'
       - '.env.example'
+      - '.gitleaks.toml'
+      - 'scripts/**'
       - '.github/workflows/backend.yml'
 
 permissions:
@@ -50,6 +56,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - run: test "$(uname -s)" = Linux && test "$(uname -m)" = x86_64
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
@@ -68,6 +75,7 @@ jobs:
         working-directory: services/biometric
     steps:
       - uses: actions/checkout@v4
+      - run: test "$(uname -s)" = Linux && test "$(uname -m)" = x86_64
       - uses: dtolnay/rust-toolchain@1.99.0
         with:
           components: rustfmt, clippy
@@ -80,5 +88,32 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - run: test "$(uname -s)" = Linux && test "$(uname -m)" = x86_64
       - run: cp .env.example .env
-      - run: DB_PASSWORD=ci-only docker compose config --quiet
+      - run: DB_PASSWORD=ci-only BIOMETRIC_SERVICE_TOKEN=ci-only docker compose config --quiet
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: ./scripts/scan-secrets.sh history
+
+  compose-smoke:
+    # G-STACK evidence: host runner is linux/amd64; image arch is asserted in-script.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPOSE_PROJECT_NAME: tatap-devops
+      TATAP_APP_VERSION: devops
+      DOCKER_DEFAULT_PLATFORM: linux/amd64
+    steps:
+      - uses: actions/checkout@v4
+      - run: test "$(uname -s)" = Linux && test "$(uname -m)" = x86_64
+      - run: ./scripts/compose-smoke.sh
+      - if: always()
+        run: docker compose logs --no-color
+      - if: always()
+        run: docker compose down -v

@@ -148,6 +148,40 @@ No service publishes a host port; the App HTTP port is reachable only inside the
 `internal` Docker network. There is no Caddy/TLS ingress in this local topology;
 PLAT-02 adds Caddy, worker, scheduler, and release images.
 
+Docker networking constraint (verified locally 2026-12-03): a container that
+publishes a host port while attached only to an `internal: true` network is
+unreachable from the host (curl gets no connection). Caddy must therefore join
+`internal` (to reach `app:8000`) plus a non-internal `edge` bridge that carries
+the published 443. App, biometric, PostgreSQL, and Valkey stay internal-only.
+
+Reproducibility scripts:
+
+```bash
+./scripts/verify-local.sh     # PHP tests, Rust fmt/clippy/test, Compose config, gitleaks
+./scripts/scan-secrets.sh     # pinned gitleaks v8.30.1 via Docker
+./scripts/compose-smoke.sh    # PLAT-02 topology: build, migrate, Caddy liveness, port/arch checks
+```
+
+`compose-smoke.sh` expects the PLAT-02 compose/Caddyfile and is not runnable on
+this PLAT-01-derived branch until that lands. Secrets never enter Git: `.env` is
+ignored and mode 600; CI runs gitleaks on every push/PR.
+
+Architecture evidence boundary: release gates (G-STACK, QA-01, DO-02) require
+`linux/amd64`. The developer host here is macOS arm64, so a local Compose run is
+developer feedback only. `.github/workflows/backend.yml` asserts
+`Linux/x86_64`, builds both images on `ubuntu-latest`, and verifies each runtime
+image's `Os/Architecture` matches the amd64 host. A workflow definition is not a
+green pipeline; no remote/runner exists yet.
+
+## DevOps reproducibility status (`feat/PLAT-02-devops-repro`)
+
+- [x] Secret scanning policy (`.gitleaks.toml`, pinned gitleaks v8.30.1) and `scripts/scan-secrets.sh`.
+- [x] `scripts/verify-local.sh` for PHP/Rust/Compose/secret checks with a host-arch warning.
+- [x] `scripts/compose-smoke.sh`: build, migrate, Caddy liveness, only-Caddy-published-port assertion, host-arch image assertion.
+- [x] Backend CI asserts `Linux/x86_64`, adds secret scan, and adds a compose-smoke job for linux/amd64 evidence.
+- [ ] Caddy/worker/scheduler Compose hardening and `/health/ready`: owned by `feat/PLAT-02-runtime-boundaries` (BackendPlatform), not duplicated here.
+- [ ] First green CI pipeline and real linux/amd64 image/compose evidence: no remote runner exists.
+
 ## PLAT-01 status
 
 Done in the PLAT-01 slices:
