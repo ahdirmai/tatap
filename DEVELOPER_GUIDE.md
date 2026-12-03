@@ -183,6 +183,20 @@ green pipeline; no remote/runner exists yet.
 - [ ] Caddy/worker/scheduler Compose hardening and `/health/ready`: owned by `feat/PLAT-02-runtime-boundaries` (BackendPlatform), not duplicated here.
 - [ ] First green CI pipeline and real linux/amd64 image/compose evidence: no remote runner exists.
 
+Verified locally 2026-12-03 (macOS arm64, Docker 29.5.3 `linux/arm64`) against
+`feat/PLAT-02-runtime-boundaries` @ `5a99502` in a temporary worktree:
+
+```text
+scripts/verify-local.sh                  exit 0; PHP 8 tests/22 assertions, Rust 4 tests, fmt/clippy, gitleaks 0 leaks
+scripts/compose-smoke.sh (port 8443)     exit 0; 7 services healthy, images linux/arm64, Caddy liveness ok,
+                                         only caddy publishes, readiness 503 [biometric,disk,license], embed 401/503
+gitleaks history (normal clone)          44 commits scanned, 0 leaks
+```
+
+Host :443 is owned by Laravel Herd on this Mac, so local smoke used
+`CADDY_HTTPS_PORT=8443`; CI uses 443. These are arm64/local results only, not
+G-STACK/G-TLS/DO-02/DO-03 release evidence.
+
 ## PLAT-01 status
 
 Done in the PLAT-01 slices:
