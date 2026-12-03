@@ -216,7 +216,7 @@ CREATE TABLE devices (
     code VARCHAR(32) UNIQUE NOT NULL,             -- KIOSK-GERBANG-01
     name VARCHAR(80) NOT NULL,
     location VARCHAR(80),
-    secret_hash TEXT NOT NULL,                    -- HMAC secret, hash
+    secret_encrypted TEXT NOT NULL,               -- HMAC secret terenkripsi at rest (bukan hash satu arah / plaintext; lihat 02 ADR-007 & §4.1)
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     last_seen_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -508,6 +508,7 @@ CREATE INDEX audit_logs_entity_idx ON audit_logs (entity_type, entity_id, create
 - Urutan migrasi mengikuti urutan tabel di atas; `gate_events` setelah `gate_passes`.
 - Exact scan: `ORDER BY embedding <=> $1`; index HNSW **tidak** dibuat di v1.0 (lihat ADR-005).
 - Overlap JP yang tidak berbagi `jp_start` (mis. JP 1–2 vs 2–3) divalidasi di aplikasi; unique constraint hanya mencegah bentrok slot awal.
+- `devices.secret_encrypted` menyimpan ciphertext at rest agar server dapat menghitung `HMAC-SHA256` (lihat 02 ADR-007); dilarang menyimpan plaintext atau menggunakan hash satu arah sebagai kunci HMAC (pola konsisten dengan `users.totp_secret_encrypted`).
 
 ### 2.1 Permission Kanonik
 
@@ -571,6 +572,12 @@ Satu sumber kebenaran untuk pemetaan fitur → peran. Matriks akses per fitur ad
 | `pwa.access` | semua peran (akses app shell; pemasangan hanya staf/siswa) | F-33 |
 | `support.access` | `super_admin` (time-limited, audited) | F-07, F-08 |
 
+**Aturan penegakan RBAC (mengikuti 01 §2, 02 §0.1, 09 §3, 11 §3/§6/§7):**
+- **Multi-role union + row-level scope:** pengguna dapat memegang beberapa peran via `user_roles`; hak akses adalah union izin seluruh perannya, tetap dibatasi scope data tingkat baris pada 11 §3.
+- **Fail-closed di server:** seluruh pemeriksaan permission dan row-level scope wajib dijalankan di server; penyembunyian kontrol UI bukan otorisasi. Request tanpa autentikasi ditolak `401`; tanpa izin atau di luar scope ditolak `403` tanpa membocorkan eksistensi record.
+- **Pemisahan tugas & anti self-approval:** `operator_tu` tidak menyetujui izin/SP; approver tidak boleh menyetujui pengajuan izin atau dokumennya sendiri (`11 §6`).
+- **Status lingkup F-25 (GPS):** permission `gps.attend`, `gps.manage`, dan `gps.view` bersifat opsional dan berada di luar target `v1.0.0-GA` sesuai `09 §3` (hanya diaktifkan bila PO mengubah lingkup atau pasca-GA).
+
 ---
 
 ## 3. State Machine Presensi
@@ -601,46 +608,52 @@ Satu sumber kebenaran untuk pemetaan fitur → peran. Matriks akses per fitur ad
 
 ### 4.1 Konvensi
 
-- Base path: `/api/v1`; JSON UTF-8; waktu ISO-8601 dengan offset.
-- Web/Inertia: session cookie + CSRF (`X-XSRF-TOKEN`).
-- Kiosk: `Authorization: Bearer <device_token>`, `X-Device-Id`, `X-Timestamp`, `X-Signature` (HMAC-SHA256 `timestamp + "." + raw_body`), toleransi ±60 detik.
+- Base path API: `/api/v1`; JSON UTF-8; waktu ISO-8601 dengan offset. Endpoint operasional `/health` dan `/health/ready` berada pada root path (di luar `/api/v1`, lihat §4.7 & 05 §3.3).
+- Web/Inertia: session cookie + CSRF (`X-XSRF-TOKEN`). Respons `401`/`403` memakai error envelope standar tanpa stack trace dan tanpa membocorkan eksistensi record (`11 §3`).
+- Kiosk (lihat 02 ADR-007):
+  - Pairing code dibuat acak oleh pemegang `device.manage`, disimpan **hanya sebagai hash** di Valkey (TTL 10 menit, sekali pakai, konsumsi atomik).
+  - `POST /api/v1/kiosk/pair` mengembalikan `device_id`, `device_token` (Sanctum PAT; disimpan sebagai hash di `personal_access_tokens`), dan `device_secret` **hanya sekali**; `device_secret` disimpan sebagai ciphertext di `devices.secret_encrypted` dan tidak pernah dikembalikan lagi dari API mana pun.
+  - Setiap request kiosk terautentikasi (`GET` menggunakan `raw_body = ""`) wajib memverifikasi `Authorization: Bearer <device_token>`, kecocokan `X-Device-Id`, `devices.is_active = true`, `X-Timestamp` (toleransi ±60 detik), serta perbandingan constant-time `X-Signature = HMAC-SHA256(decrypt(secret_encrypted), timestamp + "." + raw_body)` **sebelum** parsing payload atau memanggil layanan biometrik.
+  - Rotasi secret mengganti `devices.secret_encrypted` dan mencabut token Sanctum lama secara atomik; pencabutan perangkat (`devices.is_active = false`) segera menginvalidasi seluruh token Sanctum perangkat tersebut; keduanya wajib dicatat di `audit_logs` (`06 §3.4`).
+  - Path `/kiosk*` dan `/api/v1/kiosk*` tidak boleh dipetakan lewat Cloudflare Tunnel (`02 §1`, `05 §3.4–3.5`).
 - Idempotency: `Idempotency-Key` (UUID) untuk POST non-event; disimpan 24 jam di Valkey.
+- Cache & privasi HTTP (`02 ADR-014`, `05 §3.4/§6`, `08 QR-03`): seluruh respons `/api/v1/*` dan respons terautentikasi berisi data siswa/presensi/foto/QR/token wajib mengirim `Cache-Control: no-store`. Log aplikasi dilarang memuat crop wajah, embedding, `totp_secret`, `device_secret`, pairing code, token Magic Link mentah, atau API key WhatsApp.
 - Error envelope:
 ```json
 {"error":{"code":"QR_EXPIRED","message":"QR kedaluwarsa. Minta siswa memuat ulang kartu.","request_id":"01J..."}}
 ```
 - Rate limit: kiosk 10 rps/device; verify 5 rps/device; login 5/menit/IP; 429 dengan `Retry-After`.
-- Webhook WAHA: pastikan `X-Webhook-Hmac-Algorithm: sha512`; verifikasi `X-Webhook-Hmac` atas raw body sebelum parsing; simpan/dedupe berdasarkan message ID (request ID sebagai korelasi).
+- Webhook WAHA (`02 ADR-013`, `08 WA-05`): pastikan `X-Webhook-Hmac-Algorithm: sha512`; verifikasi `X-Webhook-Hmac` atas raw body sebelum parsing JSON; signature hilang/tidak valid ditolak `401` sebelum persistensi; simpan & dedupe idempoten berdasarkan `webhook_events (provider, event_id)` (request ID sebagai korelasi).
 - Pagination: `?page=&per_page=` (maks. 100).
 
 ### 4.2 Daftar Endpoint
 
-| Method | Path | Auth | Fungsi |
-| :--- | :--- | :--- | :--- |
-| POST | `/kiosk/pair` | pairing code | Tukar kode menjadi device token + secret |
-| GET | `/kiosk/config` | device | Ambil jam, threshold, zona waktu, versi model |
-| POST | `/kiosk/verify-face` | device + HMAC | Verifikasi wajah + catat event |
-| POST | `/kiosk/verify-qr` | device + HMAC | Verifikasi TOTP + catat event |
-| POST | `/kiosk/sync-batch` | device + HMAC | Sinkronisasi event offline (idempoten) |
-| POST | `/kiosk/passes/validate` | device + HMAC | Validasi gate pass + catat checkpoint (`gate_pass_logs`) |
-| POST | `/teacher/sessions/open` | session | Buka sesi JP |
-| POST | `/teacher/sessions/{id}/close` | session | Tutup sesi + jurnal |
-| PUT | `/teacher/sessions/{id}/attendance` | session | Bulk presensi siswa |
-| POST | `/gate-passes` | session | Terbitkan gate pass |
-| POST | `/gate-passes/{id}/return` | session/device | Tandai kembali |
-| POST | `/leave-requests` | session/magic link | Ajukan izin/sakit |
-| POST | `/leave-requests/{id}/decide` | session | Approve/reject |
-| POST | `/documents` | session | Ajukan surat tugas/dispensasi |
-| POST | `/documents/{id}/decide` | session | Setujui/tolak + terbitkan PDF |
-| POST | `/attendance/corrections` | session | Koreksi ber-audit |
-| GET | `/reports/attendance/export` | session | Ekspor e-Rapor |
-| GET | `/verify/{code}` | publik | Verifikasi keaslian dokumen (tanpa data sensitif) |
-| GET | `/health` | publik | Liveness |
-| GET | `/health/ready` | publik | DB, Valkey, biometric, model, disk, lisensi |
-| POST | `/webhooks/wa` | WAHA HMAC-SHA512 | Terima event pesan/ack/sesi (idempoten) |
-| POST | `/notifications/test` | session | Kirim pesan uji ke nomor operator |
+| Method | Path | Auth | Permission (03 §2.1) | Fungsi |
+| :--- | :--- | :--- | :--- | :--- |
+| POST | `/api/v1/kiosk/pair` | pairing code (Valkey, 10 mnt, sekali pakai) | — (kode dibuat `device.manage`) | Tukar kode menjadi device token + secret (tampil sekali) |
+| GET | `/api/v1/kiosk/config` | device + HMAC | device aktif (non-session) | Ambil jam, threshold, zona waktu, versi model |
+| POST | `/api/v1/kiosk/verify-face` | device + HMAC | device aktif (non-session) | Verifikasi wajah + catat event |
+| POST | `/api/v1/kiosk/verify-qr` | device + HMAC | device aktif (non-session) | Verifikasi TOTP + catat event |
+| POST | `/api/v1/kiosk/sync-batch` | device + HMAC | device aktif (non-session) | Sinkronisasi event offline wajah (idempoten) |
+| POST | `/api/v1/kiosk/passes/validate` | device + HMAC | device aktif (non-session) | Validasi gate pass + catat checkpoint (`gate_pass_logs`) |
+| POST | `/api/v1/teacher/sessions/open` | session | `session.open` | Buka sesi JP |
+| POST | `/api/v1/teacher/sessions/{id}/close` | session | `session.journal` | Tutup sesi + jurnal |
+| PUT | `/api/v1/teacher/sessions/{id}/attendance` | session | `session.attend` | Bulk presensi siswa |
+| POST | `/api/v1/gate-passes` | session | `gatepass.issue` | Terbitkan gate pass |
+| POST | `/api/v1/gate-passes/{id}/return` | session / device + HMAC | `gatepass.validate` / device aktif | Tandai kembali |
+| POST | `/api/v1/leave-requests` | session / magic link | `leave.submit` | Ajukan izin/sakit |
+| POST | `/api/v1/leave-requests/{id}/decide` | session | `leave.approve` | Approve/reject |
+| POST | `/api/v1/documents` | session | `document.request` | Ajukan surat tugas/dispensasi |
+| POST | `/api/v1/documents/{id}/decide` | session | `document.decide` | Setujui/tolak + terbitkan PDF |
+| POST | `/api/v1/attendance/corrections` | session | `attendance.correct.today` / `attendance.correct.history` | Koreksi ber-audit |
+| GET | `/api/v1/reports/attendance/export` | session | `report.export` | Ekspor e-Rapor |
+| GET | `/verify/{code}` | publik | — | Verifikasi keaslian internal dokumen (tanpa PII; bukan TTE legal, lihat 01 AC-06.3) |
+| GET | `/health` | publik | — | Liveness (root path, lihat §4.7) |
+| GET | `/health/ready` | publik | — | Readiness DB, Valkey, biometric, model, disk, lisensi (root path, lihat §4.7) |
+| POST | `/api/v1/webhooks/wa` | WAHA HMAC-SHA512 | — | Terima event pesan/ack/sesi (idempoten) |
+| POST | `/api/v1/notifications/test` | session | `notification.manage` | Kirim pesan uji ke nomor operator |
 
-> Pairing code disimpan di Valkey (TTL 10 menit, sekali pakai); device secret ditampilkan sekali saat pairing.
+> Pairing code disimpan sebagai hash di Valkey (TTL 10 menit, sekali pakai); `device_secret` ditampilkan sekali saat pairing dan disimpan terenkripsi di `devices.secret_encrypted`. Daftar ini hanya mencakup endpoint inti baseline v1.1; kelengkapan peta route F-01..F-33 dan kontrak endpoint tambahan mengikuti keputusan Lead/PO (SPEC-02).
 
 ### 4.3 `POST /api/v1/kiosk/verify-face`
 
@@ -673,26 +686,32 @@ Satu sumber kebenaran untuk pemetaan fitur → peran. Matriks akses per fitur ad
 }
 ```
 **Keputusan:**
-- `MATCH`: top-1 ≥ threshold **dan** margin ≥ 0,060 → catat.
-- `AMBIGUOUS`: top-1 ≥ threshold tetapi margin < 0,060 → tidak catat; minta konfirmasi petugas/QR.
-- `NO_MATCH`: top-1 < threshold → tampilkan fallback QR.
-- `SPOOF_SUSPECT`: `spoof_score` ≥ ambang PAD → tidak catat; minta ulang.
-- `DUPLICATE`: `client_event_id` sudah ada → 200 dengan status event sebelumnya.
+- `MATCH`: top-1 ≥ threshold **dan** margin ≥ 0,060 (nilai awal placeholder dari `school_settings` sampai kalibrasi Sprint 0, lihat `02 §0`) → catat.
+- `AMBIGUOUS`: top-1 ≥ threshold tetapi margin < 0,060 → tidak catat; minta konfirmasi petugas/QR; respons **tidak** boleh mengembalikan objek `user` atau identitas kandidat mana pun (`04 §5.2`, `08 UX-02`).
+- `NO_MATCH`: top-1 < threshold → tidak catat; tampilkan fallback QR; respons tanpa objek `user`.
+- `SPOOF_SUSPECT`: `spoof_score` ≥ ambang PAD → tidak catat; minta ulang; respons tanpa objek `user`.
+- `DUPLICATE`: `client_event_id` sudah ada → 200 dengan status event sebelumnya tanpa penulisan ulang.
+- Bila layanan biometrik atau model/PAD tidak tersedia, endpoint mengembalikan `503` tanpa penulisan presensi parsial agar kiosk fallback ke Mode QR (`02 §4`, `02 ADR-002`).
 
-**Query pencocokan (exact scan, per pengguna):**
+**Query pencocokan (exact scan, per pengguna aktif):**
 ```sql
 WITH scored AS (
-  SELECT user_id,
-         1 - (embedding <=> $1) AS similarity,
-         row_number() OVER (PARTITION BY user_id ORDER BY embedding <=> $1) AS rn
-  FROM face_embeddings
-  WHERE is_active AND model_version = $2
+  SELECT fe.user_id,
+         1 - (fe.embedding <=> $1) AS similarity,
+         row_number() OVER (PARTITION BY fe.user_id ORDER BY fe.embedding <=> $1) AS rn
+  FROM face_embeddings fe
+  JOIN users u ON u.id = fe.user_id
+  WHERE fe.is_active
+    AND fe.model_version = $2
+    AND u.is_active
+    AND u.deleted_at IS NULL
 )
 SELECT user_id, similarity
 FROM scored WHERE rn = 1
 ORDER BY similarity DESC
 LIMIT 2;
 ```
+> Pencabutan consent `BIOMETRIC` menghapus embedding aktif secara transaksional (`01 AC-20.2`, `§6`); join ke `users` memastikan akun nonaktif/dihapus tidak pernah cocok di gerbang.
 
 ### 4.4 `POST /api/v1/kiosk/verify-qr`
 
@@ -700,8 +719,9 @@ LIMIT 2;
 {"qr_payload":"v1:8f14e45f-ea71-4b2c-9a11-001122334455:492817:176473003","direction":"IN","client_event_id":"..."}
 ```
 - TOTP step 10 detik; **toleransi 0 step**; payload > 12 detik ditolak `QR_EXPIRED`.
-- Replay: `SET qr:{user_id}:{step} NX EX 20`; gagal → `QR_REPLAY`.
-- Secret TOTP tidak pernah dikirim ke klien.
+- Replay: `SET qr:{user_id}:{step} NX EX 20`; gagal → `QR_REPLAY`. Bila Valkey tidak tersedia, verifikasi QR bersifat **fail-closed (`503`)** (`02 §4`).
+- Pengguna wajib aktif (`users.is_active = true`, `deleted_at IS NULL`) dan memiliki `totp_secret_encrypted IS NOT NULL`.
+- Secret TOTP tidak pernah dikirim ke klien; verifikasi QR saat kiosk offline dinonaktifkan (`02 ADR-006`).
 
 ### 4.5 `POST /api/v1/kiosk/sync-batch`
 
@@ -714,8 +734,9 @@ Response:
             {"client_event_id":"...","result":"DUPLICATE"},
             {"client_event_id":"...","result":"CONFLICT","reason":"CLOCK_SKEW"}]}
 ```
-- Maks. 100 event/batch; total ≤ 8 MB.
-- Event `PROVISIONAL` (clock skew > 120 detik) masuk review piket; tidak dihitung final sampai dikonfirmasi.
+- Hanya menerima event wajah (`FACE_REC`; QR offline tidak didukung, lihat `02 ADR-006`).
+- Maks. 100 event/batch; total ≤ 8 MB. Di sisi kiosk, antrean IndexedDB dibatasi maks. 500 event dan TTL 24 jam, serta crop dihapus setelah menerima ACK hasil final (`02 ADR-006`).
+- Event `PROVISIONAL` (clock skew > 120 detik) masuk review piket dan tidak mengubah status final `attendance_days` sampai dikonfirmasi melalui review ber-audit.
 
 ### 4.6 `POST /api/v1/teacher/sessions/open`
 
@@ -734,10 +755,10 @@ Response:
 
 | Method | Path | Fungsi |
 | :--- | :--- | :--- |
-| POST | `/v1/embed` | Terima crop 256×256; balikan `embedding[128]`, `quality`, `spoof_score`, `model_version`, `landmarks` |
-| GET | `/health` | Status model + versi |
+| POST | `/v1/embed` | Terima crop JPEG 256×256 (≤ 40 KB); balikan `embedding[128]`, `quality`, `spoof_score`, `model_version`, `landmarks` |
+| GET | `/health` | Status model deteksi, embedding, PAD + versi |
 
-Autentikasi: service token statis (env, dirotasi saat deploy); port hanya terbuka di network internal Docker.
+Autentikasi: service token statis (`BIOMETRIC_SERVICE_TOKEN`, dirotasi saat deploy); port hanya terbuka di network internal Docker. Layanan bersifat stateless, **tidak** mengakses PostgreSQL/Valkey, dan tidak menyimpan sesi maupun payload (`02 ADR-002`). PAD server-side wajib aktif (gagal muat model/PAD membuat `/health` gagal → `/health/ready` 503 dan kiosk fallback ke QR, lihat `02 §4` & `ADR-004`).
 
 ---
 
@@ -749,7 +770,7 @@ Autentikasi: service token statis (env, dirotasi saat deploy); port hanya terbuk
 | 07:30 | `attendance:late-sweep` | Notifikasi piket untuk siswa belum scan IN; **belum** menandai alpha |
 | 15:30 | `attendance:close-day` | Alpha untuk yang tidak hadir; hitung poin; tutup sesi terbuka |
 | 23:00 | `backup:run` | `pg_dump` → `age` → `rclone` |
-| 02:00 | `privacy:purge` | Hapus capture > 30 hari; embedding consent dicabut; audit > 2 tahun |
+| 02:00 | `privacy:purge` | Sapu retensi sesuai §6: hapus capture > 30 hari, magic link > 24 jam, payload sensitif outbox > 90 hari & webhook > 30 hari, serta foto/embedding kedaluwarsa; arsipkan audit > 2 tahun (pencabutan consent `BIOMETRIC` tetap menghapus embedding aktif secara transaksional saat pencabutan, lihat `01 AC-20.2`) |
 | 03:00 | `license:check` | Verifikasi fingerprint + masa grace |
 
 ---
