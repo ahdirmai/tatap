@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\KioskPageController;
 use App\Http\Controllers\ReadinessController;
 use App\Http\Middleware\RequirePermission;
 use App\Support\ApiError;
@@ -22,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
             // Contract: 03 §4.7. Readiness components: 03 §4.7 + PLAT-02 staged license rule.
             Route::get('/health', HealthController::class);
             Route::get('/health/ready', ReadinessController::class);
+            // Kiosk stays outside the web group: no session, CSRF, or Inertia.
+            Route::get('/kiosk', KioskPageController::class)->name('kiosk');
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {

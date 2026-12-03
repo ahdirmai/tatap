@@ -38,6 +38,9 @@ biometric model pipeline; SPEC-03 schema and BIO-01 inference remain blocked.
 | `models/`, `storage/license/` | Model mount point (BIO-01) and license artifact location (PLAT-06) | BE |
 | `.env.example` | Environment **names** only; real values never enter Git | BE |
 | `resources/js/app.tsx`, `resources/js/layouts/AppShell.tsx`, `resources/js/components/ui/` | Inertia/React entry, shell layout, primitives, colocated `*.test.tsx`. Present on `feat/PLAT-01-FE-Shell`, absent on this branch | FE |
+| `resources/kiosk/` | Standalone kiosk entry: state machine, 256x256 crop, IndexedDB face-event queue, QR parser, read-only diagnostics | FE |
+| `resources/css/kiosk.css`, `resources/views/kiosk.blade.php` | Kiosk bundle styles and standalone root blade (no Inertia, session, or CSRF) | FE |
+| `app/Http/Controllers/KioskPageController.php` | Serves `/kiosk` outside the `web` middleware group (SPEC-02, 12 §1) | FE |
 | `resources/css/app.css`, `resources/fonts/plus-jakarta-sans-var.woff2`, `resources/views/app.blade.php` | Tailwind 4 entry, self-hosted font, Inertia root blade. Present on `feat/PLAT-01-FE-Shell` | FE |
 | `package.json`, `package-lock.json`, `.npmrc`, `.nvmrc`, `vite.config.ts`, `vitest.config.ts`, `tsconfig.json` | Frontend toolchain. Present on `feat/PLAT-01-FE-Shell`, absent on this branch | FE |
 | `.github/workflows/frontend.yml` | Frontend CI on `ubuntu-latest` (linux/amd64) | FE |
@@ -50,9 +53,10 @@ PostgreSQL or hold sessions (ADR-002).
 
 ## Inertia mount contract (agreed with FE, PLAT-01)
 
-Server side is **not mounted yet**: SPEC-02 owns the page/route map, so this
-branch registers `/health` only and no `/` or `/app/*` route. The FE contract
-becomes active when a page route is approved:
+Server side: SPEC-02 is closed. The only page route mounted here is `/kiosk`,
+served by `KioskPageController` outside the `web` group so it has no session,
+CSRF, or Inertia payload. `/` and `/app/*` remain unregistered until their page
+task lands:
 
 | Piece | Contract |
 | :--- | :--- |
@@ -61,11 +65,12 @@ becomes active when a page route is approved:
 | Vite entries | `resources/css/app.css`, `resources/js/app.tsx` (laravel-vite-plugin 2.1.0) |
 | Page resolution | `import.meta.glob('./pages/**/*.tsx')`; page names are `resources/js/pages/<Name>.tsx`; an unknown name throws instead of rendering an invented page |
 | Mounting | `createRoot(el).render(<App {...props} />)` |
-| Status | No Inertia page component exists before SPEC-02; do not render `AppShell` as a page |
+| Status | No Inertia page component exists before its owning screen task; do not render `AppShell` as a page |
+| Kiosk entry | `resources/kiosk/main.tsx` + `resources/css/kiosk.css` via `resources/views/kiosk.blade.php`; no Inertia/session/CSRF |
 
 `GET /` therefore stays unregistered (404). Liveness is `/health`; dependency
-readiness is `/health/ready` (PLAT-02). Inertia mounting stays inactive until
-SPEC-02 approves the page/route map.
+readiness is `/health/ready` (PLAT-02). Inertia page mounting stays inactive
+until a screen task lands its `resources/js/pages/<Name>.tsx` component.
 
 ## Runtime and probe contract (PLAT-02)
 
