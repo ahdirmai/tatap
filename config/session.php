@@ -32,7 +32,10 @@ return [
     |
     */
 
-    'lifetime' => (int) env('SESSION_LIFETIME', 120),
+    // Transport lifetime must cover the 24-hour Magic Link child session.
+    // Staff/student authorization still enforces idle 120 minutes + absolute
+    // 12 hours server-side in AuthenticateStaffSession (03 §2.2).
+    'lifetime' => max(1440, (int) env('SESSION_LIFETIME', 1440)),
 
     'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 

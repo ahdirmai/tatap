@@ -51,6 +51,7 @@ abstract class AuthTestCase extends TestCase
                 'prefix_indexes' => true,
                 'search_path' => 'public',
                 'sslmode' => getenv('PG_TEST_SSLMODE') ?: 'prefer',
+                'timezone' => '+00:00',
             ],
             // Prove server-side session expiry instead of relying on the array driver.
             'session.driver' => 'database',

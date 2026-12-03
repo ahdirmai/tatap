@@ -817,6 +817,27 @@ Satu sumber kebenaran untuk pemetaan fitur → peran. Matriks akses per fitur ad
 
 > Pairing code disimpan sebagai hash di Valkey (TTL 10 menit, sekali pakai); `device_secret` ditampilkan sekali saat pairing dan disimpan terenkripsi di `devices.secret_encrypted`.
 
+### 4.2a `POST /api/v1/portal/session` — Portal Orang Tua (F-27)
+
+Ketiga endpoint portal memakai envelope error §4.1 dan `Cache-Control: no-store`.
+
+**`POST /api/v1/portal/session`** (publik dengan token Magic Link):
+```json
+{"token":"<token mentah>"}
+```
+- `200`: `{"data":{"expires_at":"2026-12-04T07:00:00+00:00"}}`. Sesi server menyimpan `parent_user_id` (`user_id`), `student_id`, `purpose = PARENT_VIEW`, `token_id`, dan `expires_at` = `magic_link_tokens.expires_at` (tidak melebihi).
+- `401` generik `MAGIC_LINK_INVALID` untuk token tidak dikenal, rusak, kedaluwarsa, sudah dipakai, dicabut, akun orang tua/anak nonaktif, peran tidak sesuai, atau relasi `student_guardians` tidak ada. Token dikonsumsi atomik tepat sekali; `student_id` dari klien diabaikan.
+- §4.1 tidak mendefinisikan rate limit khusus endpoint ini; batas global yang berlaku tetap dipakai.
+
+**`GET /api/v1/portal/child`** (sesi portal + `portal.view`):
+```json
+{"data":{"child":{"id":"...","full_name":"...","classroom":"XI IPA 2"}}}
+```
+- `classroom` boleh `null`. `student_id` hanya diambil dari sesi server; parameter/body `student_id` diabaikan.
+- `401` generik bila sesi/token tidak valid, kedaluwarsa, dicabut, atau akun anak/orang tua nonaktif.
+
+**`POST /api/v1/portal/logout`**: menghapus hanya kunci sesi portal; idempoten `204` walau sesi sudah berakhir; sesi staf tidak dicabut.
+
 ### 4.3 `POST /api/v1/kiosk/verify-face`
 
 **Request** `multipart/form-data`:

@@ -5,6 +5,8 @@
 // in bootstrap/app.php for the PLAT-01 bootstrap smoke test.
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PortalSessionController;
+use App\Http\Middleware\AuthenticateParentPortal;
 use App\Http\Middleware\AuthenticateStaffSession;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
@@ -18,5 +20,15 @@ Route::prefix('api/v1')->middleware(ValidateCsrfToken::class)->group(function ()
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'show']);
         Route::patch('me', [AuthController::class, 'update']);
+    });
+
+    // Parent portal (03 §2.2, 12 F-27): staff middleware never applies here.
+    Route::post('portal/session', [PortalSessionController::class, 'exchange']);
+
+    // Logout stays callable after expiry/revocation so it remains idempotent.
+    Route::post('portal/logout', [PortalSessionController::class, 'logout']);
+
+    Route::middleware([AuthenticateParentPortal::class, 'permission:portal.view'])->group(function (): void {
+        Route::get('portal/child', [PortalSessionController::class, 'child']);
     });
 });
