@@ -42,7 +42,8 @@
 **Deliverable:** Approved provider adapter contract, retry state machine, template behavior, and fallback decision.
 
 - [ ] Define `wa_provider` selection, default WAHA, official Cloud API fallback, and the precise trigger for switching providers. Keep manual fallback configuration explicit.
-- [ ] Resolve `FAILED` vs `DEAD` terminal status in 03; keep 3 retries and no duplicate delivery as 01 AC-15.3 requires.
+- [x] Resolve `FAILED` vs `DEAD` terminal status in 03: `FAILED` is the only terminal state after exactly 3 retries; no `DEAD` (03 §4.1). Keep no-duplicate delivery per 01 AC-15.3.
+- [x] Define the fallback trigger: only configured Cloud API + WAHA `PROVIDER_UNAVAILABLE`/`WAHA_SESSION_DOWN`/401/503 after 3 attempts + approved template/opt-in; 4xx template/opt-in/rate-limit never triggers it (03 §4.1).
 - [ ] Define template handling per provider: WAHA text template vs Cloud API approved template, language, category, opt-in, variables, and provider template ID.
 - [ ] Define one idempotency key from attendance event + recipient + template so retries and provider changes cannot duplicate a parent notice.
 - [ ] Add a Cloud API fallback test to 08 because WA-01..05 currently exercise WAHA only. No fallback is considered complete until provider rejection, opt-in, retry, and dedupe are tested.
@@ -129,7 +130,7 @@
 - [ ] O2 submits leave through the same validated request path as student S3. Parent session derives `student_id`; client cannot change it.
 - [ ] O3 handles invalid/expired/revoked links with generic copy and school re-issue instructions, without child details.
 - [ ] O4 shows and updates only consent types permitted by the active parent-scoped session; enforce audit and PLAT-07 cascade behavior.
-- [ ] Add DSR export/delete request within the 14-day target from US-20 AC-20.3; verify requester and scope before processing.
+- [ ] Add DSR export/delete request recording per 03 §2/§6 and 13 D-01: `EXPORT` audited, child-scoped, no SLA; `DELETE` recorded only, no deletion until legal sign-off.
 - [ ] Keep portal in the browser without an install prompt. Do not cache portal HTML, API data, attachments, photos, token, or child identity.
 
 **Acceptance:** PRIV-01/02/03 and WA-03 pass; parent can submit a request and manage consent only for the linked child.
@@ -149,7 +150,7 @@
 - [ ] Show the Notifikasi tab only to `notification.manage` (`operator_tu`). Other T10 roles see only the authorized operational summary.
 - [ ] Provide template list/editor, `is_active`, provider-specific template metadata, outbox status filters, error inspection, and retry action.
 - [ ] Validate template variables before save; do not expose secrets or raw webhook payloads.
-- [ ] Retry only eligible FAILED/DEAD states according to COM-01; keep dedupe key stable.
+- [ ] Retry only eligible `FAILED` states according to COM-01; keep dedupe key stable.
 - [ ] Record template changes, retry actor/time, and result in audit. Add a test proving an unprivileged user cannot access read or write operations.
 
 **Acceptance:** WA-02/04/05 and SEC-02 pass; no T10 tab or endpoint bypasses `notification.manage`.

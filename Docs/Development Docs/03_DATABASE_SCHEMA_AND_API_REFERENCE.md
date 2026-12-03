@@ -1,6 +1,6 @@
 # 03. Database Schema (PostgreSQL 16 + pgvector) & API Reference
 **Proyek:** Smart School Gate & Academic Attendance System
-**Versi Dokumen:** 1.1 · **Tanggal:** 2026-12-03 · **Status:** Revised — menggantikan v1.0
+**Versi Dokumen:** 1.2 · **Tanggal:** 2026-12-03 · **Status:** Revised — PLAT-00 contract closure (rejected attempts, import/review, DSR, device/license/session; `FAILED` terminal)
 **Stack:** PostgreSQL 16, pgvector 0.8, `vector(128)`, Laravel 12, Valkey 8
 
 > Konstanta (SLO, retensi, ambang wajah, peran) mengikuti 02 §0. Dokumen ini tidak boleh menyimpang dari baseline tersebut.
@@ -18,7 +18,7 @@
 
 ---
 
-## 2. Skema SQL (v1.1)
+## 2. Skema SQL (v1.1 + v1.2)
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS vector;
@@ -47,6 +47,7 @@ CREATE TABLE school_settings (
     license_fingerprint VARCHAR(128),
     license_expires_at TIMESTAMPTZ,
     license_grace_days INT NOT NULL DEFAULT 14,
+    license_grace_started_at TIMESTAMPTZ,         -- deteksi pertama mismatch/expiry; NULL = belum grace
     license_last_seen_at TIMESTAMPTZ,             -- jam server terakhir; penjaga rollback monotonic lisensi (02 ADR-009, toleransi 24 jam)
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -295,6 +296,24 @@ CREATE TABLE gate_events (
 CREATE INDEX gate_events_user_time_idx ON gate_events (user_id, occurred_at DESC);
 CREATE INDEX gate_events_day_idx ON gate_events (attended_on);
 
+-- 10b. Percobaan scan ditolak (tanpa identitas; menyelesaikan AUD-01 tanpa melanggar user_id NOT NULL)
+CREATE TABLE gate_scan_attempts (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    client_event_id UUID NOT NULL UNIQUE,         -- idempotency dari kiosk
+    device_id UUID REFERENCES devices(id),
+    direction VARCHAR(3) NOT NULL CHECK (direction IN ('IN','OUT')),
+    method VARCHAR(12) NOT NULL CHECK (method IN ('FACE_REC','DYNAMIC_QR')),
+    result VARCHAR(20) NOT NULL
+        CHECK (result IN ('NO_MATCH','AMBIGUOUS','SPOOF_SUSPECT','QR_EXPIRED',
+                          'QR_REPLAY','INVALID_PAYLOAD','ACCOUNT_INACTIVE')),
+    similarity REAL,
+    spoof_score REAL,
+    attended_on DATE NOT NULL,
+    occurred_at TIMESTAMPTZ NOT NULL,
+    received_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX gate_scan_attempts_device_time_idx ON gate_scan_attempts (device_id, occurred_at DESC);
+
 -- 11. Agregat harian
 CREATE TABLE attendance_days (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -311,6 +330,8 @@ CREATE TABLE attendance_days (
     late_minutes INT NOT NULL DEFAULT 0,
     late_reason TEXT,
     late_reason_by UUID REFERENCES users(id),
+    late_handled_at TIMESTAMPTZ,
+    late_handled_by UUID REFERENCES users(id),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (user_id, attendance_date)
 );
@@ -426,7 +447,7 @@ CREATE TABLE notifications_outbox (
     template_id UUID REFERENCES wa_templates(id),
     payload JSONB NOT NULL,
     status VARCHAR(10) NOT NULL DEFAULT 'PENDING'
-        CHECK (status IN ('PENDING','SENT','FAILED','DEAD')),
+        CHECK (status IN ('PENDING','SENT','FAILED')),  -- FAILED = terminal setelah 3 percobaan (01 AC-15.3, 08 WA-02); tidak ada DEAD
     attempts SMALLINT NOT NULL DEFAULT 0,
     last_error TEXT,
     dedupe_key VARCHAR(120) UNIQUE,
@@ -501,9 +522,58 @@ CREATE TABLE audit_logs (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX audit_logs_entity_idx ON audit_logs (entity_type, entity_id, created_at DESC);
+
+-- 15. Job impor/promosi, review enrollment, dan permintaan subjek data
+CREATE TABLE import_batches (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    entity VARCHAR(20) NOT NULL
+        CHECK (entity IN ('SISWA','GURU','ROMBEL','MAPEL','JADWAL','PROMOSI')),
+    status VARCHAR(15) NOT NULL DEFAULT 'PENDING'
+        CHECK (status IN ('PENDING','PROCESSING','COMPLETED','FAILED')),
+    policy VARCHAR(10) NOT NULL DEFAULT 'SKIP'
+        CHECK (policy IN ('SKIP','UPDATE','REVIEW')),
+    total_rows INT NOT NULL DEFAULT 0,
+    processed_rows INT NOT NULL DEFAULT 0,
+    error_rows INT NOT NULL DEFAULT 0,
+    errors JSONB NOT NULL DEFAULT '[]'::jsonb,    -- baris gagal (nomor, field, pesan); tanpa PII berlebih
+    created_by UUID NOT NULL REFERENCES users(id),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    completed_at TIMESTAMPTZ
+);
+CREATE INDEX import_batches_status_idx ON import_batches (status, created_at);
+
+CREATE TABLE enrollment_reviews (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    sample_path VARCHAR(255),
+    quality_score REAL,
+    reason VARCHAR(30) NOT NULL
+        CHECK (reason IN ('BLUR','NO_FACE','MULTI_FACE','DUPLICATE','LOW_QUALITY')),
+    status VARCHAR(15) NOT NULL DEFAULT 'PENDING'
+        CHECK (status IN ('PENDING','APPROVED','REJECTED')),
+    reviewed_by UUID REFERENCES users(id),
+    reviewed_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX enrollment_reviews_status_idx ON enrollment_reviews (status, created_at);
+
+CREATE TABLE data_subject_requests (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    student_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    requested_by UUID NOT NULL REFERENCES users(id),
+    request_type VARCHAR(10) NOT NULL CHECK (request_type IN ('EXPORT','DELETE')),
+    status VARCHAR(15) NOT NULL DEFAULT 'RECEIVED'
+        CHECK (status IN ('RECEIVED','IN_REVIEW','COMPLETED','REJECTED')),
+    note TEXT,
+    verified_at TIMESTAMPTZ,
+    completed_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX data_subject_requests_status_idx ON data_subject_requests (status, created_at);
 ```
 
 **Catatan migrasi:**
+- Tabel v1.2 baru (`gate_scan_attempts` setelah `gate_events`; `import_batches`, `enrollment_reviews`, `data_subject_requests` setelah `audit_logs`) tidak mengubah tabel lama kecuali kolom `license_grace_started_at`, `late_handled_at/by`, dan status outbox. Migrasi memakai expand → migrate → contract; tidak ada `DROP` di rilis yang sama.
 - Tabel framework (`sessions`, `cache`, `jobs`, `failed_jobs`, `personal_access_tokens`) dikelola Laravel; tidak diduplikasi di sini.
 - Kolom `vector(128)` dibuat via raw SQL dalam migration (Laravel tidak punya tipe native).
 - Urutan migrasi mengikuti urutan tabel di atas; `gate_events` setelah `gate_passes`.
@@ -582,6 +652,26 @@ Satu sumber kebenaran untuk pemetaan fitur → peran. Matriks akses per fitur ad
 - **Akses baca-saja Inval (T7):** `wali_kelas` (serta `kepala_sekolah` dan `guru_mapel`) hanya memegang `inval.view` (baca-saja pada T7 dalam batas scope data `11 §3`); pengelolaan penugasan inval (`inval.manage`) terbatas pada `operator_tu` dan `guru_piket`.
 - **Status lingkup F-25 (GPS):** permission `gps.attend`, `gps.manage`, dan `gps.view` bersifat opsional dan tetap berada di luar target rilis `v1.0.0-GA` (pasca-GA sesuai `09 §3`).
 
+### 2.2 Kontrak Identitas, Perangkat, Lisensi, dan Sesi Anak
+
+**Identitas pengguna.** `users.identity_number` tetap unik untuk semua peran. Staf memakai NIP/username; siswa memakai NISN; `orang_tua` memakai nomor WhatsApp ternormalisasi (digit E.164 tanpa `+`, mis. `62812...`) dan `phone_wa` menyimpan nilai yang sama. Akun orang tua dibuat tanpa password (`password_hash IS NULL`); tidak ada login/password-reset orang tua. Akses orang tua hanya melalui Magic Link (butir sesi anak di bawah). Akun nonaktif (`is_active = false`) tidak dapat login, menukar token, atau memakai sesi lama.
+
+**Sesi anak dari Magic Link.** Token `magic_link_tokens` (hash, 24 jam, sekali pakai) hanya boleh ditukar satu kali menjadi sesi server yang menyimpan `parent_user_id` (`user_id`), `student_id`, `purpose = PARENT_VIEW`, `token_id`, dan `expires_at` (tidak melebihi `magic_link_tokens.expires_at`). Setiap request O1–O4 mengambil `student_id` dari sesi server; `student_id` dari klien tidak pernah menjadi otoritas. Sesi berakhir saat logout, expiry, token dicabut, atau akun nonaktif; tidak ada login permanen dan tidak ada akses lintas anak.
+
+**Device HMAC.** Server harus memiliki secret yang dapat dipulihkan untuk menghitung HMAC, jadi `devices.secret_encrypted` menyimpan ciphertext `APP_KEY` (bukan hash satu arah). `POST /api/v1/kiosk/pair` menampilkan secret plaintext **sekali**; API admin tidak pernah mengembalikannya lagi. Rotasi mengganti ciphertext dan mencabut token lama secara atomik; revokasi (`is_active = false`) menghapus token dan request berikutnya `401` sebelum parsing/inference. Keduanya diaudit.
+
+**Status lisensi.** State diturunkan dari `school_settings` (tidak disimpan ganda):
+- `VALID`: fingerprint cocok dan `now <= license_expires_at`.
+- `GRACE`: mismatch fingerprint atau expiry terdeteksi; `license_grace_started_at` diisi sekali dan berlaku `license_grace_days` (14).
+- `READ_ONLY`: melewati akhir grace; absensi tetap berjalan, konfigurasi terkunci.
+- Job `license:check` menetapkan `license_last_seen_at = max(nilai tersimpan, now)`. Jika `now < license_last_seen_at - 24 jam`, itu clock rollback: jangan mengisi atau memperpanjang grace.
+
+**Kode verifikasi dokumen.** Satu namespace global tanpa tabel baru: kode `SP-<26 karakter Crockford>` untuk `warning_letters` dan `DOC-<26 karakter Crockford>` untuk `document_requests`. Prefix menjamin tidak ada tabrakan lintas tabel; `/verify/{code}` memilih tabel berdasarkan prefix dan hanya mengembalikan status/keaslian + kelas dokumen. Cetak ulang memakai kode yang sama.
+
+**Permintaan subjek data.** `data_subject_requests` memakai permission yang sudah ada: `consent.manage` untuk membuat/melihat permintaan milik anak dalam sesi, `consent.view` untuk membaca sesuai scope. `EXPORT` diproses dan diaudit; `DELETE` hanya dicatat; tidak ada permission/route baru. SLA pemrosesan tidak dijanjikan.
+
+**Riwayat promosi.** Tidak ada tabel riwayat baru: `student_profiles.classroom_id` adalah penempatan saat ini, `attendance_days.classroom_id` adalah snapshot historis, dan `audit_logs` menyimpan before/after + alasan per siswa/rombel. Unduhan mapping sebelum commit adalah bukti pemulihan manual.
+
 ---
 
 ## 3. State Machine Presensi
@@ -605,6 +695,21 @@ Satu sumber kebenaran untuk pemetaan fitur → peran. Matriks akses per fitur ad
 - Scan OUT berulang: `last_out_at` diperbarui; `departure_status` mengikuti OUT terakhir. `day_status` tetap kategori kedatangan/izin.
 - Koreksi status: hanya via `attendance_corrections`; `audit_logs` wajib.
 - Offset waktu klien > 120 detik → event `PROVISIONAL` + review.
+- Percobaan ditolak (`NO_MATCH`, `AMBIGUOUS`, `SPOOF_SUSPECT`, `QR_EXPIRED`, `QR_REPLAY`, `INVALID_PAYLOAD`, `ACCOUNT_INACTIVE`) ditulis ke `gate_scan_attempts` tanpa `user_id`, nama, atau crop; tidak mengubah `attendance_days`.
+- Alpha hanya dihitung job `attendance:close-day` pada `SCHOOL_DAY`; hari `HOLIDAY`/`EVENT`/`EXAM` tidak retroaktif dan tidak menimpa status yang sudah final.
+- Cache dashboard maksimal 60 detik per (`date`, scope). Angka agregat membaca `attendance_days`, bukan cache kiosk; write kiosk selalu mem-bypass cache. UI menandai “data tertunda > 15 dtk” bila cache lebih tua dari 15 detik.
+- Alasan terlambat diisi `late_reason`/`late_reason_by` (5–120 karakter); “tandai ditindak” mengisi `late_handled_at`/`late_handled_by`. Keduanya ber-audit dan hanya oleh `attendance.correct.today`.
+
+### 3.3 Gate Pass
+- `ACTIVE` + `now < valid_until` → dapat divalidasi OUT satu kali (`gate_pass_logs` `VALID`, unik per checkpoint).
+- `ACTIVE` + `now >= valid_until` → `EXPIRED` saat dibaca job/endpoint; validasi berikutnya mengembalikan `EXPIRED`, bukan `VALID`.
+- `ACTIVE`/`OUT` + checkpoint RETURN valid → `RETURNED`; RETURN kedua mengembalikan `USED`.
+- Pass `ACTIVE` yang melewati `valid_until` tanpa RETURN masuk daftar tindak lanjut (bukan hapus/void otomatis).
+- `REVOKED` bersifat final; tidak dapat divalidasi atau dikembalikan.
+
+### 3.4 Kalender
+- `SCHOOL_DAY` = hari normal; `HOLIDAY` = libur (tanpa alpha/terlambat); `EXAM` = hari ujian (state machine normal, tanpa alpha otomatis kecuali sesi JP ditutup); `EVENT` = upacara/Jumat/Ramadan/acara sekolah dengan override `gate_open_time`/`late_after_time`/`dismissal_time` bila diisi.
+- Override hanya berlaku pada `date` tersebut; perubahan tidak retroaktif (`01 AC-16.3`).
 
 ---
 
@@ -628,6 +733,10 @@ Satu sumber kebenaran untuk pemetaan fitur → peran. Matriks akses per fitur ad
 ```
 - Rate limit: kiosk 10 rps/device; verify 5 rps/device; login 5/menit/IP; 429 dengan `Retry-After`.
 - Webhook WAHA (`02 ADR-013`, `08 WA-05`): pastikan `X-Webhook-Hmac-Algorithm: sha512`; verifikasi `X-Webhook-Hmac` atas raw body sebelum parsing JSON; signature hilang/tidak valid ditolak `401` sebelum persistensi; simpan & dedupe idempoten berdasarkan `webhook_events (provider, event_id)` (request ID sebagai korelasi).
+- Outbox (`01 AC-15.3`, `08 WA-02`, fallback `WA-07 (pending)`): status terminal adalah `FAILED` setelah tepat 3 percobaan; tidak ada `DEAD`. Fallback ke Cloud API hanya bila (a) `CLOUD_API` dikonfigurasi lengkap, (b) error terakhir berkategori `PROVIDER_UNAVAILABLE`/`WAHA_SESSION_DOWN`/HTTP 401/503 dari WAHA, dan (c) template Cloud API beserta opt-in penerima tersedia. Fallback tidak dipakai untuk 4xx template/opt-in/rate-limit, dan `dedupe_key` + `provider` asli dipertahankan agar tidak ada kirim ganda. Re-pair WAHA manual tetap jalur utama.
+- Readiness lisensi bersifat bertahap: PLAT-02 melaporkan komponen `license` sebagai `present` bila file ada dan terbaca, `missing`/`unreadable` bila tidak (503); status turunan `VALID`/`GRACE`/`READ_ONLY` baru dilaporkan setelah PLAT-06. Jangan pernah melaporkan `valid` dari pemeriksaan keberadaan file saja.
+- Biometric internal (`03 §4.8`): setiap request memakai `Authorization: Bearer $BIOMETRIC_SERVICE_TOKEN`, perbandingan constant-time, gagal `401` sebelum inference. Token tidak pernah masuk log, response, atau bundle klien.
+- Peta route halaman + endpoint lengkap per F-01..F-33 ada di `12_ROUTE_AND_API_MAP.md`; §4.2 memuat endpoint dengan kontrak request/response yang dirinci di dokumen ini.
 - Pagination: `?page=&per_page=` (maks. 100).
 
 ### 4.2 Daftar Endpoint
@@ -656,6 +765,51 @@ Satu sumber kebenaran untuk pemetaan fitur → peran. Matriks akses per fitur ad
 | GET | `/health/ready` | publik | — | Readiness DB, Valkey, biometric, model, disk, lisensi (root path, lihat §4.7) |
 | POST | `/api/v1/webhooks/wa` | WAHA HMAC-SHA512 | — | Terima event pesan/ack/sesi (idempoten) |
 | POST | `/api/v1/notifications/test` | session | `notification.manage` | Kirim pesan uji ke nomor operator |
+| POST | `/api/v1/auth/login` | publik (rate limit) | — | Login staf/siswa; tolak `orang_tua` (Magic Link saja) |
+| POST | `/api/v1/auth/logout` | session | `profile.manage` | Akhiri sesi + hapus cache klien |
+| GET/PATCH | `/api/v1/me` | session | `profile.manage` | Profil sendiri; tidak dapat mengubah peran/identitas |
+| GET/PUT | `/api/v1/setup` | session | `school.settings` | Baca/simpan langkah setup (idempoten per langkah) |
+| POST | `/api/v1/setup/complete` | session | `school.settings` | Selesaikan setup; impor/enrollment boleh dilewati |
+| GET/POST/PATCH | `/api/v1/master/{entity}` | session | `master.view` / `master.manage` | Workspace T4; `entity` = siswa/guru/rombel/mapel/jadwal |
+| POST | `/api/v1/master/{entity}/bulk` | session | `master.manage` | Bulk assign/nonaktifkan ber-audit |
+| GET | `/api/v1/master/health` | session | `master.view` | Data Health server-side |
+| POST | `/api/v1/imports` | session | `master.import` | Mulai batch impor (T3) |
+| GET | `/api/v1/imports/{id}` | session | `master.import` | Progres + ringkasan error |
+| GET | `/api/v1/imports/{id}/errors` | session | `master.import` | Unduh baris gagal |
+| POST | `/api/v1/promotions` | session | `master.import` / `master.manage` | Preview/commit promosi tahun ajaran |
+| GET/POST/PATCH/DELETE | `/api/v1/calendar` | session | `calendar.view` / `calendar.manage` | Override kalender T6 |
+| GET/POST/DELETE | `/api/v1/substitutions` | session | `inval.view` / `inval.manage` | Penugasan inval T7 |
+| GET/POST | `/api/v1/devices` | session | `device.view` / `device.manage` | Registry + pairing code T10 |
+| POST | `/api/v1/devices/{id}/rotate` | session | `device.manage` | Rotasi secret + cabut token lama |
+| POST | `/api/v1/devices/{id}/revoke` | session | `device.manage` | Revokasi + audit |
+| GET/PATCH | `/api/v1/settings` | session | `school.settings` | Profil sekolah T9 |
+| GET/POST | `/api/v1/license`, `/api/v1/license/activate` | session | `license.manage` | Status/aktivasi lisensi |
+| GET/POST | `/api/v1/backups`, `/api/v1/backups/restore` | session | `backup.manage` | Backup manual + restore terkonfirmasi |
+| GET | `/api/v1/audit` | session | `audit.view` | Filter/ekspor audit T9/G3 |
+| GET | `/api/v1/dashboard/executive` | session | `dashboard.executive` | Agregat P1 (cache ≤ 60 dtk) |
+| GET | `/api/v1/dashboard/operations` | session | `dashboard.operational` | Ringkasan T10 + health |
+| GET/POST | `/api/v1/consents` | session / portal | `consent.manage` / `consent.view` | Grant/revoke consent; baca sesuai izin |
+| POST/GET | `/api/v1/dsr` | session / portal | `consent.manage` / `consent.view` | Catat permintaan ekspor/hapus; tidak ada SLA/hapus sampai legal |
+| POST/GET | `/api/v1/enrollment/batches` | session | `enrollment.manage` / `enrollment.view` | Batch T5 + review queue |
+| POST | `/api/v1/teacher/check-in` | session | `session.open` | Check-in guru via wajah/QR sebelum buka sesi |
+| GET | `/api/v1/me/card/qr` | session | `student.card` | Terbitkan payload TOTP saat ini; tanpa secret |
+| GET | `/api/v1/gate/feed` | session | `gate.monitor` | Feed G1 + hitungan status |
+| POST | `/api/v1/gate/reasons` | session | `attendance.correct.today` | Catat alasan terlambat 5–120 karakter + audit |
+| PATCH | `/api/v1/attendance/{id}/late-followup` | session | `attendance.correct.today` | Tandai ditindak: isi `late_handled_at`/`late_handled_by` + audit |
+| GET | `/api/v1/attendance` | session | `attendance.view` | Daftar/rekap presensi sesuai row scope |
+| GET | `/api/v1/attendance/corrections` | session | `attendance.correct.today` / `attendance.correct.history` | Riwayat koreksi sesuai scope |
+| GET | `/api/v1/teacher/sessions` | session | `session.view` | Daftar sesi sesuai scope |
+| GET | `/api/v1/gate-passes` | session | `gatepass.view` | Daftar pass aktif/riwayat |
+| GET | `/api/v1/early-warning` | session | `earlywarning.view` | Alpha/bolos/poin per rombel/tingkat |
+| POST | `/api/v1/discipline/followups` | session | `bolos.followup` | Tindak lanjut bolos (bukan notifikasi M2) |
+| GET | `/api/v1/history` | session | `history.view` | Riwayat presensi/poin milik sendiri atau scope |
+| GET | `/api/v1/leave-requests` | session / portal | `leave.view` / `leave.submit` | Daftar izin sesuai scope |
+| GET | `/api/v1/documents` | session | `document.view` | Riwayat dokumen P2/T4 |
+| GET/POST | `/api/v1/violations`, `/api/v1/warning-letters` | session | `violation.view` / `violation.manage` / `sp.issue` | B1 ledger + SP |
+| GET/POST | `/api/v1/wa-templates`, `/api/v1/outbox` | session | `notification.manage` | Template + retry `FAILED` (maks. 3 percobaan) |
+| POST | `/api/v1/portal/session` | token Magic Link | — | Tukar token 24 jam sekali pakai menjadi sesi anak |
+| GET | `/api/v1/portal/child` | portal session | `portal.view` | Data satu anak dari sesi server |
+| POST | `/api/v1/portal/logout` | portal session | `portal.view` | Akhiri sesi anak |
 
 > Pairing code disimpan sebagai hash di Valkey (TTL 10 menit, sekali pakai); `device_secret` ditampilkan sekali saat pairing dan disimpan terenkripsi di `devices.secret_encrypted`.
 
@@ -743,6 +897,12 @@ Response:
 - Batas kanonik: maks. **100 event/batch**, total payload **≤ 8 MB** (crop JPEG 256×256 ≤ 40 KB/event). Di sisi kiosk, antrean IndexedDB dibatasi maks. **500 event** dengan TTL **24 jam**, dan crop dihapus setelah menerima ACK hasil final (`02 ADR-006`).
 - Event `PROVISIONAL` (clock skew **> 120 detik**) masuk review piket dan tidak mengubah status final `attendance_days` sampai dikonfirmasi melalui review ber-audit.
 
+### 4.5a `GET /api/v1/me/card/qr`
+
+- Hanya pemilik akun `siswa` aktif dengan `totp_secret_encrypted IS NOT NULL`.
+- Respons `{"qr_payload":"v1:<user_uuid>:<otp>:<step>","step":<unix/10>,"expires_at":"...","ttl_seconds":10}`; tidak pernah memuat secret, `identity_number`, atau data siswa lain.
+- Rate limit 5/menit/sesi; `Cache-Control: no-store`. Payload diterima kiosk hanya bila umur ≤ 12 detik dan step belum dipakai (03 §4.4).
+
 ### 4.6 `POST /api/v1/teacher/sessions/open`
 
 ```json
@@ -751,10 +911,18 @@ Response:
 - Validasi roster, inval, hari efektif, dan `UNIQUE(schedule_id, session_date)`.
 - Response memuat daftar siswa + status gate hari itu + kandidat `BOLOS_JP`.
 
+### 4.6a `POST /api/v1/teacher/check-in`
+
+- Body: `schedule_id`, `method` (`FACE_REC`|`DYNAMIC_QR`), `client_event_id`, dan `face_crop` atau `qr_payload`.
+- Wajib sesi guru + `session.open`; memverifikasi wajah/QR guru yang sama dengan `teacher_id` jadwal (atau pengganti inval), bukan siswa.
+- Sukses mengembalikan `check_in_at` + `verification_method`; kegagalan tidak membuka sesi dan tidak menulis presensi siswa. Tidak memakai device token/HMAC kiosk.
+
 ### 4.7 Health
 
 - `GET /health` → `{"status":"ok","version":"1.0.0"}`.
 - `GET /health/ready` → 200 hanya bila DB, Valkey, biometric, model, disk, dan lisensi sehat; 503 dengan daftar komponen gagal.
+- Tahap PLAT-02: komponen `license` hanya `present`/`missing`/`unreadable` (keberadaan file). `VALID`/`GRACE`/`READ_ONLY` dari PLAT-06; nilainya tidak boleh diklaim valid sebelum itu.
+- Komponen `disk` gagal bila ruang bebas < 15% (selaras alert 05 §6 `>85%`); `biometric` gagal sampai `model.loaded=true` (BIO-01). Readiness tidak membocorkan secret/PII.
 
 ### 4.8 Internal Biometric API (network internal Docker, tidak publik)
 
@@ -763,7 +931,7 @@ Response:
 | POST | `/v1/embed` | Terima crop JPEG 256×256 (≤ 40 KB); balikan `embedding[128]`, `quality`, `spoof_score`, `model_version`, `landmarks` |
 | GET | `/health` | Status model deteksi, embedding, PAD + versi |
 
-Autentikasi: service token statis (`BIOMETRIC_SERVICE_TOKEN`, dirotasi saat deploy); port hanya terbuka di network internal Docker. Layanan bersifat stateless, **tidak** mengakses PostgreSQL/Valkey, dan tidak menyimpan sesi maupun payload (`02 ADR-002`). PAD server-side wajib aktif (gagal muat model/PAD membuat `/health` gagal → `/health/ready` 503 dan kiosk fallback ke QR, lihat `02 §4` & `ADR-004`).
+Autentikasi: `Authorization: Bearer $BIOMETRIC_SERVICE_TOKEN` (statis, dirotasi saat deploy), perbandingan constant-time, `401` sebelum inference; token tidak pernah dicatat. Port hanya terbuka di network internal Docker. Layanan bersifat stateless, **tidak** mengakses PostgreSQL/Valkey, dan tidak menyimpan sesi maupun payload (`02 ADR-002`). PAD server-side wajib aktif (gagal muat model/PAD membuat `/health` gagal → `/health/ready` 503 dan kiosk fallback ke QR, lihat `02 §4` & `ADR-004`).
 
 ---
 
@@ -775,7 +943,7 @@ Autentikasi: service token statis (`BIOMETRIC_SERVICE_TOKEN`, dirotasi saat depl
 | 07:30 | `attendance:late-sweep` | Notifikasi piket untuk siswa belum scan IN; **belum** menandai alpha |
 | 15:30 | `attendance:close-day` | Alpha untuk yang tidak hadir; hitung poin; tutup sesi terbuka |
 | 23:00 | `backup:run` | `pg_dump` → `age` → `rclone` |
-| 02:00 | `privacy:purge` | Sapu retensi sesuai §6: hapus capture > 30 hari, magic link > 24 jam, payload sensitif outbox > 90 hari & webhook > 30 hari, serta foto/embedding kedaluwarsa; arsipkan audit > 2 tahun (pencabutan consent `BIOMETRIC` tetap menghapus embedding aktif secara transaksional saat pencabutan, lihat `01 AC-20.2`) |
+| 02:00 | `privacy:purge` | Sapu retensi sesuai §6: hapus capture > 30 hari, magic link > 24 jam, payload sensitif outbox > 90 hari & webhook > 30 hari, `gate_scan_attempts` > 30 hari, `import_batches.errors` > 30 hari, serta foto/embedding kedaluwarsa; arsipkan audit > 2 tahun (pencabutan consent `BIOMETRIC` tetap menghapus embedding aktif secara transaksional saat pencabutan, lihat `01 AC-20.2`) |
 | 03:00 | `license:check` | Verifikasi fingerprint + masa grace |
 
 ---
@@ -793,16 +961,19 @@ Autentikasi: service token statis (`BIOMETRIC_SERVICE_TOKEN`, dirotasi saat depl
 | Magic link | 24 jam | TTL + hapus |
 | Outbox notifikasi terkirim | 90 hari | Hapus payload sensitif, simpan status |
 | Webhook event | 30 hari | Hapus payload mentah, simpan status |
+| Percobaan scan ditolak (`gate_scan_attempts`) | 30 hari | Hapus baris; tanpa crop/identitas |
+| Batch impor + error rows | 30 hari | Hapus `errors`; status ringkas boleh diarsipkan |
+| Permintaan subjek data (`data_subject_requests`) | Sampai keputusan legal | Catat status; jangan hapus data presensi/audit |
 
 **Aturan consent & retensi terkait:**
 - Consent `BIOMETRIC` wajib aktif sebelum enrollment (`01 AC-20.1`, `08 PRIV-01`); pencabutan consent `BIOMETRIC` menghapus embedding aktif dan file sampel secara transaksional serta memblokir enrollment baru (`01 AC-20.2`, `08 PRIV-02`). Pencabutan consent `WA_NOTIFICATION` menghentikan pengiriman notifikasi WhatsApp baru.
-- Retensi arsip untuk event presensi (`5 tahun ajaran`) dan `audit_logs` (`2 tahun`) berlaku sesuai tabel di atas (arsip, bukan hapus langsung); kontrak v1.0 tidak menetapkan SLA pemrosesan DSR maupun mekanisme penghapusan (*deletion safeguards*) atas catatan presensi dan audit log sampai keputusan legal.
+- Retensi arsip untuk event presensi (`5 tahun ajaran`) dan `audit_logs` (`2 tahun`) berlaku sesuai tabel di atas (arsip, bukan hapus langsung). Permintaan `EXPORT` dicatat di `data_subject_requests`, diverifikasi terhadap sesi anak, dan diproses tanpa SLA yang dijanjikan. Permintaan `DELETE` hanya dicatat/diakui; **tidak ada penghapusan** data presensi/audit sampai keputusan legal menetapkan cakupan hapus, pengecualian retensi, dan bukti audit.
 
 ---
 
 ## 7. Perubahan dari Skema v1.0
 
-| v1.0 | v1.1 | Alasan |
+| v1.0 | v1.1/v1.2 | Alasan |
 | :--- | :--- | :--- |
 | `users.role` enum tunggal | `roles` + `user_roles` | Guru dapat merangkap peran |
 | `users.totp_secret` plaintext NOT NULL | `totp_secret_encrypted` nullable | Rahasia dienkripsi; QR opsional |
@@ -817,3 +988,9 @@ Autentikasi: service token statis (`BIOMETRIC_SERVICE_TOKEN`, dirotasi saat depl
 | — | `wa_templates`, `webhook_events` | US-15 / gateway self-host |
 | — | `devices` (`secret_encrypted`), `gate_pass_logs` | Keamanan kiosk (HMAC terenkripsi at rest) & validasi pass |
 | — | `consents`, `attendance_corrections`, `audit_logs` | US-19/US-20 & kepatuhan |
+| — | `gate_scan_attempts` | AUD-01: rejected scan without `user_id`/crop |
+| — | `import_batches`, `enrollment_reviews` | Progress/error persistence + review queue |
+| — | `data_subject_requests` | DSR export recorded; delete legally blocked |
+| `notifications_outbox.status` termasuk `DEAD` | `PENDING`/`SENT`/`FAILED` (`FAILED` terminal) | 01 AC-15.3/08 WA-02; tidak ada status terminal ganda |
+| `school_settings.license_last_seen_at` saja | + `license_grace_started_at` | Grace 14 hari derived dan anti-rollback |
+| `attendance_days` tanpa tindak lanjut | + `late_handled_at`, `late_handled_by` | G1 “tandai ditindak” persisten + audit |

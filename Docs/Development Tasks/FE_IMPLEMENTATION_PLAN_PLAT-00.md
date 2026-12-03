@@ -2,7 +2,7 @@
 
 > **For agentic workers:** This is a conditional planning artifact, not an execution log. Every task is blocked until the hard gate in §1 clears. Use `superpowers:subagent-driven-development` or `superpowers:executing-plans` only after PLAT-01 records real paths/commands and Lead/PO accepts the SPEC-01..06/SPEC-02 contracts. Steps use checkbox syntax only to preserve the task shape; no box is checked by this document.
 
-**Status:** CONDITIONAL — EXECUTION BLOCKED. This document does not close PLAT-00, does not approve a route, and does not claim that any code, screen, test, or command exists or passes.
+**Status:** CONDITIONAL — EXECUTION BLOCKED by PLAT-01 and the open PO decisions in 13 §4 (D-02..D-06). SPEC-02 route map and SPEC-03/04/05/06 contracts are closed where recorded in 13; this document does not claim any code, screen, test, or command exists or passes.
 
 **Goal:** Deliver the 39 documented screens as React 19 + Inertia 2 + TypeScript 5 + Tailwind CSS 4 frontends, visually and behaviorally compatible with `Docs/Prototype/` where compatible with 01/03/04/09/10/11, with T3/T4/T5 as the first feature slice.
 
@@ -19,9 +19,9 @@ Do not create a page, route, component, test fixture, or command in this plan un
 | Gate | Required evidence | Current state |
 | :--- | :--- | :--- |
 | PLAT-01 source repository | Repository URL/root, source paths, owner, protected branch, local setup, dependency map, and frontend build/typecheck/lint/test/E2E commands recorded in the repository developer guide. | **Open.** Workspace contains only `Docs/`; no application source tree. |
-| PLAT-00 / SPEC-01 permissions | 03 §2.1 reconciled with 10 navigation and 11; every granted capability has a screen/action or an approved permission removal. | **Open.** Blocker table in 10 §7 and roadmap §Specification Contract Gate. |
-| SPEC-02 route/API map | Complete accepted map for F-01..F-33, including `/app/*` pages, `/kiosk/*`, `/api/v1/*`, `/verify/*`, jobs, auth, setup, import, enrollment, TOTP, Magic Link, reports, notifications, and optional GPS. | **Open.** Only global prefixes are contract today; every per-screen route in 10 is labeled `proposed (SPEC-02 blocked)`. |
-| SPEC-03/04/05/06 dependent contracts | Persistence for import/enrollment/DSR/saved views/Data Health; outbox terminal state; gate rejection; correction window; Magic Link child scope; QA IDs. | **Open.** Unresolved items are listed in §8; this plan does not decide them. |
+| PLAT-00 / SPEC-01 permissions | 03 §2.1 reconciled with 10 navigation and 11; every granted capability has a screen/action or an approved permission removal. | **Partially closed** — 10/12 align most surfaces; D-02..D-06 remain PO decisions (13 §4). |
+| SPEC-02 route/API map | Complete accepted map for F-01..F-33, including `/app/*` pages, `/kiosk/*`, `/api/v1/*`, `/verify/*`, jobs, auth, setup, import, enrollment, TOTP, Magic Link, reports, notifications, and optional GPS. | **Closed** — `12_ROUTE_AND_API_MAP.md`; GPS remains post-GA. |
+| SPEC-03/04/05/06 dependent contracts | Persistence for import/enrollment/DSR/saved views/Data Health; outbox terminal state; gate rejection; correction window; Magic Link child scope; QA IDs. | **Closed except** D-01 legal deletion and D-02..D-06 PO surfaces (13 §4). |
 | Prototype asset/layout inspection | `Docs/Prototype/` files inventoried; screen → prototype mapping recorded; demo-only data/credentials/metrics identified and excluded. | **Open.** Do in Task FE-00 after the repository exists. |
 
 **Command placeholder rule:** `{{FE_INSTALL}}`, `{{FE_DEV}}`, `{{FE_TYPECHECK}}`, `{{FE_LINT}}`, `{{FE_UNIT}}`, `{{FE_E2E}}`, `{{FE_BUILD}}`, `{{FE_FORMAT}}`, `{{FE_TEST_ROOT}}`, and `{{APP_SRC}}` are unresolved tokens. PLAT-01 must replace each with the repository's real command/root in the developer guide. Never invent a substitute. A task cannot be marked executable while a token it needs is unresolved.
@@ -29,7 +29,7 @@ Do not create a page, route, component, test fixture, or command in this plan un
 ## 2. Global Constraints
 
 - **Screens:** exactly 39 — K1–K9, T1–T10, P1–P2, G1–G3, B1, W1–W2, M1–M3, S1–S4, O1–O4, X1. T3 is a wizard opened from T4, not a navigation item or a 40th screen. T4 duplicate review, T4 import, T4 promotion, and the PWA shell are states/sub-routes inside the 39, not new screens.
-- **Routes:** only `/app/*`, `/kiosk/*`, `/api/v1/*`, and `/verify/*` are approved prefixes. Per-screen paths and endpoint mappings remain `proposed (SPEC-02 blocked)`. Do not hard-code an endpoint absent from 03 §4.2 until SPEC-02 publishes it.
+- **Routes:** `/app/*`, `/kiosk/*`, `/api/v1/*`, and `/verify/*` are approved prefixes; per-screen paths and endpoint mappings are in `12_ROUTE_AND_API_MAP.md`. Do not hard-code an endpoint absent from 12/03.
 - **Permissions:** use canonical names and role assignments from 03 §2.1 exactly. Server-side checks are authoritative. Client authorization only hides controls and data; it never substitutes for a 403. Multi-role access is the union of permissions with row-level scope from 11 §3.
 - **No demo residue:** production bundles must contain no demo students, seeded PINs, client-generated TOTP, fabricated statistics, role switcher, demo credentials, or placeholder metrics. Empty, loading, error, and permission-denied states are real states, not demo data.
 - **Kiosk privacy:** K3/K4 never render NISN. TTS is generic and never speaks name, class, or NISN. K5 `AMBIGUOUS`/`SPOOF_SUSPECT`, K8 offline, and K9 invalid states never reveal a candidate identity. Offline kiosk shows provisional status and queue number only.
@@ -144,7 +144,7 @@ Every task below lists Files, Interfaces, Steps, and Acceptance. Test names are 
 - [ ] **Step 4: Run `{{FE_E2E}}` for T3; expect pass.**
 - [ ] **Step 5: Commit.**
 
-**Acceptance:** All T3 states pass; failed CSV preserves original columns plus `error`; no partial commit UI; route remains `proposed (SPEC-02 blocked)` until accepted.
+**Acceptance:** All T3 states pass; failed CSV preserves original columns plus `error`; no partial commit UI; route `/app/master/impor` is approved in 12 §2.
 
 ---
 

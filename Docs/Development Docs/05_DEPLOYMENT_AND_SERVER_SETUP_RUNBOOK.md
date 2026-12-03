@@ -1,6 +1,6 @@
 # 05. Deployment, Server Setup & Operations Runbook
 **Proyek:** Smart School Gate & Academic Attendance System
-**Versi Dokumen:** 1.1 · **Tanggal:** 2026-12-03 · **Status:** Revised — menggantikan v1.0
+**Versi Dokumen:** 1.2 · **Tanggal:** 2026-12-03 · **Status:** Revised — PLAT-00 menambah provenance amd64, maintenance/queue drain, NTP/CA, row-count restore, WAHA-down monitoring
 **Model Distribusi:** Single-Tenant On-Premise / Dedicated VPS per sekolah
 **Stack:** Laravel 12 + Octane/FrankenPHP, Rust biometric service, PostgreSQL 16 + pgvector, Valkey 8, Caddy 2
 
@@ -356,6 +356,7 @@ php artisan migrate:status
 curl -fsS https://tatap.sekolah.internal/health/ready
 ```
 Catat hasil (durasi, jumlah baris kunci) di log operasional. Target RTO 4 jam.
+**Assertion wajib:** row count `users`, `user_roles`, `classrooms`, `subject_schedules`, `gate_events`, `attendance_days`, `lesson_attendances`, `face_embeddings`, `audit_logs` sama dengan sumber (toleransi 0); FK/orphan check 0; `/health/ready` 200; satu event scan uji tercatat. Restore ke host dengan fingerprint berubah mengikuti PLAT-06 (grace/reaktivasi), bukan hard-brick.
 
 ---
 
@@ -374,6 +375,16 @@ Catat hasil (durasi, jumlah baris kunci) di log operasional. Target RTO 4 jam.
 - Migrasi harus **backward-compatible satu versi** (expand → migrate → contract).
 - Tidak ada `DROP COLUMN` pada rilis yang sama dengan penambahan fitur.
 - Migrasi berjalan otomatis hanya di window maintenance yang dijadwalkan operator.
+- Window: maintenance mode, hentikan `worker`/`scheduler`, tunggu queue kosong atau `queue:restart`, backup manual, migrasi, health check, 3 scan uji, keluar maintenance. Jika gagal: restore dump pra-migrasi + image lama; jangan jalankan `migrate:rollback` destruktif di produksi.
+
+### 5.3 Provenance & Pipeline
+- Build dan test wajib `linux/amd64` (CI), bukan arm64 lokal. Image produksi dipin dengan **digest** (`@sha256:`), bukan tag mutable.
+- Setiap rilis membawa SBOM + checksum model (YuNet/SFace/PAD). Verifikasi signature `cosign` bila tersedia; jika tidak, digest allowlist + SBOM yang direview Lead.
+- Tidak ada image `latest` untuk app/biometric/WAHA di produksi; versi dipin dan dicatat di release inventory.
+
+### 5.4 NTP, Zona Waktu, dan CA
+- OS memakai NTP aktif (`chrony`/`systemd-timesyncd`), clock UTC; aplikasi menyimpan `timestamptz` dan menghitung tanggal di `Asia/Jakarta`. Drift > 5 detik menjadi alert; drift > 60 detik memblokir kiosk HMAC (toleransi ±60 detik).
+- Caddy internal CA menerbitkan ulang sertifikat otomatis; root CA dipasang di tablet. Sebelum root CA kedaluwarsa/diganti: distribusikan root baru via MDM/manual, verifikasi HTTPS + kamera, lalu hapus root lama. Jangan mematikan verifikasi TLS.
 
 ---
 
@@ -394,6 +405,7 @@ Catat hasil (durasi, jumlah baris kunci) di log operasional. Target RTO 4 jam.
 
 - Log terstruktur JSON, rotasi 14 hari.
 - Laravel Horizon untuk queue; Laravel Pulse untuk metrik aplikasi.
+- Saat WAHA down, jangan mengandalkan WhatsApp sebagai kanal alert: gunakan `/health/ready`, dashboard T10, dan log/alert lokal (email/SSH opsional). Outbox menahan pesan; fallback Cloud API hanya bila 03 §4.1 terpenuhi.
 - Jangan pernah mengirim log berisi embedding, token, `totp_secret`, atau API key WAHA.
 - Dashboard WAHA tidak dipublikasikan; akses hanya via SSH tunnel/localhost.
 

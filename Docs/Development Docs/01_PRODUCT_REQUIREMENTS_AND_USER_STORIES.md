@@ -180,7 +180,7 @@ Sebagai Siswa, saya ingin menampilkan QR dinamis (berubah tiap 10 detik) atau ab
 **US-15 (Notifikasi WA & Magic Link)**
 Sebagai Orang Tua, saya ingin menerima WhatsApp saat anak scan gerbang dan membuka tautan unik tanpa login.
 - **AC-15.1** Gateway WA self-host (**WAHA**) sebagai default; Cloud API resmi sebagai fallback enterprise dengan template/opt-in yang sesuai; p95 terkirim < 10 detik setelah event.
-- **AC-15.2** Magic link sekali pakai, kedaluwarsa 24 jam, hanya menampilkan data anak terkait.
+- **AC-15.2** Magic link sekali pakai, kedaluwarsa 24 jam, hanya menampilkan data anak terkait. Penukaran membuat sesi server yang terikat satu anak dan kedaluwarsa; tidak ada login permanen atau akses lintas anak.
 - **AC-15.3** Kegagalan kirim masuk retry (maks. 3) lalu `FAILED`; tidak ada duplikat (dedupe key).
 - **AC-15.4** Orang tua dapat mengajukan izin/sakit dengan lampiran; masuk antrean wali kelas.
 - **AC-15.5** Tidak ada blast marketing lewat gateway unofficial; nomor khusus sekolah, warm-up, health check sesi, dan prosedur re-pair terdokumentasi.

@@ -90,10 +90,10 @@
 ### H. Siswa (`siswa`)
 - Buka **Kartu Pelajar Digital**; QR berubah setiap 10 detik.
 - Jangan menggunakan screenshot; QR > 12 detik ditolak.
-- GPS self-attendance hanya jika diaktifkan sekolah dan berada di area.
+- GPS self-attendance **tidak tersedia di v1.0**; fitur pasca-GA hanya jika sekolah mengaktifkan dan change control disetujui.
 
 ### I. Orang Tua (`orang_tua`)
-- Klik **Magic Link** pada WhatsApp (berlaku 24 jam, sekali pakai).
+- Klik **Magic Link** pada WhatsApp (berlaku 24 jam, sekali pakai). Tautan membuka sesi browser yang hanya terikat pada satu anak dan berakhir saat tab ditutup/kedaluwarsa; tidak ada login permanen dan tidak ada akses ke anak lain.
 - Lihat bukti kehadiran + foto (jika tersedia) dan ajukan izin/sakit dengan lampiran.
 - Berikan/mencabut consent biometrik melalui menu **Privasi**.
 - Permintaan ekspor/hapus data **dicatat** petugas; tidak ada SLA dan tidak ada penghapusan data sampai keputusan legal menetapkan cakupan hapus vs retensi (presensi 5 tahun ajaran, audit log 2 tahun). Jangan menjanjikan "data sudah dihapus".

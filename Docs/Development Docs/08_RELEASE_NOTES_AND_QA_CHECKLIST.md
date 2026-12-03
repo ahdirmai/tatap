@@ -1,7 +1,7 @@
 # 08. Release Notes & Quality Assurance (QA) Checklist
 **Proyek:** Smart School Gate & Academic Attendance System
 **Versi Rilis:** Belum dirilis · target `v1.0.0-GA` (On-Premise Edition)
-**Versi Dokumen:** 1.2 · **Tanggal:** 2026-12-03 · **Status:** Revised — menggantikan v1.1; ID QA SPEC-06 ditambahkan, belum ada yang lulus
+**Versi Dokumen:** 1.2.1 · **Tanggal:** 2026-12-03 · **Status:** Revised — PLAT-00 menambah AUTH-01/AUD-02/ROUTE-01 dan menutup blocker AUD-01/WA fallback/PRIV-05; QA v1.3 (`feat/QA-SPEC-06-Traceability`) menjadi sumber ID final saat merge
 **Stack:** Laravel 12 + Rust Biometric Service + React 19/Inertia 2 + PostgreSQL 16/pgvector + Valkey 8
 
 > Semua target mengikuti 02 §0. Checklist ini adalah **gate serah terima**; status `[ ]` berarti belum lulus.
@@ -103,7 +103,10 @@
 | RBAC-02 | Read-only T7 (F-05): `inval.view` tanpa `inval.manage`; **keputusan pengguna: `wali_kelas` mendapat akses read-only T7** (bersama `kepala_sekolah` dan `guru_mapel`, 03 §2.1) | Daftar JP/inval terbaca sesuai scope; tugaskan/cabut via UI tidak ada dan via request langsung → 403; peran tanpa `inval.view`/`inval.manage` (mis. `guru_bk`, `satpam`) → 403 pada GET maupun mutasi | [ ] |
 | RBAC-03 | Read-only G1 (F-13): akses `R` per `11 §4.2` (`kepala_sekolah`, `wali_kelas`, `guru_bk`, `satpam`, `operator_tu`) dibanding eksekusi `guru_piket`; `gate.monitor` tanpa `attendance.correct.today` | Feed/hitungan/daftar terlambat terbaca sesuai scope (tanpa lintas rombel untuk `wali_kelas`, identitas minimal untuk `satpam`); "Catat alasan"/"tandai ditindak" tidak ada dan POST langsung → 403; state loading/empty/error/denied teruji | [ ] |
 | RBAC-04 | Denial server-side di semua route baru: tanpa sesi, peran salah, IDOR row-scope (guru kelas lain, siswa lain, anak lain) | 401/403 konsisten; tidak membocorkan keberadaan record; UI hiding saja tidak dihitung lulus | [ ] |
-| AUD-01 | **(Blocked — SPEC-03)** Audit percobaan kiosk ditolak: `NO_MATCH`, `AMBIGUOUS`, `SPOOF_SUSPECT`, QR kedaluwarsa/replay | Tidak diuji/diklaim sampai schema menerima rejected attempt tanpa melanggar `gate_events.user_id NOT NULL`; target bila dibuka: device, waktu, hasil, dan alasan tercatat tanpa PII/biometrik | [ ] |
+| AUD-01 | Percobaan kiosk ditolak: `NO_MATCH`, `AMBIGUOUS`, `SPOOF_SUSPECT`, QR kedaluwarsa/replay/format salah/akun nonaktif | Tercatat di `gate_scan_attempts` (device, waktu, hasil, alasan) tanpa `user_id`, nama, atau crop; `attendance_days` tidak berubah; retensi 30 hari | [ ] |
+| AUD-02 | Audit log visibility/retention: actor/action/entity/before-after/filter/export; unauthorized role denied | Hanya `audit.view`; urutan newest-first; tidak dapat diedit dari UI; retensi 2 tahun; tanpa secret/PII berlebih | [ ] |
+| AUTH-01 | Auth/profil: login staf/siswa, logout, profil sendiri; `orang_tua` tanpa password; akun nonaktif | Sesi + CSRF; `orang_tua` tidak dapat login password; `profile.manage` hanya profil sendiri; nonaktif/expired ditolak; tidak ada role switcher klien | [ ] |
+| ROUTE-01 | Peta route F-01..F-33: T3 hanya `/app/master/impor`; tidak ada wizard/route ke-40; route GPS tidak terdaftar | Semua route 12 ada dan tidak ada route karangan; T4 membuka T3 dengan konteks entitas; route GPS 404; portal/kiosk/PWA prefixes terpisah | [ ] |
 
 ### 3.4 Fungsional Akademik
 
@@ -126,7 +129,7 @@
 | DM-05 | Keyboard/drawer data master | Fokus trap, Esc, Enter simpan, aria-live; lolos A11Y | [ ] |
 | DASH-01 | P1 dashboard eksekutif: KPI hadir/terlambat/alpha, tren 30 hari, guru belum jurnal, filter tanggal/tingkat | Angka sesuai agregat dan scope; cache ≤ 60 detik tidak memblokir jalur kiosk; state loading/empty/hari libur/error/akses ditolak teruji | [ ] |
 | DASH-02 | T10 dashboard operasional: siswa/guru/kelas, kehadiran, backup, lisensi, antrean sync, health biometric; tab Notifikasi | Cakupan enrollment hanya dengan `enrollment.*`; tab/editor/retry notifikasi hanya `notification.manage`; health tanpa secret/PII; super_admin hanya data yang diizinkan | [ ] |
-| GP-01 | Gate Pass G2→K9: terbitkan dengan alasan + `valid_until`, cetak/unduh, validasi OUT, tandai RETURN, cabut, dan kedaluwarsa | Hanya `gatepass.issue`/`gatepass.validate`; pass kedaluwarsa/dipakai/dicabut menghasilkan status yang benar; setiap terbit/cabut/validasi ber-audit; transisi expiry mengikuti SPEC-04 | [ ] |
+| GATEPASS-01..03 | Gate Pass G2→K9: terbitkan dengan alasan + `valid_until`, cetak/unduh, validasi OUT, tandai RETURN, cabut, dan kedaluwarsa | Hanya `gatepass.issue`/`gatepass.validate`; pass kedaluwarsa/dipakai/dicabut menghasilkan status yang benar; setiap terbit/cabut/validasi ber-audit; transisi expiry mengikuti SPEC-04 | [ ] |
 | MON-01 | G1 monitor gerbang: 5 event terakhir, hitungan status, daftar terlambat, catat alasan 5–120 karakter, tandai ditindak, filter kelas/waktu | Data sesuai scope gerbang; alasan tersimpan ber-audit; state loading/empty/data tertunda/offline/gagal simpan teruji; tanpa izin koreksi, aksi tidak tersedia dan ditolak server | [ ] |
 | ATT-01 | M2 presensi JP: buka sesi, muat roster, isi status massal, simpan; kandidat `BOLOS_JP` konsisten dengan gate | Hanya kelas/jadwal yang diajar; simpan network-only; saat offline tombol nonaktif + banner, tanpa tulis localStorage/IndexedDB; reload membuang nilai volatil | [ ] |
 | EW-01 | W2 early warning: alpha/bolos/poin dan rekap per rombel, filter rentang, ekspor bila `report.export` | Hanya rombel perwalian; ambang dan angka sesuai agregat; state empty/error/denied; tanpa `earlywarning.view` route ditolak | [ ] |
@@ -151,7 +154,7 @@
 | WA-03 | Magic link dipakai 2× | Percobaan kedua ditolak | [ ] |
 | WA-04 | Sesi WAHA logout | Alert; outbox tertahan; pairing ulang; tidak ada pesan hilang | [ ] |
 | WA-05 | Webhook WAHA signature salah / event duplikat | 401; duplikat diabaikan; event tercatat | [ ] |
-| WA-06 | **(Blocked — SPEC-04)** Fallback WAHA → Cloud API resmi | Tidak diuji/diklaim sebelum SPEC-04 menetapkan trigger dan status terminal; setelah itu: fallback hanya pada kondisi tertulis, tanpa kirim ganda, provider tercatat, webhook tetap dedupe | [ ] |
+| WA-07 (pending) | Fallback WAHA → Cloud API resmi | Hanya bila `CLOUD_API` dikonfigurasi, error WAHA `PROVIDER_UNAVAILABLE`/`WAHA_SESSION_DOWN`/401/503 setelah 3 percobaan, template + opt-in valid; tanpa kirim ganda; `dedupe_key`/provider tercatat; webhook tetap dedupe; 4xx template/opt-in/rate-limit tidak memicu fallback | [ ] |
 
 ### 3.6 Data, Privasi, Operasional
 
@@ -161,7 +164,7 @@
 | PRIV-02 | Cabut consent | Embedding & sampel terhapus; WA berhenti | [ ] |
 | PRIV-03 | Purge capture > 30 hari | File hilang; `capture_path = NULL` | [ ] |
 | PRIV-04 | Batas retensi 03 §6: capture 30 hari, embedding (consent dicabut / lulus+1 tahun), audit 2 tahun, outbox 90 hari, webhook 30 hari, backup 90 hari, presensi 5 tahun ajaran | Job berjalan tepat sebelum/pada/sesudah batas; tidak ada penghapusan lebih awal; presensi diarsipkan bukan dihapus; payload sensitif outbox/webhook dibersihkan, status tetap; audit tidak ikut terhapus sebelum 2 tahun | [ ] |
-| PRIV-05 | **(Blocked — SPEC-03)** DSR export: subjek/wali berwenang meminta ekspor data anak | Tidak diuji/diklaim sebelum SPEC-03 menetapkan persistence dan route DSR; setelah itu: verifikasi identitas, audit, scope satu anak, unduhan terlindungi, tanpa data anak lain; **tidak ada SLA pemrosesan yang dijanjikan** sampai PO menetapkannya | [ ] |
+| PRIV-05 | DSR export: subjek/wali berwenang meminta ekspor data anak | Dicatat di `data_subject_requests`, diverifikasi via sesi anak, audit, scope satu anak, unduhan terlindungi, tanpa data anak lain; **tidak ada SLA pemrosesan yang dijanjikan** | [ ] |
 | PRIV-06 | **(Blocked — legal review)** DSR delete: permintaan hapus vs retensi presensi/audit | Permintaan hanya boleh dicatat/diakui; **tidak ada penghapusan data dan tidak ada klaim "data dihapus"** sampai keputusan legal menetapkan scope, pengecualian retensi, dan bukti audit | [ ] |
 | BACKUP-01 | Restore ke host bersih | Row count kunci cocok; app sehat | [ ] |
 | BACKUP-02 | File backup di storage | Terenkripsi; tidak dapat dibaca tanpa key | [ ] |
@@ -193,7 +196,7 @@
 | SETUP-01 | T2 setup 6 langkah: lisensi → identitas → zona waktu/jam gerbang → impor (skip) → rekam wajah (skip) → selesai; refresh di tengah langkah | Setiap langkah tersimpan dan dapat dilanjutkan tanpa kehilangan input sebelumnya; skip impor/enrollment tetap dapat menyelesaikan setup; tidak ada data master yang diwajibkan | [ ] |
 | SETUP-02 | T2 invalid: NPSN kosong/duplikat, koordinat di luar Indonesia, logo gagal diunggah, jam gerbang tidak valid | Error field yang jelas; tidak ada record sekolah parsial; NPSN unik ditegakkan; unggah gagal tidak menghapus input lain; default `Asia/Jakarta` dan seluruh timestamp `timestamptz` | [ ] |
 | SETUP-03 | T2 → konsumsi setelan: kop PDF/login, warna aksen, dan `gate_open_time`/`late_after_time`/`dismissal_time` | Branding berubah tanpa edit kode; jam dan zona waktu yang tersimpan dipakai kiosk config dan state machine; mengubah satu langkah tidak diam-diam mengubah zona waktu/cutoff lain | [ ] |
-| PRINT-01 | Lima template cetak A4/80mm/CR80 (Gate Pass, surat/SP, dokumen ber-QR, laporan, kartu) | Ukuran kertas benar, tidak terpotong, header/sekolah dan warna aksen konsisten, QR dapat dipindai, hanya field yang diizinkan yang tercetak; hasil sama pada cetak ulang | [ ] |
+| PRINT-01 | Lima template cetak A4/80mm/CR80: Gate Pass, surat tugas/dispensasi, SP 1–3, laporan/rekap, kartu pelajar (matriks 10 §3.10) | Ukuran kertas benar, tidak terpotong, header/sekolah dan warna aksen konsisten, QR dapat dipindai, hanya field yang diizinkan yang tercetak; hasil sama pada cetak ulang | [ ] |
 | PRINT-02 | QR pada dokumen cetak dibuka di `/verify/{code}` publik | Kode valid hanya menampilkan jenis/keaslian dokumen tanpa PII; kode salah/kedaluwarsa ditolak generik; cetak ulang memakai kode yang sama; bukan klaim TTE legal | [ ] |
 | KIOSK-01 | TTS K3/K4/duplikat: dengarkan dan periksa teks TTS | Ucapan tidak memuat nama siswa, NISN, kelas, atau identitas lain; hanya status/arah/waktu yang netral | [ ] |
 | KIOSK-02 | Kartu hasil kiosk: periksa teks tampil, ARIA, TTS, dan payload yang dirender | NISN tidak muncul di mana pun pada hasil kiosk; hanya identitas minimum yang diperlukan tampil | [ ] |
@@ -204,11 +207,9 @@ ID berikut tetap `[ ]` dan **tidak boleh** dijalankan sebagai lulus, diklaim, at
 
 | ID | Blocker | Syarat buka |
 | :--- | :--- | :--- |
-| AUD-01 | SPEC-03: rejected face/QR attempt belum punya persistence yang tidak melanggar `gate_events.user_id NOT NULL` | Schema/API rejected attempt disetujui dan ditulis di 03 |
-| DOC-02 | SPEC-01/PO: route, permission, dan surface `document.request` belum konsisten di 03/10/11 | PO menetapkan satu layar dan permission; 03/10/11 selaras |
-| WA-06 | SPEC-04: trigger fallback dan status terminal outbox belum ditetapkan | 03/02 menetapkan trigger, status, dan idempotensi |
-| PRIV-05 | SPEC-03: persistence dan route DSR export belum ditetapkan | 03 memuat kontrak DSR; PO menetapkan SLA |
-| PRIV-06 | Keputusan legal: hapus data vs retensi presensi 5 tahun ajaran/audit 2 tahun | Keputusan legal tertulis; sampai itu, hanya pencatatan permintaan, tanpa klaim penghapusan |
+| DOC-02 | SPEC-01/PO: route, permission, dan surface `document.request` belum konsisten di 03/10/11 | PO menetapkan satu layar dan permission; 03/10/11 selaras (D-03) |
+| WA-07 (pending) | QA 08 v1.3 belum memberi ID untuk fallback Cloud API | QA menambahkan `WA-07` (unchecked) atau memperluas WA-01/WA-02; kontrak sudah di 03 §4.1 |
+| PRIV-06 | Keputusan legal: hapus data vs retensi presensi 5 tahun ajaran/audit 2 tahun | Keputusan legal tertulis; sampai itu, hanya pencatatan permintaan, tanpa klaim penghapusan (D-01) |
 
 Catatan scope: GPS/F-25/S2 adalah post-GA (09 §3) dan tidak memiliki ID uji GA di dokumen ini. Prototype adalah simulasi dan bukan bukti QA.
 
@@ -245,12 +246,15 @@ Rilis `v1.0.0-GA` hanya boleh dikirim bila:
 | US-01..20 | Fungsional terkait di §3.4/§3.5 |
 | Fitur × peran | Matriks 11; uji RBAC SEC-02, RBAC-01..04 |
 | NFR-13 PWA | PWA-01..05 |
-| NFR-14 gateway WA | WA-01..06 |
+| NFR-14 gateway WA | WA-01..05, WA-07 (pending) |
 | NFR-15 Data Master UX | DM-01..05 |
 | F-01 setup | SETUP-01..03 |
+| F-02/F-03 route uniqueness | ROUTE-01 |
+| F-08 audit | AUD-02 |
+| F-32 auth/profil | AUTH-01 |
 | F-03/F-05/F-13 route RBAC | RBAC-01..03 |
 | F-06 device registry | SEC-06..08 |
-| F-12 Gate Pass | GP-01, PRINT-01 |
+| F-12 Gate Pass | GATEPASS-01..03, PRINT-01 |
 | F-13 monitor gerbang | MON-01 |
 | F-17 presensi JP | ATT-01 |
 | F-20 early warning | EW-01 |
@@ -260,4 +264,5 @@ Rilis `v1.0.0-GA` hanya boleh dikirim bila:
 | F-27 Magic Link | ML-01..03 |
 | F-28 riwayat | HIST-01 |
 | F-29/F-30 dashboard | DASH-01/02 |
+| F-31 notifikasi WA | WA-01..05, WA-07 (pending) |
 | F-33 PWA shell | PWA-05 |

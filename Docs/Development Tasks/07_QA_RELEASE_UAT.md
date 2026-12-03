@@ -257,7 +257,7 @@
 - [ ] PRIV-01: enrollment without active consent is rejected.
 - [ ] PRIV-02: revoke consent removes active embedding/sample and stops WA notifications.
 - [ ] PRIV-03: capture older than 30 days is deleted and `capture_path` set NULL.
-- [ ] Add QA coverage for graduation + 1-year embedding deletion, 2-year audit retention, 90-day backup/outbox/webhook payload retention, and 14-day DSR processing.
+- [ ] Add QA coverage for graduation + 1-year embedding deletion, 2-year audit retention, 90-day backup/outbox/webhook payload retention, and DSR export/delete request recording with no SLA (delete stays legally blocked).
 - [ ] Verify each deletion is auditable without preserving the deleted biometric payload.
 - [ ] Verify data export/delete requires a valid child-scoped requester and cannot reach siblings or other classes.
 

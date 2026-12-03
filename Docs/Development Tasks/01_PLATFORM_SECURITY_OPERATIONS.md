@@ -19,7 +19,7 @@ All tasks inherit `00_MASTER_ROADMAP.md` §Global Constraints. Platform-specific
 - Use PostgreSQL 16 + pgvector 0.8, Valkey 8, UTC `timestamptz` storage, and school timezone `Asia/Jakarta` for attendance dates.
 - Do not add a table, column, permission, route, or environment contract until PLAT-00 records the decision in the owning reference.
 - Keep all internal service ports private. TLS is mandatory for browser camera/GPS; kiosk auth uses device token and HMAC, not the web session.
-- Never store a device HMAC key in recoverable plaintext or try to use a one-way hash as the HMAC key. PLAT-00 must reconcile 03's `devices.secret_hash` with ADR-007 before implementation.
+- Never store a device HMAC key in recoverable plaintext or try to use a one-way hash as the HMAC key. PLAT-00 has resolved 03 to `devices.secret_encrypted` (APP_KEY ciphertext) per ADR-007.
 - License mismatch/expiry is grace for 14 days, then read-only. Attendance must continue; no hard-brick.
 - No account merge or hard delete in Data Master. Retention and deletion follow 02 §0 and 03 §6.
 
@@ -27,7 +27,7 @@ All tasks inherit `00_MASTER_ROADMAP.md` §Global Constraints. Platform-specific
 
 - Missing source repository and test commands: PLAT-01 must record real paths and runnable commands before feature tasks start.
 - Permission drift across 03, 10, and 11: PLAT-00 closes the role/surface matrix before route middleware is built.
-- Recoverable device HMAC key vs `secret_hash`: PLAT-00 chooses an encrypted-at-rest contract and PLAT-07 proves correct signing and rotation.
+- Recoverable device HMAC key: PLAT-00 chose `devices.secret_encrypted`; PLAT-07 proves correct signing and rotation.
 - License fingerprint change on restore: PLAT-06 and PLAT-10 test reactivation without losing attendance data.
 - Database/Valkey/model service outages: PLAT-02/09 exercise readiness and fail-closed behavior without partial writes.
 
@@ -44,18 +44,18 @@ All tasks inherit `00_MASTER_ROADMAP.md` §Global Constraints. Platform-specific
 **Deliverable:** Approved decisions and updated source references for every ambiguity that can change a route, permission, table, screen, or acceptance result.
 
 - [ ] Reconcile all canonical permissions with their screens/actions. Resolve the specific list in `00_MASTER_ROADMAP.md` §Specification Contract Gate, including T10 super-admin visibility, P2 vs W1 leave actions, teacher journal/session access, daily correction days 1–7, Data Master navigation, device views, and parent access.
-- [ ] Publish a route inventory for every F-01..F-33. Label each route as Inertia page, API endpoint, kiosk endpoint, public verification endpoint, or job. Link each route to its permission and tests.
-- [ ] Reconcile the device HMAC contract: the server must possess a recoverable secret to compute HMAC, while storing only ciphertext at rest. Specify one-time display, rotation, revocation, and token invalidation.
-- [ ] Specify login identities for all roles, including parent `identity_number`, password/session rules, password reset if in scope, and how multi-role union is applied. Do not create a parent login requirement beyond the Magic Link session flow in COM tasks.
-- [ ] Reconcile missing persistence and API contracts: import-job/error state, enrollment review queue, saved-view storage, Data Health queries, gate rejection audit, license grace state, verification-code namespace, and DSR requests. For each, cite an existing schema/API contract or update 03 before implementation.
-- [ ] Define T4/T3 route behavior: T3 is the single import wizard screen; T4 opens T3 with entity context. No duplicate route, navigation item, or 40th screen.
-- [ ] Define route namespaces consistent with PWA: staff/student application under `/app/*`; kiosk under `/kiosk/*` with a separate service worker; API under `/api/v1/*`; public document verification outside cached app responses. Update 04/10 and 05 together.
-- [ ] Define TOTP QR issuance: server creates a short-lived current-step payload; client receives no secret. Define teacher M1 check-in separately from kiosk device authentication.
-- [ ] Define parent Magic Link exchange: consume one 24-hour token once, create a child-bound expiring server session, and use that scoped session for O1-O4 without permanent login or cross-child access.
-- [ ] Define outbox terminal status (`FAILED` vs `DEAD`) and the exact condition for switching from WAHA to official Cloud API. Keep retry count at three unless PO approves a change.
-- [ ] Define Gate Pass expiry transition, dashboard alpha/cache semantics, correction window, parent leave approval and data-subject request flows.
-- [ ] Confirm GPS is optional and outside v1.0 GA under 09 §3. Keep its task in the post-GA section of 04 unless the PO changes scope.
-- [ ] Resolve all QA gaps from 08 and 00 §Specification Contract Gate. Add test IDs before implementation; do not rename existing QA IDs.
+- [x] Publish a route inventory for every F-01..F-33. Label each route as Inertia page, API endpoint, kiosk endpoint, public verification endpoint, or job. Link each route to its permission and tests. (12 §2–§3; 13 SPEC-02.)
+- [x] Reconcile the device HMAC contract: the server must possess a recoverable secret to compute HMAC, while storing only ciphertext at rest. Specify one-time display, rotation, revocation, and token invalidation. (03 §2.2.)
+- [x] Specify login identities for all roles, including parent `identity_number`, password/session rules, password reset if in scope, and how multi-role union is applied. Do not create a parent login requirement beyond the Magic Link session flow in COM tasks. (03 §2.2.)
+- [x] Reconcile missing persistence and API contracts: import-job/error state, enrollment review queue, saved-view storage, Data Health queries, gate rejection audit, license grace state, verification-code namespace, and DSR requests. For each, cite an existing schema/API contract or update 03 before implementation. (03 §2/§2.2; 13 SPEC-03.)
+- [x] Define T4/T3 route behavior: T3 is the single import wizard screen; T4 opens T3 with entity context. No duplicate route, navigation item, or 40th screen. (12 §4.)
+- [x] Define route namespaces consistent with PWA: staff/student application under `/app/*`; kiosk under `/kiosk/*` with a separate service worker; API under `/api/v1/*`; public document verification outside cached app responses. (12 §1; 10 §3.9.)
+- [x] Define TOTP QR issuance: server creates a short-lived current-step payload; client receives no secret. Define teacher M1 check-in separately from kiosk device authentication. (03 §4.5a/§4.6a.)
+- [x] Define parent Magic Link exchange: consume one 24-hour token once, create a child-bound expiring server session, and use that scoped session for O1-O4 without permanent login or cross-child access. (03 §2.2; 12 §4.)
+- [x] Define outbox terminal status (`FAILED` vs `DEAD`) and the exact condition for switching from WAHA to official Cloud API. Keep retry count at three unless PO approves a change. (03 §4.1: `FAILED` only; fallback trigger defined.)
+- [x] Define Gate Pass expiry transition, dashboard alpha/cache semantics, correction window, parent leave approval and data-subject request flows. (03 §3.2–§3.4; §2.2; 13 SPEC-04/05.)
+- [x] Confirm GPS is optional and outside v1.0 GA under 09 §3. Keep its task in the post-GA section of 04 unless the PO changes scope. (09 §3; 11 F-25; 12 §4.)
+- [x] Resolve all QA gaps from 08 and 00 §Specification Contract Gate. Add test IDs before implementation; do not rename existing QA IDs. (08 §3.3–§3.9; new AUTH-01/AUD-02/ROUTE-01; 13 SPEC-06.)
 
 **Acceptance:** 03, 08, 10, and 11 describe the same routes, permissions, persistence, state transitions, and error behavior. No dependent feature starts while its contract remains open.
 
@@ -207,7 +207,7 @@ All tasks inherit `00_MASTER_ROADMAP.md` §Global Constraints. Platform-specific
 - [ ] On BIOMETRIC revoke, transactionally deactivate/delete active face embeddings and samples according to 03 §6; block future enrollment.
 - [ ] On WA_NOTIFICATION revoke, suppress new notifications and cancel/mark pending outbox work according to the resolved outbox contract.
 - [ ] Implement retention jobs for capture photos (30 days), embedding lifecycle, audit (2 years), outbox (90 days), webhook payloads (30 days), attendance archive (5 academic years), and backups (90 days). Document the mechanism for graduation/consent events.
-- [ ] Implement the US-20 data-subject export/delete request path, 14-day processing target, verification, audit, and deletion safeguards. Add its permission, route, schema, and QA contract only after PLAT-00 approval.
+- [ ] Implement the US-20 data-subject request path: `EXPORT` recorded in `data_subject_requests`, verified against the child session, audited, no processing SLA; `DELETE` recorded/acknowledged only, with no deletion of attendance/audit until legal sign-off (03 §2/§6, 13 D-01).
 - [ ] Never log face crops, embeddings, Magic Link tokens, TOTP secrets, device keys, or WA access keys.
 
 **Acceptance:** PRIV-01..03 and CORR-01/02 pass. Consent revocation affects embeddings and WA as specified; retention jobs preserve auditability while removing expired sensitive payloads.

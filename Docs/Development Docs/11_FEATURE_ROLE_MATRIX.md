@@ -158,7 +158,7 @@ Kombinasi (`M/E`, `A/E`, `R/E`) berarti peran memiliki lebih dari satu jenis aks
 | F-22 | Poin pelanggaran & SP 1–3 | US-13 | B1 | `violation.manage`, `violation.view`, `sp.issue` | F3 | IN |
 | F-23 | Approval dokumen & QR verifikasi | US-06 | P2 | `document.request`, `document.decide`, `document.view` | F2 | IN |
 | F-24 | Kartu pelajar digital (TOTP) | US-14 | S1 | `student.card`, `kiosk.operate` | F1 | IN |
-| F-25 | Absen GPS | US-14 | S2 | `gps.attend`, `gps.manage`, `gps.view` | F3 | IN (opsional) |
+| F-25 | Absen GPS | US-14 | S2 | `gps.attend`, `gps.manage`, `gps.view` | Post-GA | Post-GA (opsional; 09 §3) |
 | F-26 | Pengajuan izin/sakit | US-07, US-15 | S3, O2 | `leave.submit` | F2 | IN |
 | F-27 | Portal magic link & bukti kehadiran | US-15 | O1–O3 | `portal.view` | F3 | IN |
 | F-28 | Riwayat & poin siswa | US-13/14 | S4 | `history.view` | F2 | IN |
@@ -168,7 +168,7 @@ Kombinasi (`M/E`, `A/E`, `R/E`) berarti peran memiliki lebih dari satu jenis aks
 | F-32 | Autentikasi & profil sendiri | Ops | T1, X1 | `profile.manage` | F1 | IN |
 | F-33 | Shell PWA & status offline; pemasangan staf/siswa | Ops | semua surface | `pwa.access` | F1 | IN |
 
-**Fase:** F1 = fondasi, F2 = akademik/operasional, F3 = engagement & disiplin (lihat 09). **Scope:** seluruh fitur IN; F-25 opsional dan dapat dimatikan sekolah.
+**Fase:** F1 = fondasi, F2 = akademik/operasional, F3 = engagement & disiplin (lihat 09). **Scope:** seluruh fitur IN untuk v1.0 GA kecuali F-25 yang **post-GA** dan dapat dimatikan sekolah; route/permission GPS tidak didaftarkan sampai PO mengubah 09 §3.
 
 > Satu fitur dapat memakai lebih dari satu permission. Matriks §4 menunjukkan **perilaku peran**; detail §5 mencantumkan permission utama. Jika sel matrix tidak dapat dipetakan ke permission di 03, permission harus ditambahkan ke 03 sebelum implementasi.
 

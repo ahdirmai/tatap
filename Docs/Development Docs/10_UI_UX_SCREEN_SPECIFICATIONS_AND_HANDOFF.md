@@ -1,6 +1,6 @@
 # 10. UI/UX Screen Specifications & Handoff
 **Proyek:** Smart School Gate & Academic Attendance System
-**Versi:** 1.3 · **Tanggal:** 2026-12-03 · **Status:** Revised — label route provisional; menunggu peta route SPEC-02
+**Versi:** 1.4 · **Tanggal:** 2026-12-03 · **Status:** Revised — route map SPEC-02 diterbitkan di dokumen 12; label `proposed` dihapus
 **Melengkapi:** `04_UI_UX_DESIGN_SYSTEM_GLOSSY_BENTO_SWISS.md`
 **Cakupan:** 10 peran, 39 layar, 4 surface (Kiosk, Desktop, Mobile, Magic Link), 20 user story.
 **Stack:** React 19 + Inertia 2 + TypeScript + Tailwind 4; kiosk entry terpisah.
@@ -14,8 +14,8 @@
 - **ID layar** dipakai di tiket FE/QA: `K` kiosk, `T` TU/operator, `P` kepala sekolah, `G` piket, `B` BK, `W` wali kelas, `M` guru mobile, `S` siswa, `O` orang tua, `X` lintas-role.
 - **Prioritas:** `P0` = wajib operasional harian v1.0; `P1` = wajib v1.0, boleh menyusul dalam urutan build.
 - **Data** ditulis sebagai field/read model; kontrak final ada di 03. Penamaan endpoint final dipegang Tech Lead.
-- **Route:** hanya prefix global yang sudah ditetapkan yang boleh ditulis sebagai kontrak: `/app/*` (04 §11), `/kiosk/*` (04 §5; 05 §3.4), `/api/v1/*` (03 §4.1; 05 §3.4), dan `/verify/*` (03 §4.2). Route layar spesifik di dokumen ini adalah **`proposed (SPEC-02 blocked)`** sampai Tech Lead menerbitkan peta route F-01..F-33; route itu tidak boleh dianggap disetujui atau diimplementasikan.
-- **Aksi vs endpoint:** nama aksi (`session.open`, `document.decide`, dst.) adalah kontrak UI. Pemetaan aksi → endpoint mengikuti 03 §4.2 bila ada; bila tidak ada, ditandai **endpoint mapping SPEC-02 pending** dan tidak boleh dikarang sebagai URL.
+- **Route:** prefix global `/app/*` (04 §11), `/kiosk/*` (04 §5; 05 §3.4), `/api/v1/*` (03 §4.1; 05 §3.4), dan `/verify/*` (03 §4.2). Route layar dan endpoint lengkap F-01..F-33 ada di **12_ROUTE_AND_API_MAP.md**; route di dokumen itu adalah kontrak yang disetujui. Route di luar 12 tidak boleh dikarang.
+- **Aksi vs endpoint:** nama aksi (`session.open`, `document.decide`, dst.) adalah kontrak UI. Pemetaan aksi → endpoint mengikuti **12 §2–§3** dan 03 §4.2; endpoint di luar 12 tidak boleh dikarang.
 - **Prototype** (`Docs/Prototype/`) hanya referensi visual/interaksi, bukan sumber data, logika, atau otorisasi. Data contoh, PIN demo, TOTP buatan klien, angka karangan, dan pemilih peran tidak boleh masuk produksi.
 - **State wajib** minimal: loading, empty, error, offline (untuk layar operasional). State tambahan ditulis per layar.
 - Warna, ukuran, dan komponen mengacu ke 04. Tidak ada token baru di luar 04.
@@ -30,11 +30,11 @@
 | :--- | :--- | :--- |
 | `super_admin` | Dukungan time-limited, lisensi, health | T1, T9, T10 |
 | `operator_tu` | Dashboard, Data Master (termasuk impor Dapodik), Biometrik, Kalender, Inval, Rekap, Pengaturan | T1–T10 |
-| `kepala_sekolah` | Dashboard, Persetujuan, Koreksi historis, Audit, Data Master (lihat), Inval (lihat) | P1–P2, G3, T4 (baca), T7 (baca), T9 |
-| `wali_kelas` | Perwalian, Persetujuan Izin, Inval (lihat), Rekap + menu guru, Data Master (lihat) | W1–W2, T4 (baca), T7 (baca), M1–M3 |
+| `kepala_sekolah` | Dashboard, Persetujuan, Koreksi historis, Audit, Data Master (lihat), Inval (lihat), Monitor Gerbang (lihat), Izin (lihat) | P1–P2, G1 (baca), G3, T4 (baca), T7 (baca), T9, W1 (baca) |
+| `wali_kelas` | Perwalian, Persetujuan Izin, Koreksi hari ini, Inval (lihat), Rekap + menu guru, Data Master (lihat), Monitor Gerbang (lihat) | W1–W2, G1 (baca), G3 (hari ini), T4 (baca), T7 (baca), M1–M3 |
 | `guru_mapel` | Jadwal, Sesi JP, Jurnal, Data Master (lihat), Inval (lihat) | T4 (baca), T7 (baca), M1–M3 |
 | `guru_piket` | Monitor Gerbang, Gate Pass, Koreksi/Konflik, Inval (kelola), Data Master (lihat) | G1–G3, T4 (baca), T7 (kelola), K9 |
-| `guru_bk` | Radar Kedisiplinan, Surat Peringatan, Data Master (lihat) | B1, T4 (baca) |
+| `guru_bk` | Radar Kedisiplinan, Surat Peringatan, Data Master (lihat), Monitor Gerbang (lihat) | B1, G1 (baca), T4 (baca) |
 | `satpam` | Kiosk, Monitor Gerbang (baca), validasi Gate Pass | K1–K9, G1 (baca), G2 |
 | `siswa` | Kartu Digital, Izin, Riwayat | S1, S3–S4; S2 post-GA (tidak di nav v1.0) |
 | `orang_tua` | Magic Link + Consent | O1–O4 |
@@ -42,6 +42,8 @@
 **UI-ADR-011 (revised):** peran bersifat **many-to-many** (`user_roles`). Wali kelas yang juga mengajar memegang `wali_kelas` + `guru_mapel`; menu adalah **union** izin, bukan pewarisan implisit. Tidak ada peran kesembilan/kesepuluh tambahan di luar 02 §0.1.
 
 **UI-ADR-012 (PLAT-00):** tidak ada pemilih peran di klien; menu diturunkan dari sesi + union permission. Pemegang `master.view` (`kepala_sekolah`, `wali_kelas`, `guru_mapel`, `guru_piket`, `guru_bk`) membuka T4 read-only; `super_admin` tidak memegang `master.view` sehingga rail Data Master tidak dirender. Pemegang `inval.view` (`kepala_sekolah`, `wali_kelas`, `guru_mapel`) membuka T7 read-only, guru piket membuka T7 kelola (`inval.manage`), dan satpam membuka G1 read-only (`gate.monitor`). Izin lain tidak menambah entri nav di luar tabel ini.
+
+**UI-ADR-013 (PLAT-00):** `profile.manage` dirender sebagai drawer/modal profil di app shell (`/app/profile`), bukan layar ke-40. G1 read-only ditambahkan ke nav `kepala_sekolah`/`wali_kelas`/`guru_bk`/`operator_tu`; W1 read-only untuk `kepala_sekolah`; G3 untuk `wali_kelas` hanya hari yang sama. Aksi tulis tetap ditolak server bila izin/scope tidak ada.
 
 ---
 
@@ -71,7 +73,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | T1 | **Login & aktivasi lisensi.** Gerbang masuk staf; status lisensi jelas. | Kartu tengah 440px, logo sekolah, field identitas + password, tombol lime. Varian aktivasi: fingerprint 2-dari-3 read-only, unggah file lisensi, tombol "Aktifkan". | Data: `users` staf, `school_settings` lisensi. Aksi: login, aktivasi, salin fingerprint. | default, loading, kredensial salah, akun nonaktif, lisensi mismatch (grace/read-only), aktivasi berhasil/gagal |
 | T2 | **Setup wizard.** Konfigurasi awal sekolah. | Stepper 6 langkah: Lisensi → Identitas Sekolah → Zona waktu & jam gerbang → Impor Dapodik (boleh skip) → Rekam Wajah (boleh skip) → Selesai. | Data: `school_settings`, logo, warna aksen, `gate_open_time`, `late_after_time`, `dismissal_time`, geofence. Aksi: simpan per langkah, kembali, skip, selesai. | per langkah valid/invalid, upload logo gagal, koordinat di luar Indonesia, import gagal (boleh skip) |
-| T3 | **Impor Dapodik.** Membuat siswa/guru/rombel/jadwal massal. | Dropzone `.xlsx/.csv`, unduh template, preview 10 baris, ringkasan validasi, progress, hasil per baris. | Data: baris parsed, duplikat NISN/NIP, relasi rombel. Aksi: unggah, petakan kolom, impor, unduh baris gagal, retry. **T3 adalah satu-satunya wizard impor, dibuka dari T4** dengan konteks entitas (§3.2.1 G); path `proposed (SPEC-02 blocked): /app/master/impor`; bukan menu tersendiri dan bukan layar ke-40. | kosong, parsing, mapping, error validasi, importing N/M, sukses sebagian, gagal total |
+| T3 | **Impor Dapodik.** Membuat siswa/guru/rombel/jadwal massal. | Dropzone `.xlsx/.csv`, unduh template, preview 10 baris, ringkasan validasi, progress, hasil per baris. | Data: baris parsed, duplikat NISN/NIP, relasi rombel. Aksi: unggah, petakan kolom, impor, unduh baris gagal, retry. **T3 adalah satu-satunya wizard impor, dibuka dari T4** dengan konteks entitas (§3.2.1 G); path `/app/master/impor` (12 §2); bukan menu tersendiri dan bukan layar ke-40. | kosong, parsing, mapping, error validasi, importing N/M, sukses sebagian, gagal total |
 | T4 | **Data master.** Workspace 3 area untuk 2.500 siswa / 100+ guru / 60 rombel; detail di §3.2.1. | Rail 9 entitas; tabel virtual siswa; card grid guru/rombel/mapel; papan jadwal mingguan dengan toggle daftar; drawer detail 480 px, command palette Cmd/Ctrl+K, data health chips, saved view, bulk action bar; impor 4 langkah dan promosi di sub-route; review potensi duplikat di dalam T4. | Data: `users`, `user_roles`, `student_profiles`, `student_guardians`, `classrooms`, `subjects`, `subject_schedules`, `academic_years`, `semesters`, `academic_calendar`, `violation_types`, `consents`, `face_embeddings`, `devices`, `wa_templates`, `document_requests`, `notifications_outbox`, `audit_logs`. Aksi: tambah/edit, inline edit 3 field, nonaktifkan, bulk assign/ekspor, enrollment hanya `enrollment.manage`, review potensi duplikat, promote. | loading, empty, no-result, saving, konflik NISN/NIP, read-only (`master.view`), import validasi/gagal, review/promote preview, undo 10 dtk |
 | T5 | **Batch face enrollment.** Mendaftarkan wajah massal. | Dua mode: unggah folder atau rekam webcam 3 detik. Grid hasil per foto dengan skor kualitas dan alasan gagal. | Data: file + `quality_score`; embedding 128-d; consent wajib; cek duplikat wajah. Aksi: unggah, mulai proses, tinjau review queue, rekam ulang, retry. | idle, uploading, processing N/M, sukses, blur, no-face, multi-face, duplikat, consent hilang, gagal simpan |
 | T6 | **Kalender & shift jam.** Override jadwal harian. | Kalender bulanan, tipe hari (normal, upacara, Jumat, Ramadan, libur, ujian), editor jendela waktu: masuk, batas terlambat, pulang. | Data: `academic_calendar`. Aksi: tambah/edit/hapus override, terapkan ke rentang tanggal, konflik warning. | normal, hari libur, override aktif, konflik dengan roster, simpan gagal |
@@ -84,7 +86,7 @@
 
 ### 3.2.1 Data Master Workspace (T4)
 
-T4 adalah **satu layar dengan tiga area**, bukan kumpulan modal. Target: operator TU dapat menemukan, mengedit, mengimpor, dan membersihkan data **2.500 siswa / 100+ guru / 60 rombel** dalam ≤ 3 interaksi per tugas tanpa kehilangan konteks. Sub-route `proposed (SPEC-02 blocked)` untuk `/app/master/impor` dan `/app/master/promosi` adalah bagian T4, bukan layar baru. Review potensi duplikat adalah **state di dalam T4**, bukan route baru. Semua entitas/field berasal dari 03 v1.1; tidak ada tabel baru.
+T4 adalah **satu layar dengan tiga area**, bukan kumpulan modal. Target: operator TU dapat menemukan, mengedit, mengimpor, dan membersihkan data **2.500 siswa / 100+ guru / 60 rombel** dalam ≤ 3 interaksi per tugas tanpa kehilangan konteks. Sub-route (12 §2) untuk `/app/master/impor` dan `/app/master/promosi` adalah bagian T4, bukan layar baru. Review potensi duplikat adalah **state di dalam T4**, bukan route baru. Semua entitas/field berasal dari 03 v1.1; tidak ada tabel baru.
 
 Permission: `master.manage` + `master.import` untuk `operator_tu`; `master.view` untuk `kepala_sekolah`, `wali_kelas`, `guru_mapel`, `guru_piket`, `guru_bk` (03 §2.1). `super_admin` **tidak** memegang `master.view`; rail Data Master tidak tampil untuk peran itu. Consent mengikuti `consent.manage`/`consent.view`; enrollment dan biometrik (`face_embeddings`, `model_version`, cakupan enrollment) mengikuti `enrollment.manage`/`enrollment.view`; dokumen `document.view`; audit `audit.view`; perangkat `device.manage`/`device.view`; template/outbox T10 `notification.manage`. `master.view` saja **tidak** menampilkan status consent atau enrollment/biometrik: chip, filter, kolom, dan tab terkait disembunyikan, bukan disamarkan.
 
@@ -110,11 +112,11 @@ Permission: `master.manage` + `master.import` untuk `operator_tu`; `master.view`
 
 #### B. URL State yang Dapat Dibagikan
 
-Contoh state (path entitas `proposed (SPEC-02 blocked)`): `/app/master/siswa?view=tanpa-wajah&q=budi&page=2`.
+Contoh state (path entitas; 12 §2): `/app/master/siswa?view=tanpa-wajah&q=budi&page=2`.
 
 | Parameter | Contoh | Aturan |
 | :--- | :--- | :--- |
-| path entitas | `/app/master/siswa` (`proposed (SPEC-02 blocked)`) | Rail memetakan ke path; bukan query. |
+| path entitas | `/app/master/siswa` (12 §2) | Rail memetakan ke path; bukan query. |
 | `view` | `tanpa-wajah` (Belum enrollment) | ID quick filter/saved view; menimpa filter lain. |
 | `q` | `budi` | Pencarian teks; debounce 250 ms. |
 | `page` | `2` | 1-based; reset ke 1 saat `q`, filter, atau sort berubah. |
@@ -186,7 +188,7 @@ Mode edit memakai **dirty guard**: menutup drawer, `Esc`, atau navigasi saat ada
 
 #### G. Import Wizard 4 Langkah
 
-Route terpisah `proposed (SPEC-02 blocked): /app/master/impor` menjalankan alur kanonik **T3** dengan konteks entitas dari T4; bukan modal dan bukan layar baru. Aksi impor memakai permission `master.import` (03 §2.1); endpoint impor belum ada di 03 §4.2 — **endpoint mapping SPEC-02 pending**.
+Route `/app/master/impor` (12 §2) menjalankan alur kanonik **T3** dengan konteks entitas dari T4; bukan modal dan bukan layar baru. Aksi impor memakai permission `master.import` (03 §2.1) dan endpoint `POST /api/v1/imports` (12 §3).
 
 | Langkah | Isi | Gate |
 | :--- | :--- | :--- |
@@ -218,7 +220,7 @@ State `review=duplikat&ids=<uuid>,<uuid>` di dalam T4, bukan route baru. Dibuka 
 
 #### I. Bulk Promote (Kenaikan Kelas)
 
-Route `proposed (SPEC-02 blocked): /app/master/promosi` (AC-02.3), hanya untuk `master.import`/`master.manage`; endpoint promosi belum ada di 03 §4.2 — **endpoint mapping SPEC-02 pending**:
+Route `/app/master/promosi` (12 §2, AC-02.3), hanya untuk `master.import`/`master.manage`; endpoint `POST /api/v1/promotions` (12 §3):
 1. Pilih tahun ajaran asal dan tujuan (tahun tujuan harus ada di `academic_years`).
 2. Petakan setiap `classrooms` asal ke rombel tujuan (buat baru atau pilih yang ada); preview jumlah siswa per rombel.
 3. Daftar konflik: siswa tanpa rombel, siswa nonaktif, nama rombel tujuan duplikat, rombel tujuan belum dibuat.
@@ -298,7 +300,7 @@ Pintasan huruf tidak aktif saat fokus berada di input, textarea, atau editor sel
 | ID | Layar & tujuan | Layout / komponen | Data & aksi | State wajib |
 | :--- | :--- | :--- | :--- | :--- |
 | P1 | **Executive dashboard.** Evaluasi kedisiplinan dalam 5 detik. | Hero sapaan + 3 KPI 64px (Hadir, Terlambat, Alpha), dot-matrix 30 hari, segmented siswa vs guru, live gate, daftar guru belum mengisi jurnal, filter tanggal/tingkat. | Data: `attendance_days`, tren, status jurnal. Aksi: filter, drill-down, cetak laporan. | loading skeleton, data tertunda, hari libur, error, akses ditolak |
-| P2 | **Persetujuan & QR verifikasi.** Menyetujui surat/dispensasi dari HP. | Inbox pending, detail dengan preview PDF, catatan, tombol Setujui/Tolak, hasil terbit dengan QR verifikasi 22×22 mm. Mobile-first. | Data: `document_requests`, lampiran, riwayat. Aksi: setujui, tolak (catatan wajib), unduh PDF mengikuti `document.decide`/`document.view` (03 §2.1); keputusan memakai `POST /api/v1/documents/{id}/decide` (03 §4.2), sedangkan endpoint baca daftar/riwayat dokumen belum ada — **endpoint mapping SPEC-02 pending**. Persetujuan izin ada di W1 (`leave.approve`). **Bukan TTE legal.** | pending, memuat lampiran, lampiran rusak, approving, disetujui, ditolak, kedaluwarsa |
+| P2 | **Persetujuan & QR verifikasi.** Menyetujui surat/dispensasi dari HP. | Inbox pending, detail dengan preview PDF, catatan, tombol Setujui/Tolak, hasil terbit dengan QR verifikasi 22×22 mm. Mobile-first. | Data: `document_requests`, lampiran, riwayat. Aksi: setujui, tolak (catatan wajib), unduh PDF mengikuti `document.decide`/`document.view` (03 §2.1); keputusan memakai `POST /api/v1/documents/{id}/decide` (03 §4.2), sedangkan daftar/riwayat dokumen memakai `GET /api/v1/documents` (12 §3). Persetujuan izin ada di W1 (`leave.approve`). **Bukan TTE legal.** | pending, memuat lampiran, lampiran rusak, approving, disetujui, ditolak, kedaluwarsa |
 
 ---
 
@@ -306,7 +308,7 @@ Pintasan huruf tidak aktif saat fokus berada di input, textarea, atau editor sel
 
 | ID | Layar & tujuan | Layout / komponen | Data & aksi | State wajib |
 | :--- | :--- | :--- | :--- | :--- |
-| G1 | **Monitor gerbang & keterlambatan.** | Live feed 5 event terakhir, hitungan per status, daftar terlambat dengan tombol "Catat alasan", filter kelas/waktu, badge data tertunda. | Data: `gate_events`, `attendance_days`, siswa/kelas, `late_reason`. Aksi: catat alasan (5–120 karakter) dan tandai ditindak mengikuti izin koreksi hari ini (`attendance.correct.today`, 03 §2.1); `gate.monitor` saja bersifat read-only, termasuk `satpam`. Endpoint "catat alasan" dan feed gerbang belum ada di 03 §4.2 — **endpoint mapping SPEC-02 pending**. | loading, empty, data tertunda, offline, alasan tersimpan, gagal simpan, read-only |
+| G1 | **Monitor gerbang & keterlambatan.** | Live feed 5 event terakhir, hitungan per status, daftar terlambat dengan tombol "Catat alasan", filter kelas/waktu, badge data tertunda. | Data: `gate_events`, `attendance_days`, siswa/kelas, `late_reason`. Aksi: catat alasan (5–120 karakter) dan tandai ditindak (`late_handled_at`/`late_handled_by`) mengikuti izin koreksi hari ini (`attendance.correct.today`, 03 §2.1); `gate.monitor` saja bersifat read-only, termasuk `satpam`. Endpoint feed/alasan/tindak lanjut: `GET /api/v1/gate/feed`, `POST /api/v1/gate/reasons`, `PATCH /api/v1/attendance/{id}/late-followup` (12 §3). | loading, empty, data tertunda, offline, alasan tersimpan, gagal simpan, read-only |
 | G2 | **Terbitkan Gate Pass.** | Pencarian siswa, alasan, valid until (default akhir jam sekolah), preview slip 80mm, daftar pass aktif. | Data: siswa, `gate_passes`, `gate_pass_logs`. Aksi: terbitkan, cetak/unduh, cabut, tandai kembali. | form, validasi waktu, tercetak, aktif, kedaluwarsa, dicabut, gagal |
 | G3 | **Koreksi presensi & review konflik.** | Tabel event/status dengan filter tanggal; drawer koreksi: status baru, alasan wajib, lampiran, preview dampak (JP + notifikasi); antrean `PROVISIONAL`/`CONFLICT`. | Data: `attendance_days`, `gate_events`, `leave_requests`, `attendance_corrections`, audit. Aksi: terima/koreksi/tolak, kirim notifikasi; >7 hari hanya `kepala_sekolah`. | kosong, konflik clock skew, correcting, tersimpan, ditolak (peran), audit terlihat |
 | B1 | **Radar kedisiplinan & SP.** | Filter ambang poin/alpha, daftar siswa berisiko, timeline bukti (gerbang, JP, gate pass), ledger poin, preview SP1–3, catatan kasus. | Data: `violations`, `attendance_days`, `lesson_attendances`, `gate_passes`, `leave_requests`. Aksi: buka kasus, tambah catatan, pilih level SP, terbitkan PDF, tandai selesai. | loading, empty, ambang tercapai, bukti tidak lengkap, generating PDF, terbit, gagal |
@@ -345,9 +347,9 @@ Pintasan huruf tidak aktif saat fokus berada di input, textarea, atau editor sel
 | O1 | **Bukti kehadiran anak.** | Header sekolah, kartu anak (nama, kelas), foto timestamp, jam, status, tombol "Ajukan Izin/Sakit", riwayat 7 hari. | Data: token → satu siswa + `gate_events` + foto. Aksi: lihat bukti, buka form izin. | memuat, valid, token kedaluwarsa, token tidak valid, data belum ada, foto gagal dimuat |
 | O2 | **Ajukan izin/sakit.** | Form sama dengan S3, konteks anak terkunci, konfirmasi pengiriman. | Data: `leave_requests` via token. Aksi: kirim, lihat status. | form, submitting, terkirim, gagal, duplikat tanggal |
 | O3 | **Token kedaluwarsa/tidak valid.** | Pesan jelas, langkah minta tautan baru ke sekolah, nomor kontak TU. Tanpa data anak. | Data: status token. Aksi: hubungi sekolah, tutup. | expired, invalid, revoked |
-| O4 | **Consent & privasi.** | Ringkasan consent aktif (biometrik, WA, foto), tombol beri/cabut, penjelasan retensi, tautan kebijakan, permintaan ekspor/hapus data. | Data: `consents`, status enrollment, kebijakan retensi. Aksi: beri/cabut consent, ajukan ekspor/hapus. | aktif, dicabut, menunggu verifikasi, permintaan terkirim, gagal, read-only |
+| O4 | **Consent & privasi.** | Ringkasan consent aktif (biometrik, WA, foto), tombol beri/cabut, penjelasan retensi, tautan kebijakan, permintaan ekspor/hapus data. | Data: `consents`, status enrollment, kebijakan retensi. Aksi: beri/cabut consent, ajukan ekspor (dicatat + diproses) / hapus (hanya dicatat; tanpa penghapusan sampai keputusan legal). | aktif, dicabut, menunggu verifikasi, permintaan terkirim, gagal, read-only |
 
-**Aturan privasi:** token membuka data **satu anak**; tidak ada daftar anak lain; tanpa login; tautan berlaku **24 jam** sekali pakai dan sesi hasil pertukaran terikat satu anak (03); halaman invalid tidak membocorkan nama/kelas. Endpoint pertukaran token/sesi belum ada di 03 §4.2, sehingga route transport apa pun (termasuk route layar O1–O4) adalah `proposed (SPEC-02 blocked)` dan tidak boleh dianggap kontrak.
+**Aturan privasi:** token membuka data **satu anak**; tidak ada daftar anak lain; tanpa login; tautan berlaku **24 jam** sekali pakai dan sesi hasil pertukaran terikat satu anak (03 §2.2); halaman invalid tidak membocorkan nama/kelas. Route `/portal/masuk` + `/portal/*` dan endpoint `POST /api/v1/portal/session` disetujui di 12 §2–§3.
 
 ---
 
@@ -380,11 +382,25 @@ PWA adalah perilaku shell global, bukan layar baru. Tidak ada ID layar tambahan;
 - iOS memakai Add to Home Screen manual; web push/background tidak dijanjikan. Notifikasi tetap WhatsApp.
 - Logout menghapus cache PWA; versi aplikasi dari `GET /health` terlihat di T9.
 
+### 3.10 Template Cetak Kanonik (PRINT-01)
+
+Lima template, bukan layar baru. Semua memakai identitas sekolah dari `school_settings`, warna aksen, dan footer versi aplikasi. Tidak ada PII di QR.
+
+| # | Template | Ukuran | Sumber data | Field wajib | Permission | Aturan |
+| :-: | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | Gate Pass | 80 mm | `gate_passes`, `users` | nama, kelas, alasan, `valid_from`, `valid_until`, checkpoint, token QR | `gatepass.issue`/`gatepass.validate` | QR hanya berisi token pass; sekali pakai per checkpoint; cetak ulang sama |
+| 2 | Surat tugas/dispensasi | A4 | `document_requests` | nomor, jenis, pemohon, subjek, isi, tanggal, pejabat, kode `DOC-...`, QR | `document.view` (unduh); terbit setelah `document.decide` | menyatakan “diverifikasi internal”, bukan TTE legal |
+| 3 | SP 1–3 | A4 | `warning_letters`, `violations` | nama, kelas, level, poin, ringkasan bukti, penerbit, tanggal, kode `SP-...`, QR | `sp.issue`/`document.view` | tidak memuat data siswa lain; cetak ulang kode sama |
+| 4 | Laporan/rekap | A4 | `attendance_days`/`lesson_attendances` | periode, rombel/tingkat, kolom S/I/A, total, kepala sekolah | `report.export` | hanya kolom yang diizinkan; filter tercetak |
+| 5 | Kartu pelajar | CR80 | `users`, `student_profiles` | foto, nama, NISN, kelas, QR kartu (bukan secret) | `student.card`/`master.view` | QR kartu bukan TOTP; TOTP tetap S1 server-issued |
+
+Aturan cetak: margin aman, tidak terpotong; A4/80mm/CR80 diuji; cetak ulang identik; `/verify/{code}` hanya status/keaslian + kelas dokumen; warna aksen konsisten; hasil cetak tidak menyimpan token mentah di URL.
+
 ---
 
 ## 4. Kontrak Data UI
 
-Penamaan final endpoint dipegang Tech Lead; bentuk data di bawah adalah kebutuhan desain. Kontrak HTTP lengkap ada di 03 §4. Nama event/aksi di tabel adalah kontrak UI, bukan URL. Hanya aksi yang endpoint-nya tercantum di 03 §4.2 yang boleh dipetakan ke URL; sisanya **endpoint mapping SPEC-02 pending**.
+Penamaan final endpoint dipegang Tech Lead; bentuk data di bawah adalah kebutuhan desain. Kontrak HTTP lengkap ada di 03 §4 dan 12 §3. Nama event/aksi di tabel adalah kontrak UI; pemetaan URL mengikuti 12 §3.
 
 ### 4.1 Kiosk
 
@@ -417,7 +433,7 @@ Penamaan final endpoint dipegang Tech Lead; bentuk data di bawah adalah kebutuha
 
 ### 4.3 Pemenuhan Data terhadap Skema 03 v1.1
 
-Semua kebutuhan **data** desain sudah tercakup. Tidak ada tabel/field baru yang perlu dibuat di luar 03; kebutuhan endpoint/route tetap menunggu SPEC-02:
+Semua kebutuhan **data** desain sudah tercakup. Tidak ada tabel/field baru di luar 03; route/endpoint ada di 12:
 
 | Kebutuhan | Layar | Sumber di 03 |
 | :--- | :--- | :--- |
@@ -434,6 +450,11 @@ Semua kebutuhan **data** desain sudah tercakup. Tidak ada tabel/field baru yang 
 | Magic link per anak | O1 | `magic_link_tokens.student_id` |
 | Consent & retensi | O4, T5 | `consents`, kebijakan retensi 02 §0 |
 | Audit koreksi | G3 | `attendance_corrections`, `audit_logs` |
+| Progres/error impor | T3/T4 | `import_batches` |
+| Review enrollment | T5 | `enrollment_reviews`, `face_embeddings` |
+| Permintaan ekspor/hapus | O4 | `data_subject_requests`, `consents` |
+| Tindak lanjut keterlambatan | G1 | `attendance_days.late_handled_at/by` |
+| Percobaan scan ditolak | K5 | `gate_scan_attempts` |
 
 ---
 
@@ -485,21 +506,25 @@ Semua 20 user story memiliki layar. Tidak ada layar di luar 09.
 - [ ] PWA shell lulus uji: install muncul sekali dan dapat ditutup, standalone, update menunggu saat form kotor, serta petunjuk Add to Home Screen iOS.
 - [ ] Service worker PWA hanya menyimpan aset statis dan halaman offline; tidak ada API, data siswa, presensi, foto, token, atau QR di cache. Kiosk tetap memakai queue dan service worker terpisah.
 - [ ] Kontras, fokus keyboard, dan target sentuh lulus 08 A11Y-01.
-- [ ] Semua route layar berlabel `proposed (SPEC-02 blocked)` sampai Tech Lead menerbitkan peta route F-01..F-33; tidak ada route/endpoint karangan yang diimplementasikan. Perilaku Magic Link (24 jam, sekali pakai, terikat satu anak) tetap mengikat meski transport endpoint menunggu SPEC-02.
+- [ ] Semua route layar terdaftar di 12 dan diimplementasikan sesuai permission 03; tidak ada route/endpoint karangan. Perilaku Magic Link (24 jam, sekali pakai, terikat satu anak) tetap mengikat.
 - [ ] GPS/S2 tetap post-GA dan tidak diklaim dirilis; route-nya tidak didaftarkan sampai PO mengubah 09 §3.
 - [ ] Tidak ada field/tabel di luar 03 v1.1; perubahan skema harus lewat ADR 02.
 
 ---
 
-## 7. Blocker Kontrak FE (PLAT-00, belum tertutup)
+## 7. Status Blocker Kontrak FE (PLAT-00)
 
-Blocker berikut **belum diputuskan**. Jangan membangun route, layar, atau aksi baru untuk item di bawah dan jangan menganggap dokumen ini menyelesaikannya; implementasi menunggu keputusan Lead/PO serta pembaruan 01/03/11. Tidak ada layar tambahan: jumlah tetap 39.
+Route SPEC-02 sudah diterbitkan di **12**; keputusan yang masih terbuka dicatat di **13 §4**. Jangan membangun aksi untuk item **OPEN** di bawah. Jumlah layar tetap 39.
 
-| ID | Blocker | Kondisi saat ini | Yang dibutuhkan sebelum FE |
+| ID | Item | Status | Rujukan |
 | :--- | :--- | :--- | :--- |
-| BLK-FE-01 | Peta route dan endpoint F-01..F-33 (SPEC-02) | SPEC-02 menugaskan Tech Lead menerbitkan peta route lengkap; itu belum ada. 03 §4.2 hanya memuat endpoint kiosk, sesi guru, gate pass, izin, keputusan dokumen, koreksi presensi, ekspor rekap, verifikasi, health, dan webhook. Tidak ada peta route halaman, dan tidak ada endpoint untuk impor/promosi, enrollment, override kalender, inval, pengaturan/backup/audit, agregat dashboard, edit template/retry outbox, pertukaran Magic Link, atau penerbitan TOTP. 03 §4/04 §5,§11/05 §3.4 hanya menetapkan prefix global `/app`, `/kiosk`, `/api/v1`, `/verify`. | Tech Lead menerbitkan peta route halaman + endpoint per F-01..F-33. Sampai itu, semua route layar di dokumen ini tetap `proposed (SPEC-02 blocked)`, nama aksi tanpa endpoint ditandai pending, dan tidak ada route/endpoint karangan yang diimplementasikan. |
-| BLK-FE-02 | Surface baca `calendar.view` | 03 §2.1 memberi `calendar.view` kepada `kepala_sekolah`, `wali_kelas`, `guru_mapel`, `guru_piket`, `guru_bk`, `siswa`, `orang_tua`; 11 F-04 hanya memetakan T6 (editor kalender desktop, `calendar.manage`). Tidak ada layar/komponen kalender baca untuk peran non-operator dan tidak ada route yang ditetapkan. | PO/Lead memutuskan surface baca (mis. T6 read-only untuk staf, komponen kalender di W2/S4/O1) atau mencabut izin. Jangan membuat layar ke-40. |
-| BLK-FE-03 | Titik mulai `document.request` | 03 §2.1 memberi `document.request` kepada `operator_tu`, `wali_kelas`, `guru_mapel`, `guru_piket`, `guru_bk`. P2 hanya `document.decide`/`document.view` (setujui/tolak), T4 hanya riwayat dokumen (`document.view`), dan 11 F-23 memetakan hanya P2. Tidak ada form atau aksi pengajuan dokumen yang ditetapkan. | Putuskan surface pengajuan (aksi di P2, drawer T4, atau W1) beserta permission-nya, atau cabut izin. |
-| BLK-FE-04 | Otorisasi panel diagnostik kiosk | K1/K8 menampilkan panel diagnostik read-only, tetapi 03 §2.1 tidak menetapkan permission panel. `kiosk.operate` (`guru_piket`, `satpam`) dan `device.view` (`super_admin`, `kepala_sekolah`, `guru_piket`, `satpam`, 03 §2.1; 11 F-06 memetakan T10/K1) tidak secara eksplisit memberi akses diagnostik; BIO-09 hanya menyebut "authorized operators" tanpa nama izin. `device.view` untuk satpam juga belum punya route/surface. | Tentukan permission dan siapa yang boleh membuka panel, termasuk apakah `device.view` untuk satpam menjadi surface-nya. |
-| BLK-FE-05 | Persistensi DSR dan cakupan hapus legal | O4 menampilkan aksi "ajukan ekspor/hapus" dan US-20/SPEC-05 mensyaratkannya, tetapi 03 tidak memiliki tabel, endpoint, status, atau permission DSR; cakupan hapus (data yang dihapus vs dipertahankan, retensi vs audit) belum diputuskan. | SPEC-03/SPEC-05 menetapkan skema, route, permission, dan batas legal sebelum aksi O4 diimplementasikan; sampai itu aksi tidak diaktifkan. |
-| BLK-FE-06 | celah permission → aksi yang tersisa | `profile.manage` untuk semua peran (03 §2.1; 11 F-32 memetakan T1/X1) tetapi tidak ada surface profil. `session.journal` untuk `wali_kelas` (03 §2.1; 11 F-16 memetakan M1/M3) padahal M3 hanya untuk pemilik sesi. Aksi M2 "Laporkan ke Piket/BK" untuk `guru_mapel`/`wali_kelas`, sementara `bolos.followup` hanya `guru_piket`/`guru_bk` (03 §2.1; 11 F-18 memetakan M2/B1). `gate.monitor` mencakup `kepala_sekolah`, `wali_kelas`, `guru_bk`, `operator_tu` (03 §2.1) tetapi 11 F-13 hanya memetakan G1 yang tidak ada di nav peran tersebut. | Untuk tiap celah: tetapkan surface di dalam 39 layar, sesuaikan permission, atau cabut izin; perbarui 03 §2.1 dan 11. Tidak ada layar/permission baru di luar keputusan itu. |
+| BLK-FE-01 | Peta route/endpoint F-01..F-33 | **CLOSED** — 12 §2–§3 | 12; 13 SPEC-02 |
+| BLK-FE-02 | Surface baca `calendar.view` | **BLOCKED-PO** (D-02) | 13 §4 |
+| BLK-FE-03 | Titik mulai `document.request` | **BLOCKED-PO** (D-03); route `/app/documents` dicadangkan | 13 §4 |
+| BLK-FE-04 | `device.view` satpam / panel diagnostik | **BLOCKED-PO** (D-04) | 13 §4 |
+| BLK-FE-05 | DSR: skema/route/status | **CLOSED** untuk export + pencatatan; **BLOCKED-LEGAL** untuk hapus | 03 §2/§4.2; 13 D-01 |
+| BLK-FE-06a | `profile.manage` | **CLOSED** — `/app/profile` drawer, bukan layar baru | 12 §2 |
+| BLK-FE-06b | `session.journal` vs M3 owner | **CLOSED** — M3 = owner/substitute + permission | 12 §2 |
+| BLK-FE-06c | M2 “Laporkan ke Piket/BK” | **BLOCKED-PO** (D-06) | 13 §4 |
+| BLK-FE-06d | `gate.monitor` nav G1 | **CLOSED** — G1 read-only untuk kepala/wali/BK/operator | 10 §2; 12 §2 |
+| BLK-FE-06e | `earlywarning.view` kepala/BK | **BLOCKED-PO** (D-05) | 13 §4 |
