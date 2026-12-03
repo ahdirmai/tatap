@@ -73,7 +73,7 @@ export function App() {
           fallback={
             <div id="advisor" className="py-16 md:py-20 px-4 sm:px-6">
               <div className="mx-auto max-w-6xl rounded-3xl bg-white border border-slate-200 p-8 md:p-12 bento-shadow">
-                <p className="text-sm font-semibold text-[#64748B]">Memuat asisten kebutuhan…</p>
+                <p className="text-sm font-semibold text-[#52606F]">Memuat asisten kebutuhan…</p>
               </div>
             </div>
           }

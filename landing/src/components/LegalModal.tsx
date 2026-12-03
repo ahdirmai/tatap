@@ -102,7 +102,7 @@ export function LegalModal({ activeDoc, onClose }: LegalModalProps) {
               <h2 id="legal-modal-title" className="text-xl sm:text-2xl font-bold text-[#0F172A]">
                 {doc.title}
               </h2>
-              <p className="mt-1 text-sm text-[#64748B]">{doc.subtitle}</p>
+              <p className="mt-1 text-sm text-[#52606F]">{doc.subtitle}</p>
             </div>
           </div>
 

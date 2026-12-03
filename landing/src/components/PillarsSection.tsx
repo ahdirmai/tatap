@@ -79,7 +79,7 @@ export function PillarsSection() {
                       </span>
                       <span
                         className={`text-xs font-semibold ${
-                          isDark ? 'text-slate-400' : 'text-[#64748B]'
+                          isDark ? 'text-slate-400' : 'text-[#52606F]'
                         }`}
                       >
                         {pillar.code} · {pillar.role}
@@ -132,7 +132,7 @@ export function PillarsSection() {
                     <div>
                       <p
                         className={`text-xs font-semibold ${
-                          isDark ? 'text-slate-400' : 'text-[#64748B]'
+                          isDark ? 'text-slate-400' : 'text-[#52606F]'
                         }`}
                       >
                         Inti kerja

@@ -80,7 +80,7 @@ export function ServiceModes({ selectedMode, onSelectMode }: ServiceModesProps) 
                           className={`rounded-full px-3 py-1 text-xs font-semibold ${
                             isFeatured
                               ? 'bg-slate-800 text-slate-300'
-                              : 'bg-[#F4F5F7] text-[#64748B]'
+                              : 'bg-[#F4F5F7] text-[#52606F]'
                           }`}
                         >
                           Terkelola
@@ -124,7 +124,7 @@ export function ServiceModes({ selectedMode, onSelectMode }: ServiceModesProps) 
                       <div>
                         <p
                           className={`text-xs font-semibold ${
-                            isFeatured ? 'text-slate-400' : 'text-[#64748B]'
+                            isFeatured ? 'text-slate-400' : 'text-[#52606F]'
                           }`}
                         >
                           Server
@@ -140,7 +140,7 @@ export function ServiceModes({ selectedMode, onSelectMode }: ServiceModesProps) 
                       <div>
                         <p
                           className={`text-xs font-semibold ${
-                            isFeatured ? 'text-slate-400' : 'text-[#64748B]'
+                            isFeatured ? 'text-slate-400' : 'text-[#52606F]'
                           }`}
                         >
                           Identitas

@@ -22,7 +22,7 @@ export function HeroShowcase() {
       aria-label="Pratinjau antarmuka layanan TATAP"
       className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6 items-stretch"
     >
-      <p className="lg:col-span-12 text-xs font-medium text-[#64748B]">
+      <p className="lg:col-span-12 text-xs font-medium text-[#52606F]">
         Ilustrasi antarmuka dengan data contoh.
       </p>
       {/* Executive Dashboard P1 Miniature */}
@@ -37,7 +37,7 @@ export function HeroShowcase() {
               className="h-8 w-8 shrink-0"
             />
             <div>
-              <p className="text-xs font-semibold text-[#64748B]">
+              <p className="text-xs font-semibold text-[#52606F]">
                 Dasbor Eksekutif P1 · SMA Harapan Nusantara
               </p>
               <p className="text-sm font-bold text-[#0F172A]">
@@ -81,7 +81,7 @@ export function HeroShowcase() {
         {/* KPI Row */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="rounded-2xl bg-[#F4F5F7] border border-slate-200 p-4">
-            <p className="text-xs font-semibold text-[#64748B]">Kehadiran siswa</p>
+            <p className="text-xs font-semibold text-[#52606F]">Kehadiran siswa</p>
             <p className="mt-2 text-3xl md:text-4xl font-bold tracking-tight text-[#0F172A] tabular-nums">
               {kpiRate}
             </p>
@@ -89,11 +89,11 @@ export function HeroShowcase() {
               <CheckCircle2 className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
               Di atas target 92%
             </span>
-            <p className="mt-2 text-xs text-[#64748B] tabular-nums">{kpiCount}</p>
+            <p className="mt-2 text-xs text-[#52606F] tabular-nums">{kpiCount}</p>
           </div>
 
           <div className="rounded-2xl bg-[#F4F5F7] border border-slate-200 p-4">
-            <p className="text-xs font-semibold text-[#64748B]">Terlambat</p>
+            <p className="text-xs font-semibold text-[#52606F]">Terlambat</p>
             <p className="mt-2 text-3xl md:text-4xl font-bold tracking-tight text-[#0F172A] tabular-nums">
               {kpiLate}
             </p>
@@ -101,18 +101,18 @@ export function HeroShowcase() {
               <Clock className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
               Setelah 07.00 WIB
             </span>
-            <p className="mt-2 text-xs text-[#64748B]">Tercatat otomatis di piket</p>
+            <p className="mt-2 text-xs text-[#52606F]">Tercatat otomatis di piket</p>
           </div>
 
           <div className="rounded-2xl bg-[#F4F5F7] border border-slate-200 p-4">
-            <p className="text-xs font-semibold text-[#64748B]">Radar BOLOS_JP</p>
+            <p className="text-xs font-semibold text-[#52606F]">Radar BOLOS_JP</p>
             <p className="mt-2 text-3xl md:text-4xl font-bold tracking-tight text-[#0F172A] tabular-nums">
               {kpiBolos}
             </p>
             <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#FEE2E2] px-2 py-0.5 text-xs font-semibold text-[#991B1B]">
               Perlu tindak lanjut BK
             </span>
-            <p className="mt-2 text-xs text-[#64748B]">Hadir gerbang, absen JP 3</p>
+            <p className="mt-2 text-xs text-[#52606F]">Hadir gerbang, absen JP 3</p>
           </div>
         </div>
 
@@ -120,7 +120,7 @@ export function HeroShowcase() {
         <div className="rounded-2xl bg-[#F8FAFC] border border-slate-200 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <p className="text-xs font-semibold text-[#64748B]">Matriks tren 30 hari</p>
+              <p className="text-xs font-semibold text-[#52606F]">Matriks tren 30 hari</p>
               <p className="text-sm font-bold text-[#0F172A]">Kehadiran stabil, alpha terkendali</p>
             </div>
             <div className="flex items-center gap-3 text-xs font-medium text-[#475569]">
@@ -178,7 +178,7 @@ export function HeroShowcase() {
               );
             })}
           </div>
-          <div className="mt-3 flex items-center justify-between text-xs text-[#64748B] tabular-nums">
+          <div className="mt-3 flex items-center justify-between text-xs text-[#52606F] tabular-nums">
             <span>4 Nov</span>
             <span>18 Nov</span>
             <span>3 Des</span>
@@ -194,7 +194,7 @@ export function HeroShowcase() {
             >
               <div className="min-w-0">
                 <p className="truncate text-xs font-semibold text-[#0F172A]">{scan.name}</p>
-                <p className="text-xs text-[#64748B] tabular-nums">
+                <p className="text-xs text-[#52606F] tabular-nums">
                   {scan.kelas} · {scan.time}
                 </p>
               </div>
@@ -277,7 +277,7 @@ export function HeroShowcase() {
                 <MessageSquare className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </div>
               <div>
-                <p className="text-xs font-semibold text-[#64748B]">WhatsApp Orang Tua O1</p>
+                <p className="text-xs font-semibold text-[#52606F]">WhatsApp Orang Tua O1</p>
                 <p className="text-sm font-bold text-[#0F172A]">Notifikasi otomatis 6 detik</p>
               </div>
             </div>
@@ -287,7 +287,7 @@ export function HeroShowcase() {
           </div>
 
           <div className="rounded-2xl bg-[#F4F5F7] border border-slate-200 p-4">
-            <p className="text-xs font-semibold text-[#64748B] tabular-nums">
+            <p className="text-xs font-semibold text-[#52606F] tabular-nums">
               06.42 WIB · Pesan resmi SMA Harapan Nusantara
             </p>
             <p className="mt-2 text-sm text-[#0F172A] leading-relaxed">

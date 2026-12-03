@@ -40,7 +40,7 @@ export function Hero() {
               <span>Cek kebutuhan sekolah</span>
               <ArrowDownRight className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </a>
-            <p className="inline-flex items-center gap-2 text-xs sm:text-sm text-[#64748B]">
+            <p className="inline-flex items-center gap-2 text-xs sm:text-sm text-[#52606F]">
               <ShieldCheck className="h-4 w-4 text-[#166534]" strokeWidth={1.75} aria-hidden="true" />
               <span>Demo 15 menit, tanpa komitmen</span>
             </p>
@@ -56,7 +56,7 @@ export function Hero() {
                 <p className="text-xl sm:text-2xl font-bold tracking-tight text-[#0F172A] tabular-nums">
                   {stat.value}
                 </p>
-                <p className="mt-1 text-xs font-medium text-[#64748B]">{stat.label}</p>
+                <p className="mt-1 text-xs font-medium text-[#52606F]">{stat.label}</p>
               </div>
             ))}
           </div>

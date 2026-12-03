@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TATAP — Web &amp; PWA Brand Asset Pack Preview</title>
+  <link rel="icon" href="./icons/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="./svg/favicon.svg" />
+  <link rel="stylesheet" href="../brand-tokens.css" />
+  <style>
+    @font-face {
+      font-family: 'Plus Jakarta Sans';
+      src: url('../../../../landing/public/fonts/plus-jakarta-sans-var.woff2') format('woff2');
+      font-weight: 200 800;
+      font-display: swap;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--tatap-font-sans);
+      background: var(--tatap-canvas-mesh);
+      color: var(--tatap-ink);
+      padding: 32px 24px 72px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1220px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+      padding: 14px 22px;
+    }
+    .topbar img { height: 34px; width: auto; display: block; }
+    .hero { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 20px; padding: 8px 4px; }
+    .hero h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+    .hero p { color: var(--tatap-ink-secondary); max-width: 680px; margin-top: 8px; font-size: 15px; }
+    .stats { display: flex; gap: 20px; }
+    .stat { text-align: right; }
+    .stat .n { font-size: 40px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+    .stat .l { font-size: 12px; color: var(--tatap-ink-muted); font-weight: 600; margin-top: 4px; }
+    .section-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+    .grid { display: grid; gap: 16px; }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+    .tile { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .stage {
+      height: 148px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 18px;
+      background: #F8FAFC; border: 1px solid rgba(15,23,42,0.06);
+    }
+    .stage.dark { background: #0F172A; border-color: rgba(255,255,255,0.1); }
+    .stage.checker {
+      background-image: linear-gradient(45deg, #E2E8F0 25%, transparent 25%), linear-gradient(-45deg, #E2E8F0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #E2E8F0 75%), linear-gradient(-45deg, transparent 75%, #E2E8F0 75%);
+      background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0px; background-color: #FFFFFF;
+    }
+    .mask-circle { width: 96px; height: 96px; border-radius: 50%; overflow: hidden; box-shadow: 0 10px 24px -10px rgba(15,23,42,0.3); }
+    .mask-squircle { width: 96px; height: 96px; border-radius: 26%; overflow: hidden; box-shadow: 0 10px 24px -10px rgba(15,23,42,0.3); }
+    .mask-circle img, .mask-squircle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .meta strong { font-size: 14px; }
+    .meta code { font-family: var(--tatap-font-mono); font-size: 11px; color: var(--tatap-ink-muted); background: #F1F5F9; padding: 2px 7px; border-radius: 6px; }
+    .desc { font-size: 12.5px; color: var(--tatap-ink-muted); }
+    .og-img { width: 100%; height: auto; border-radius: 16px; border: 1px solid rgba(15,23,42,0.08); display: block; }
+    .shot-grid { display: grid; grid-template-columns: 1.75fr 0.72fr; gap: 18px; align-items: start; }
+    @media (max-width: 820px) { .shot-grid, .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="tatap-floating-nav topbar">
+      <img src="./svg/tatap-lockup-dark.svg" alt="TATAP" />
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="tatap-pill tatap-pill-hadir">● Production Ready</span>
+        <span class="tatap-pill tatap-pill-lime">Web · PWA · Kiosk · Landing</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h1>Web &amp; PWA Brand Asset Pack</h1>
+        <p>Paket lengkap aset vektor dan raster TATAP berbasis sistem visual <strong>Glossy Bento Swiss</strong> — terpasang pada aplikasi Laravel PWA (<code>public/</code>), Tablet Kiosk, dan Landing Website (<code>landing/public/</code>).</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="n">30+</div><div class="l">File Aset Final</div></div>
+        <div class="stat"><div class="n">3</div><div class="l">Frame ICO (16/32/48)</div></div>
+        <div class="stat"><div class="n">0</div><div class="l">PII Bocor di OG</div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">1. Favicons, iOS Apple Touch &amp; Android Adaptive Maskable</div>
+      <div class="grid grid-4">
+        <div class="tatap-card tile">
+          <div class="stage checker">
+            <img src="./icons/favicon-16x16.png" width="16" height="16" alt="16px" />
+            <img src="./icons/favicon-32x32.png" width="32" height="32" alt="32px" />
+            <img src="./icons/favicon-48x48.png" width="48" height="48" alt="48px" />
+          </div>
+          <div class="meta"><strong>Favicon Multi-Size</strong><code>favicon.ico + PNG</code></div>
+          <div class="desc">Optical-bold 16×16 &amp; 32×32 + 48×48 terkemas dalam <code>favicon.ico</code> &amp; <code>favicon.svg</code>.</div>
+        </div>
+        <div class="tatap-card tile">
+          <div class="stage">
+            <div class="mask-squircle"><img src="./icons/apple-touch-icon.png" alt="Apple Touch 180" /></div>
+          </div>
+          <div class="meta"><strong>Apple Touch Icon</strong><code>180×180 RGB</code></div>
+          <div class="desc">Full-bleed opaque Swiss Ink agar iOS Safari membentuk sudut superellipse tanpa bingkai hitam.</div>
+        </div>
+        <div class="tatap-card tile">
+          <div class="stage">
+            <div class="mask-circle"><img src="./icons/icon-maskable-512.png" alt="Maskable Circle" /></div>
+            <div class="mask-squircle"><img src="./icons/icon-maskable-512.png" alt="Maskable Squircle" /></div>
+          </div>
+          <div class="meta"><strong>PWA Maskable (Android)</strong><code>192 &amp; 512px</code></div>
+          <div class="desc">Viewfinder berada ketat di zona aman W3C 80% sehingga aman dipotong lingkaran maupun squircle.</div>
+        </div>
+        <div class="tatap-card tile">
+          <div class="stage checker">
+            <img src="./icons/icon-192.png" width="84" height="84" alt="PWA 192" />
+            <img src="./svg/safari-pinned-tab.svg" width="48" height="48" alt="Safari Mask" />
+          </div>
+          <div class="meta"><strong>PWA Any &amp; Safari Pin</strong><code>192/512 + SVG</code></div>
+          <div class="desc">Ikon squircle transparan untuk Desktop/Chrome + siluet solid monokrom untuk macOS Safari.</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">2. PWA Shortcuts, School Crest Placeholder &amp; Hi-Res Exports</div>
+      <div class="grid grid-3">
+        <div class="tatap-card tile">
+          <div class="stage">
+            <img src="./icons/shortcut-dashboard-96.png" width="64" height="64" alt="Dashboard" />
+            <img src="./icons/shortcut-attendance-96.png" width="64" height="64" alt="Presensi" />
+            <img src="./icons/shortcut-card-96.png" width="64" height="64" alt="Kartu QR" />
+          </div>
+          <div class="meta"><strong>3 PWA App Shortcuts</strong><code>96×96 PNG</code></div>
+          <div class="desc">Beranda (<code>/app</code>), Presensi JP (<code>/app/teaching</code>), dan Kartu Pelajar QR (<code>/app/card</code>).</div>
+        </div>
+        <div class="tatap-card tile">
+          <div class="stage checker">
+            <img src="./exports/tatap-school-placeholder-256.png" width="96" height="96" alt="School Crest" />
+            <img src="./exports/tatap-mark-mono-512.png" width="76" height="76" alt="Mono Mark" />
+          </div>
+          <div class="meta"><strong>School Fallback &amp; Mono</strong><code>SVG + PNG</code></div>
+          <div class="desc">Fallback logo sekolah sebelum Setup Wizard (US-01) &amp; mark monokrom untuk cetak SPJ BOS/TU.</div>
+        </div>
+        <div class="tatap-card tile">
+          <div class="stage dark">
+            <img src="./exports/tatap-lockup-light-1200.png" style="height:46px;width:auto" alt="Lockup Light" />
+          </div>
+          <div class="meta"><strong>Hi-Res Brand Exports</strong><code>1200×388 / 512²</code></div>
+          <div class="desc">PNG transparan siap pakai untuk Pitch Deck, Word/PDF Proposal, dan profil WhatsApp Business.</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">3. Open Graph &amp; WhatsApp Link Preview Cards (1200×630 PNG)</div>
+      <div class="grid grid-2">
+        <div class="tatap-card tile">
+          <img class="og-img" src="./og/og-cover.png" alt="OG Landing" />
+          <div class="meta"><strong>Landing Website — tatapabsen.id</strong><code>landing/public/og-cover.png</code></div>
+          <div class="desc">Format PNG raster (kompatibel WhatsApp, LinkedIn, FB, X, Telegram) menggantikan SVG yang tidak dirender crawler.</div>
+        </div>
+        <div class="tatap-card tile">
+          <img class="og-img" src="./og/og-portal.png" alt="OG Portal" />
+          <div class="meta"><strong>App &amp; WA Magic Link (Zero PII)</strong><code>public/brand/og-portal.png</code></div>
+          <div class="desc">Kartu preview generik aman privasi (patuh <code>PRIV-01..03</code>): tanpa nama/kelas/foto anak pada tautan WA.</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">4. Chrome &amp; Android Richer PWA Install UI Screenshots</div>
+      <div class="shot-grid">
+        <div class="tatap-card tile">
+          <img class="og-img" src="./screenshots/pwa-screenshot-wide.png" alt="PWA Wide" />
+          <div class="meta"><strong>Desktop Wide Screenshot</strong><code>1280×720 · wide</code></div>
+        </div>
+        <div class="tatap-card tile">
+          <img class="og-img" src="./screenshots/pwa-screenshot-narrow.png" alt="PWA Narrow" />
+          <div class="meta"><strong>Mobile Narrow Screenshot</strong><code>750×1334 · narrow</code></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

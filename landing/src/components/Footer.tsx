@@ -92,7 +92,7 @@ export function Footer({ onOpenLegal }: FooterProps) {
 
         <div className="my-8 h-px bg-slate-200" aria-hidden="true" />
 
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#64748B]">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#52606F]">
           <p className="tabular-nums">
             Hak cipta {year} TATAP (tatapabsen.id). Seluruh hak dilindungi.
           </p>

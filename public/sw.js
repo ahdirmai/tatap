@@ -6,12 +6,20 @@
  * - NEVER caches /api/*, /portal/*, /kiosk/*, /verify/*, CSRF/session cookies,
  *   Inertia JSON payloads, student data, photos, captures, or QR payloads.
  */
-const CACHE_NAME = 'tatap-shell-v1';
+const CACHE_NAME = 'tatap-shell-v2';
 const ALLOWED_PREFIXES = ['/build/assets/', '/icons/'];
+const PRECACHE_ASSETS = [
+  '/icons/tatap-icon.svg',
+  '/icons/favicon.svg',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/icons/icon-maskable-192.png',
+  '/icons/apple-touch-icon.png',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(['/icons/tatap-icon.svg']))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_ASSETS))
   );
   self.skipWaiting();
 });

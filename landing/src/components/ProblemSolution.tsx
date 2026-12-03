@@ -37,7 +37,7 @@ export function ProblemSolution() {
                     <AlertTriangle className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                     Tanpa TATAP
                   </span>
-                  <span className="text-xs font-semibold text-[#64748B]">Data terpisah</span>
+                  <span className="text-xs font-semibold text-[#52606F]">Data terpisah</span>
                 </div>
 
                 <h3 className="mt-4 text-2xl font-bold tracking-tight text-[#0F172A]">

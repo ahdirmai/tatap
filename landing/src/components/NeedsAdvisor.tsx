@@ -297,7 +297,7 @@ export function NeedsAdvisor({ preselectedMode, preselectNonce }: NeedsAdvisorPr
                   />
                   <div>
                     <p className="text-sm font-bold text-[#0F172A]">Konsultan AI TATAP</p>
-                    <p className="text-xs text-[#64748B] tabular-nums">
+                    <p className="text-xs text-[#52606F] tabular-nums">
                       Langkah {progressCompleted} dari {ADVISOR_STEPS.length}
                     </p>
                   </div>
@@ -327,7 +327,7 @@ export function NeedsAdvisor({ preselectedMode, preselectNonce }: NeedsAdvisorPr
 
               {preselectedMode && (
                 <div className="rounded-2xl bg-[#F4F5F7] border border-slate-200 p-4">
-                  <p className="text-xs font-semibold text-[#64748B]">Pilihan awal dari kartu</p>
+                  <p className="text-xs font-semibold text-[#52606F]">Pilihan awal dari kartu</p>
                   <p className="mt-1 text-sm font-bold text-[#0F172A]">
                     {MODE_TITLES[preselectedMode]}
                   </p>
@@ -347,7 +347,7 @@ export function NeedsAdvisor({ preselectedMode, preselectNonce }: NeedsAdvisorPr
                           ? 'bg-[#0F172A] border-[#0F172A] text-white'
                           : done
                             ? 'bg-[#DCFCE7] border-slate-200 text-[#166534]'
-                            : 'bg-[#F4F5F7] border-slate-200 text-[#64748B]'
+                            : 'bg-[#F4F5F7] border-slate-200 text-[#52606F]'
                       }`}
                     >
                       <span className="flex items-center gap-2">
@@ -362,18 +362,18 @@ export function NeedsAdvisor({ preselectedMode, preselectNonce }: NeedsAdvisorPr
 
               {/* Captured snapshot or composed getting-started state */}
               <div className="rounded-2xl bg-[#F4F5F7] border border-slate-200 p-4">
-                <p className="text-xs font-semibold text-[#64748B]">Catatan profil sekolah</p>
+                <p className="text-xs font-semibold text-[#52606F]">Catatan profil sekolah</p>
                 {answers.schoolName ? (
                   <dl className="mt-3 flex flex-col gap-2 text-xs">
                     <div className="flex justify-between gap-2">
-                      <dt className="text-[#64748B]">Sekolah</dt>
+                      <dt className="text-[#52606F]">Sekolah</dt>
                       <dd className="font-semibold text-[#0F172A] text-right">
                         {answers.schoolName}
                       </dd>
                     </div>
                     {answers.studentScale && (
                       <div className="flex justify-between gap-2">
-                        <dt className="text-[#64748B]">Skala</dt>
+                        <dt className="text-[#52606F]">Skala</dt>
                         <dd className="font-semibold text-[#0F172A] text-right tabular-nums">
                           {answers.studentScale}
                         </dd>
@@ -381,7 +381,7 @@ export function NeedsAdvisor({ preselectedMode, preselectNonce }: NeedsAdvisorPr
                     )}
                     {answers.gateCount && (
                       <div className="flex justify-between gap-2">
-                        <dt className="text-[#64748B]">Gerbang</dt>
+                        <dt className="text-[#52606F]">Gerbang</dt>
                         <dd className="font-semibold text-[#0F172A] text-right tabular-nums">
                           {answers.gateCount}
                         </dd>
@@ -404,7 +404,7 @@ export function NeedsAdvisor({ preselectedMode, preselectNonce }: NeedsAdvisorPr
                   <p className="text-sm font-bold text-[#0F172A]">
                     Ruang konsultasi layanan TATAP
                   </p>
-                  <p className="text-xs text-[#64748B]">
+                  <p className="text-xs text-[#52606F]">
                     Tanpa biaya konsultasi · Ringkasan otomatis tersambung ke WhatsApp
                   </p>
                 </div>
@@ -584,7 +584,7 @@ export function NeedsAdvisor({ preselectedMode, preselectNonce }: NeedsAdvisorPr
                         placeholder={currentStep.placeholder}
                         aria-invalid={Boolean(validationError)}
                         aria-describedby={validationError ? 'advisor-error' : 'advisor-hint'}
-                        className="flex-1 rounded-full border border-slate-200 bg-[#F4F5F7] px-4 py-3 text-sm text-[#0F172A] placeholder:text-[#64748B] transition-colors duration-300 focus:bg-white focus:border-[#0F172A]"
+                        className="flex-1 rounded-full border border-slate-200 bg-[#F4F5F7] px-4 py-3 text-sm text-[#0F172A] placeholder:text-[#52606F] transition-colors duration-300 focus:bg-white focus:border-[#0F172A]"
                       />
                       <button
                         type="submit"
@@ -606,7 +606,7 @@ export function NeedsAdvisor({ preselectedMode, preselectNonce }: NeedsAdvisorPr
                         {validationError}
                       </p>
                     ) : (
-                      <p id="advisor-hint" className="text-xs text-[#64748B] px-2">
+                      <p id="advisor-hint" className="text-xs text-[#52606F] px-2">
                         {currentStep.hint}
                       </p>
                     )}

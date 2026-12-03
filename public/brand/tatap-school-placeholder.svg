@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none" role="img" aria-label="Placeholder Logo Sekolah">
+  <title>Default School Crest Placeholder (Before White-Label Upload in Setup Wizard US-01)</title>
+  <defs>
+    <linearGradient id="school-bg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <linearGradient id="school-lime" x1="36" y1="36" x2="92" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D9F99D"/>
+      <stop offset="100%" stop-color="#BEF264"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Bento Container -->
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#school-bg)" stroke="#CBD5E1" stroke-width="2.5"/>
+
+  <!-- Subtle Lime Shield Glow -->
+  <path d="M64 26L96 38V62C96 81.5 82.4 96.4 64 103C45.6 96.4 32 81.5 32 62V38L64 26Z" fill="url(#school-lime)" fill-opacity="0.32"/>
+
+  <!-- Architectural School Shield & Gate -->
+  <path d="M64 26L96 38V62C96 81.5 82.4 96.4 64 103C45.6 96.4 32 81.5 32 62V38L64 26Z" stroke="#0F172A" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Roof / Pediment -->
+  <path d="M46 55L64 44L82 55" stroke="#0F172A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Pillars -->
+  <path d="M51 57V77M64 57V77M77 57V77" stroke="#0F172A" stroke-width="4" stroke-linecap="round"/>
+  <!-- Base Step -->
+  <path d="M45 79H83" stroke="#0F172A" stroke-width="4" stroke-linecap="round"/>
+  <!-- Lime Verification Dot -->
+  <circle cx="64" cy="36" r="3.5" fill="#166534"/>
+</svg>
