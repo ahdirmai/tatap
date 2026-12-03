@@ -53,6 +53,10 @@ class AuthenticateStaffSession
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
+        if (! $request->is('api/*')) {
+            return redirect()->guest('/login');
+        }
+
         return ApiError::response('UNAUTHENTICATED', 'Sesi tidak valid atau sudah berakhir.', 401);
     }
 }
