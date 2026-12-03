@@ -1,0 +1,84 @@
+name: Backend
+
+on:
+  push:
+    paths:
+      - 'app/**'
+      - 'bootstrap/**'
+      - 'config/**'
+      - 'database/**'
+      - 'routes/**'
+      - 'tests/**'
+      - 'artisan'
+      - 'composer.json'
+      - 'composer.lock'
+      - 'phpunit.xml'
+      - 'services/biometric/**'
+      - 'Dockerfile'
+      - 'docker-compose.yml'
+      - '.env.example'
+      - '.github/workflows/backend.yml'
+  pull_request:
+    paths:
+      - 'app/**'
+      - 'bootstrap/**'
+      - 'config/**'
+      - 'database/**'
+      - 'routes/**'
+      - 'tests/**'
+      - 'artisan'
+      - 'composer.json'
+      - 'composer.lock'
+      - 'phpunit.xml'
+      - 'services/biometric/**'
+      - 'Dockerfile'
+      - 'docker-compose.yml'
+      - '.env.example'
+      - '.github/workflows/backend.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php:
+    # PLAT-01 target is linux/amd64; ubuntu-latest is x86_64.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, intl, mbstring, pcntl, pdo_pgsql, pdo_sqlite, xml, zip
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan test
+      - run: php artisan route:list --path=health
+
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/biometric
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.99.0
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test --locked
+
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: DB_PASSWORD=ci-only docker compose config --quiet

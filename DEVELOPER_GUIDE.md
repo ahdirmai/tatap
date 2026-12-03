@@ -1,0 +1,175 @@
+# TATAP Developer Guide — Source Map and Toolchain
+
+Status: **PLAT-01 backend bootstrap only.** This branch establishes the source
+layout, pinned backend toolchain, internal-only Compose topology, and a health
+smoke test. It does **not** implement domain routes, schema, permissions, auth,
+or the biometric model pipeline.
+
+## Repository
+
+- Root: this repository (the `Docs/` planning workspace and the application now
+  share one Git root).
+- Remote/protected branches: **not configured yet** (no `git remote` exists).
+  Branch naming in use: `main`, `task/PLAT-00-*`, `lead/PLAT-00-Integrate`.
+  Record the remote and protected-branch policy before opening the first PR.
+- Specs remain authoritative: `Docs/Development Docs/02_SYSTEM_ARCHITECTURE_AND_ADR.md`
+  §0, `05_DEPLOYMENT_AND_SERVER_SETUP_RUNBOOK.md` §2–§3, and
+  `Docs/Development Tasks/01_PLATFORM_SECURITY_OPERATIONS.md` PLAT-01/PLAT-02.
+
+## Source path map
+
+| Path | Contents | Owner |
+| :--- | :--- | :--- |
+| `app/` | Laravel application code; domain modules land here per PLAT/DATA/BIO/ACAD/ENG/COM tasks | BE |
+| `bootstrap/app.php` | Routing, middleware, and `/health` registration | BE |
+| `config/` | Laravel config; `config/octane.php` pins the Octane server | BE |
+| `routes/web.php` | Web routes. Empty at bootstrap; `/health` comes from `bootstrap/app.php` | BE |
+| `routes/console.php` | Console routes/jobs | BE |
+| `database/migrations/` | Laravel default framework migrations only (users/cache/jobs). Canonical schema is PLAT-03 | BE |
+| `public/index.php` | Web entrypoint | BE |
+| `tests/Feature/HealthTest.php` | Backend health smoke test | BE |
+| `services/biometric/` | Rust/Axum biometric service crate (`Cargo.toml`, `Cargo.lock`, `src/main.rs`). `/health` only; inference routes belong to BIO tasks | BE |
+| `Dockerfile` | Application image skeleton (FrankenPHP + Octane) | BE/DevOps |
+| `services/biometric/Dockerfile` | Biometric image skeleton | BE/DevOps |
+| `docker-compose.yml` | Local internal-only topology: app, biometric, PostgreSQL 16 + pgvector, Valkey 8. No host ports | BE/DevOps |
+| `.env.example` | Environment **names** only; real values never enter Git | BE |
+| `resources/js/app.tsx`, `resources/js/layouts/AppShell.tsx`, `resources/js/components/ui/` | Inertia/React entry, shell layout, primitives, colocated `*.test.tsx`. Present on `feat/PLAT-01-FE-Shell`, absent on this branch | FE |
+| `resources/css/app.css`, `resources/fonts/plus-jakarta-sans-var.woff2`, `resources/views/app.blade.php` | Tailwind 4 entry, self-hosted font, Inertia root blade. Present on `feat/PLAT-01-FE-Shell` | FE |
+| `package.json`, `package-lock.json`, `.npmrc`, `.nvmrc`, `vite.config.ts`, `vitest.config.ts`, `tsconfig.json` | Frontend toolchain. Present on `feat/PLAT-01-FE-Shell`, absent on this branch | FE |
+| `.github/workflows/frontend.yml` | Frontend CI on `ubuntu-latest` (linux/amd64) | FE |
+| `.github/workflows/backend.yml` | Backend CI on `ubuntu-latest` (linux/amd64): PHP tests, Rust fmt/clippy/tests, Compose config | BE |
+| `Docs/` | Product, architecture, deployment, and task specifications | PO/Lead |
+
+Dependency boundaries: every feature task must add migrations/routes in its own
+task module and cite its 03 contract. The biometric service must never write to
+PostgreSQL or hold sessions (ADR-002).
+
+## Inertia mount contract (agreed with FE, PLAT-01)
+
+Server side is **not mounted yet**: SPEC-02 owns the page/route map, so this
+branch registers `/health` only and no `/` or `/app/*` route. The FE contract
+becomes active when a page route is approved:
+
+| Piece | Contract |
+| :--- | :--- |
+| Root view | `resources/views/app.blade.php` (Blade view name `app`) |
+| Blade directives | `@viteReactRefresh`, `@vite(['resources/css/app.css', 'resources/js/app.tsx'])`, `@inertiaHead`, `@inertia` |
+| Vite entries | `resources/css/app.css`, `resources/js/app.tsx` (laravel-vite-plugin 2.1.0) |
+| Page resolution | `import.meta.glob('./pages/**/*.tsx')`; page names are `resources/js/pages/<Name>.tsx`; an unknown name throws instead of rendering an invented page |
+| Mounting | `createRoot(el).render(<App {...props} />)` |
+| Status | No Inertia page component exists before SPEC-02; do not render `AppShell` as a page |
+
+`GET /` therefore stays unregistered (404) and service liveness is `/health`.
+PLAT-02 replaces it with the documented `/health` + `/health/ready` contract and
+Caddy ingress.
+
+## Pinned toolchain
+
+| Component | Pin | Where |
+| :--- | :--- | :--- |
+| PHP | 8.4.27 (`composer.json` requires `^8.4`; `config.platform.php` 8.4.27) | `composer.json` |
+| Laravel | 12.75.0 | `composer.lock` |
+| Octane | 2.26.0, server `frankenphp` | `composer.lock`, `config/octane.php` |
+| Composer | 2.9.5 | app `Dockerfile` |
+| App base image | `dunglas/frankenphp:1.14.1-php8.4.28-bookworm` | `Dockerfile` |
+| Rust | 1.99.0 | `services/biometric/Dockerfile` |
+| Axum | 0.8.9 (0.8 line) | `services/biometric/Cargo.lock` |
+| Tokio | 1.54.1 | `services/biometric/Cargo.lock` |
+| Biometric base image | `rust:1.99.0-alpine3.22` / `alpine:3.22` | `services/biometric/Dockerfile` |
+| PostgreSQL | `pgvector/pgvector:pg16` | `docker-compose.yml` |
+| Valkey | `valkey/valkey:8-alpine` | `docker-compose.yml` |
+| Node | 22.22.2 (`.nvmrc`, `package.json` `engines.node >=22.22.2`; strict-engine floor) | FE slice |
+| Vite / laravel-vite-plugin | 7.3.8 / 2.1.0 | FE `package-lock.json` |
+| React / Inertia | 19.3.1 / `@inertiajs/react` 2.3.29 | FE `package-lock.json` |
+| Tailwind CSS / TypeScript | 4.3.5 / 5.9.3 | FE `package-lock.json` |
+| Vitest / jsdom | 5.1.2 / 31.0.1 | FE `package-lock.json` |
+
+Deferred pins: `ort 2.0.0-rc.15` + ONNX Runtime 1.31 are required by BIO-01, not
+by this health-only skeleton.
+
+## Local setup and commands
+
+```bash
+# Backend dependencies
+composer install
+cp .env.example .env
+php artisan key:generate
+# Compose requires a non-empty DB_PASSWORD in .env
+```
+
+Backend tests and checks (run from the repository root):
+
+```bash
+php artisan test
+php artisan route:list --path=health
+cargo test --manifest-path services/biometric/Cargo.toml
+cargo fmt --manifest-path services/biometric/Cargo.toml --check
+cargo clippy --manifest-path services/biometric/Cargo.toml -- -D warnings
+```
+
+Frontend commands (run from the root of `feat/PLAT-01-FE-Shell`; the toolchain is
+not on this branch):
+
+```bash
+nvm use                       # 22.22.2
+npm ci --engine-strict
+npm run typecheck             # tsc --noEmit
+npm test                      # vitest run (7/7 reported by FE)
+npm run build                 # vite build
+npm run dev                   # vite
+```
+
+CI: `.github/workflows/frontend.yml` runs the same four checks on
+`ubuntu-latest` (linux/amd64). The FE-reported local runs are not a substitute
+for the first green CI pipeline, and no remote/runner exists yet.
+
+Compose topology and health smoke:
+
+```bash
+docker compose config --quiet
+docker compose build
+docker compose up -d --wait
+docker compose exec app curl -fsS http://127.0.0.1:8000/health        # {"status":"ok"}
+docker compose exec app curl -fsS http://biometric:9001/health       # {"status":"ok","service":"biometric"}
+docker compose down -v
+```
+
+No service publishes a host port; the App HTTP port is reachable only inside the
+`internal` Docker network. There is no Caddy/TLS ingress in this local topology;
+PLAT-02 adds Caddy, worker, scheduler, releases, and `/health/ready`.
+
+## PLAT-01 status
+
+Done in the PLAT-01 slices:
+
+- [x] Source path map, developer guide, and Laravel/Inertia mount contract (this file).
+- [x] Laravel 12 / PHP 8.4 / Octane skeleton with `/health` and a feature test.
+- [x] Rust/Axum biometric skeleton with `/health` and a unit test.
+- [x] Internal-only Compose topology (app, biometric, PostgreSQL+pgvector, Valkey); no host ports.
+- [x] Pinned Composer and Cargo lockfiles, base images, and test commands.
+- [x] `.env.example` names only; `.env` ignored.
+- [x] Backend CI workflow `.github/workflows/backend.yml` (PHP tests, Rust fmt/clippy/tests, Compose config) on `ubuntu-latest`.
+- [x] Frontend toolchain on `feat/PLAT-01-FE-Shell` (Node 22.22.2, `npm ci --engine-strict`, typecheck, Vitest 7/7, Vite build, frontend CI); not merged here.
+- [x] `php artisan test` fixed by removing the empty `tests/Unit` suite from `phpunit.xml`.
+
+Verified locally on this branch (2026-12-03, macOS arm64):
+
+```text
+composer install                         OK (115 packages, lockfile verified)
+php artisan test                         PASS 1 test, 2 assertions
+php artisan route:list --path=health     GET|HEAD health → bootstrap/app.php:15
+cargo test --manifest-path ...           PASS 1 test
+cargo fmt --check / clippy -D warnings   PASS
+DB_PASSWORD=… docker compose config -q   OK
+```
+
+Not done / owned elsewhere (no completion claim):
+
+- [ ] First green CI pipeline and linux/amd64 proof: the workflows are defined but no remote or runner exists yet.
+- [ ] Playwright E2E harness (QA-00; frontend unit tests exist on the FE slice).
+- [ ] Release app/biometric images, Caddy ingress, worker/scheduler, migrations
+  on startup, `/health/ready`, internal service token (PLAT-02).
+- [ ] Canonical schema, roles, permissions, and domain routes (PLAT-03/04 and
+  domain tasks). The default Laravel migrations are framework scaffolding, not
+  the TATAP schema.
+- [ ] Branch integration: FE source stays on `feat/PLAT-01-FE-Shell`; nothing is merged to `main`.
