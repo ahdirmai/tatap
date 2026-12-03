@@ -842,6 +842,50 @@ Ketiga endpoint portal memakai envelope error §4.1 dan `Cache-Control: no-store
 
 **`POST /api/v1/portal/logout`**: menghapus hanya kunci sesi portal; idempoten `204` walau sesi sudah berakhir; sesi staf tidak dicabut.
 
+**Kontrak F-04 kalender (`/api/v1/calendar`, 12 §3).** Semua method memakai session + CSRF. `GET` memerlukan `calendar.view` (`kepala_sekolah`, `wali_kelas`, `guru_mapel`, `guru_piket`, `guru_bk`, `siswa`, `orang_tua`); `POST`/`PATCH`/`DELETE` memerlukan `calendar.manage` (`operator_tu`) — 03 §2.1, tanpa permission tambahan. `academic_calendar.date` adalah natural key; tidak ada path `{id}`. `date` adalah tanggal kalender lokal `school_settings.timezone` dan tidak dikonversi dari zona waktu klien.
+
+Objek kalender:
+```json
+{"date":"2026-12-04","type":"EVENT","gate_open_time":"06:30","late_after_time":null,"dismissal_time":"11:30","note":"Jumat cepat"}
+```
+- `type`: `SCHOOL_DAY` | `HOLIDAY` | `EVENT` | `EXAM` (03 §3.4).
+- `gate_open_time`/`late_after_time`/`dismissal_time`: `HH:MM` 24 jam atau `null`. Nilai `null` pada baris override berarti jatuh ke `school_settings` per field; `HOLIDAY` selalu dikembalikan `null`.
+- `note`: string atau `null`.
+
+**`GET /api/v1/calendar`** (`calendar.view`)
+- Query: `date` (opsional, `Y-m-d`), `from`/`to` (opsional, `Y-m-d`, `from ≤ to`), `type` (opsional, enum), `page`/`per_page` (default 1/50, maks. 100). Filter `date` menghasilkan 0 atau 1 baris.
+- Validasi gagal → `422`; parameter tanggal tidak valid tidak pernah dianggap "tanpa filter".
+- Respons `200`:
+```json
+{"data":[{"date":"2026-12-04","type":"EVENT","gate_open_time":"06:30","late_after_time":null,"dismissal_time":"11:30","note":"Jumat cepat"}],
+ "meta":{"page":1,"per_page":50,"total":1}}
+```
+
+**`POST /api/v1/calendar`** (`calendar.manage`)
+- Header `Idempotency-Key` (UUID) wajib; replay key + payload yang sama mengembalikan status/body pertama selama 24 jam (§4.1).
+- Body: `date` wajib, `type` wajib, tiga field waktu dan `note` opsional.
+- Upsert atomik berdasarkan `date` unik: `201` bila baris baru, `200` bila tanggal sudah ada dan baris diganti. Tidak ada baris duplikat untuk tanggal yang sama.
+- Validasi → `422`: `date` wajib dan valid `Y-m-d`; `type` wajib dan harus salah satu enum; waktu harus `HH:MM` 24 jam; `note` string.
+- Respons = objek kalender tersimpan.
+
+**`PATCH /api/v1/calendar`** (`calendar.manage`)
+- Body: `date` wajib sebagai key; minimal satu dari `type`, `gate_open_time`, `late_after_time`, `dismissal_time`, `note`.
+- Field yang tidak dikirim tidak berubah; field waktu/`note` yang dikirim `null` menghapus nilainya. `date` tidak dapat diubah.
+- `200` + objek terbaru; `404` bila tanggal belum punya override; `422` bila body kosong/ tidak valid. Idempoten alami karena key = tanggal.
+
+**`DELETE /api/v1/calendar?date=YYYY-MM-DD`** (`calendar.manage`)
+- Menghapus override tanggal tersebut. `204` baik baris ada maupun sudah tidak ada (idempoten); `422` bila `date` tidak valid.
+- Setelah dihapus, tanggal kembali ke default `SCHOOL_DAY` dari `school_settings`.
+
+**Resolusi tanggal (server).** `App\Services\AttendanceDateResolver` mengembalikan `type`, tiga waktu nullable, serta `alpha_eligible`/`late_eligible`:
+- Tanpa override → `SCHOOL_DAY` + waktu `school_settings` (default DDL `06:00`/`07:00`/`15:00` bila baris settings belum ada). `alpha_eligible=true`, `late_eligible=true`.
+- Baris override menang untuk tanggal itu; field waktu yang `null` jatuh ke `school_settings` per field.
+- `HOLIDAY` → semua waktu `null`, `alpha_eligible=false`, `late_eligible=false` (tidak ada evaluasi alpha/terlambat).
+- `EXAM` → `alpha_eligible=false`, `late_eligible=true` (state machine normal; `BOLOS_JP` tetap mungkin bila sesi JP ditutup).
+- `EVENT` → `alpha_eligible=false` (alpha otomatis hanya `SCHOOL_DAY`), `late_eligible=true`, waktu mengikuti override.
+- Override hanya berlaku pada `date` tersebut dan **tidak** menulis ulang `subject_schedules` atau `attendance_days`; status yang sudah final tidak berubah retroaktif (01 AC-16.1–16.3, 03 §3.2/§3.4).
+- Preview/apply rentang tanggal belum termasuk kontrak ini; belum ada schema atomik untuk preview rentang sehingga tetap menjadi sisa pekerjaan ACAD-03.
+
 ### 4.3 `POST /api/v1/kiosk/verify-face`
 
 **Request** `multipart/form-data`:
