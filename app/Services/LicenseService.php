@@ -377,7 +377,7 @@ class LicenseService
     }
 
     /**
-     * Activate and persist a validated license to school_settings and storage/license/school.lic.
+     * Activate and persist a validated license to school_settings and storage/license/license.json.
      *
      * @return array<string, mixed>
      */
@@ -397,7 +397,7 @@ class LicenseService
             ? max(1, (int) $payload['max_students'])
             : null;
 
-        $licensePath = (string) config('tatap.license.path', storage_path('license/school.lic'));
+        $licensePath = (string) config('tatap.license.path', storage_path('license/license.json'));
         $licenseDir = dirname($licensePath);
         if (! is_dir($licenseDir)) {
             @mkdir($licenseDir, 0750, true);

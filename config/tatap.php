@@ -42,7 +42,7 @@ return [
     ],
 
     'license' => [
-        'path' => env('LICENSE_FILE_PATH', storage_path('license/school.lic')),
+        'path' => env('LICENSE_FILE_PATH', storage_path('license/license.json')),
         'public_key' => env('LICENSE_PUBLIC_KEY', ''),
         'grace_days' => (int) env('LICENSE_GRACE_DAYS', 14),
     ],
