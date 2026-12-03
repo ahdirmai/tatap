@@ -726,7 +726,7 @@ LIMIT 2;
 - Replay: `SET qr:{user_id}:{step} NX EX 20`; gagal → `QR_REPLAY`. Bila Valkey tidak tersedia, verifikasi QR bersifat **fail-closed (`503`)** (`02 §4`).
 - Pengguna wajib aktif (`users.is_active = true`, `deleted_at IS NULL`) dan memiliki `totp_secret_encrypted IS NOT NULL`.
 - Secret TOTP tidak pernah dikirim ke klien; verifikasi QR saat kiosk offline dinonaktifkan (`02 ADR-006`).
-- Respons sukses mengikuti kontrak layar publik §4.3: tidak mengembalikan `identity_number`/NISN dan `tts_message` bersifat generik tanpa menyebutkan identitas.
+- Respons mengikuti kontrak layar publik §4.3: respons sukses tidak mengembalikan `identity_number`/NISN dan `tts_message` bersifat generik tanpa menyebutkan identitas; respons gagal (`QR_EXPIRED`, `QR_REPLAY`, format tidak valid, atau akun nonaktif) tidak mengembalikan objek `user`.
 
 ### 4.5 `POST /api/v1/kiosk/sync-batch`
 
@@ -796,7 +796,7 @@ Autentikasi: service token statis (`BIOMETRIC_SERVICE_TOKEN`, dirotasi saat depl
 
 **Aturan consent & retensi terkait:**
 - Consent `BIOMETRIC` wajib aktif sebelum enrollment (`01 AC-20.1`, `08 PRIV-01`); pencabutan consent `BIOMETRIC` menghapus embedding aktif dan file sampel secara transaksional serta memblokir enrollment baru (`01 AC-20.2`, `08 PRIV-02`). Pencabutan consent `WA_NOTIFICATION` menghentikan pengiriman notifikasi WhatsApp baru.
-- Retensi arsip untuk event presensi (`5 tahun ajaran`) dan `audit_logs` (`2 tahun`) berlaku sesuai tabel di atas (arsip, bukan hapus langsung); kontrak ini tidak menetapkan SLA 14 hari untuk permintaan subjek data (DSR).
+- Retensi arsip untuk event presensi (`5 tahun ajaran`) dan `audit_logs` (`2 tahun`) berlaku sesuai tabel di atas (arsip, bukan hapus langsung); kontrak v1.0 tidak menetapkan SLA 14 hari maupun mekanisme penghapusan DSR (*deletion safeguards*) atas catatan presensi dan audit log.
 
 ---
 
@@ -809,11 +809,11 @@ Autentikasi: service token statis (`BIOMETRIC_SERVICE_TOKEN`, dirotasi saat depl
 | `student_profiles.parent_user_id` | `student_guardians` | Siswa dapat punya >1 wali |
 | `gate_attendances` (satu baris/hari/arah) | `gate_events` + `attendance_days` | Re-entry, retry offline, dan agregat laporan |
 | `vector(512)` tanpa versi | `vector(128)` + `model_version` | Model default SFace; penggantian model terkontrol |
-| `school_settings.hardware_uuid` | `license_fingerprint` + lisensi Ed25519 | 2-dari-3 komponen; tidak hard-brick |
+| `school_settings.hardware_uuid` | `license_fingerprint`, `license_last_seen_at` + lisensi Ed25519 | 2-dari-3 komponen, monotonic anti-rollback; tidak hard-brick |
 | — | `academic_calendar`, `schedule_substitutions` | US-16/US-17 |
 | — | `violations`, `warning_letters` | US-13 (ledger, bukan counter) |
 | — | `document_requests` | US-06 (surat tugas/dispensasi) |
 | — | `notifications_outbox`, `magic_link_tokens` | US-15 |
 | — | `wa_templates`, `webhook_events` | US-15 / gateway self-host |
-| — | `devices`, `gate_pass_logs` | Keamanan kiosk & validasi pass |
+| — | `devices` (`secret_encrypted`), `gate_pass_logs` | Keamanan kiosk (HMAC terenkripsi at rest) & validasi pass |
 | — | `consents`, `attendance_corrections`, `audit_logs` | US-19/US-20 & kepatuhan |
