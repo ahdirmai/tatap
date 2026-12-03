@@ -1,5 +1,6 @@
 #!/usr/bin/env php
 <?php
+
 /**
  * Static exposure contract for the PLAT-02 runtime (DO-03/DO-05, QA-01, SEC-05).
  *
@@ -20,8 +21,8 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__);
-$autoload = $root . '/vendor/autoload.php';
-if (!is_file($autoload)) {
+$autoload = $root.'/vendor/autoload.php';
+if (! is_file($autoload)) {
     fwrite(STDERR, "FAIL: vendor/autoload.php missing; run composer install\n");
     exit(1);
 }
@@ -51,6 +52,7 @@ function normalizeNames(mixed $value): array
     if (is_array($value)) {
         return array_is_list($value) ? array_map('strval', $value) : array_map('strval', array_keys($value));
     }
+
     return $value === null ? [] : [(string) $value];
 }
 
@@ -66,6 +68,7 @@ function caddyBlocks(string $text): array
                 $current = ['address' => trim($m[1]), 'body' => ''];
                 $depth = 1;
             }
+
             continue;
         }
         $depth += substr_count($line, '{') - substr_count($line, '}');
@@ -73,10 +76,12 @@ function caddyBlocks(string $text): array
             $blocks[] = $current;
             $current = null;
             $depth = 0;
+
             continue;
         }
-        $current['body'] .= $line . "\n";
+        $current['body'] .= $line."\n";
     }
+
     return $blocks;
 }
 
@@ -87,7 +92,7 @@ function pathExposesKiosk(string $pattern): bool
     $samples = ['/kiosk', '/kiosk/verify-face', '/api/v1/kiosk', '/api/v1/kiosk/health'];
 
     // cloudflared accepts glob-like paths; test that reading first.
-    $glob = '#^' . str_replace('\*', '.*', preg_quote($pattern, '#')) . '$#i';
+    $glob = '#^'.str_replace('\*', '.*', preg_quote($pattern, '#')).'$#i';
     foreach ($samples as $probe) {
         if (preg_match($glob, $probe) === 1) {
             return true;
@@ -95,7 +100,7 @@ function pathExposesKiosk(string $pattern): bool
     }
 
     // cloudflared also accepts regex paths; fail closed on both readings.
-    $regex = '~^(?:' . str_replace('~', '\~', $pattern) . ')$~i';
+    $regex = '~^(?:'.str_replace('~', '\~', $pattern).')$~i';
     foreach ($samples as $probe) {
         if (@preg_match($regex, $probe) === 1) {
             return true;
@@ -105,12 +110,12 @@ function pathExposesKiosk(string $pattern): bool
     return str_contains(strtolower($pattern), '/kiosk');
 }
 
-
 function serviceHost(string $service): ?string
 {
     if (preg_match('#^(?:https?|tcp)://([^/:]+)#', $service, $m) === 1) {
         return strtolower($m[1]);
     }
+
     return null;
 }
 
@@ -119,23 +124,25 @@ function checkTunnel(array $tunnel): array
 {
     $bad = [];
     $ingress = $tunnel['ingress'] ?? null;
-    if (!is_array($ingress) || !array_is_list($ingress) || $ingress === []) {
+    if (! is_array($ingress) || ! array_is_list($ingress) || $ingress === []) {
         return ['ingress must be a non-empty list'];
     }
 
     $last = $ingress[array_key_last($ingress)];
-    if (!is_array($last) || ($last['service'] ?? null) !== 'http_status:404') {
+    if (! is_array($last) || ($last['service'] ?? null) !== 'http_status:404') {
         $bad[] = 'final ingress rule must be the http_status:404 catch-all';
     }
 
     foreach ($ingress as $i => $rule) {
-        if (!is_array($rule)) {
+        if (! is_array($rule)) {
             $bad[] = "ingress[{$i}] is not a mapping";
+
             continue;
         }
         $service = $rule['service'] ?? null;
-        if (!is_string($service) || $service === '') {
+        if (! is_string($service) || $service === '') {
             $bad[] = "ingress[{$i}] has no service";
+
             continue;
         }
 
@@ -174,8 +181,8 @@ function checkTunnel(array $tunnel): array
             $paths = array_merge($paths, (array) $rule['paths']);
         }
         foreach ($paths as $path) {
-            if (!is_string($path) || pathExposesKiosk($path)) {
-                $bad[] = "ingress[{$i}] path '" . (is_string($path) ? $path : gettype($path)) . "' can expose kiosk paths";
+            if (! is_string($path) || pathExposesKiosk($path)) {
+                $bad[] = "ingress[{$i}] path '".(is_string($path) ? $path : gettype($path))."' can expose kiosk paths";
             }
         }
     }
@@ -212,40 +219,41 @@ if ($selfTest) {
         'no-catchall.yml' => false,
     ];
     foreach ($fixtures as $file => $expectedOk) {
-        $path = __DIR__ . '/fixtures/tunnel/' . $file;
+        $path = __DIR__.'/fixtures/tunnel/'.$file;
         try {
             $bad = checkTunnel(Yaml::parseFile($path));
         } catch (Throwable $e) {
-            $bad = ['parse error: ' . $e->getMessage()];
+            $bad = ['parse error: '.$e->getMessage()];
         }
         $ok = $bad === [];
         if ($ok !== $expectedOk) {
-            fail("self-test fixture {$file} expected " . ($expectedOk ? 'pass' : 'fail') . ', got ' . ($ok ? 'pass' : 'fail'));
+            fail("self-test fixture {$file} expected ".($expectedOk ? 'pass' : 'fail').', got '.($ok ? 'pass' : 'fail'));
         } else {
-            pass("self-test fixture {$file} " . ($expectedOk ? 'accepted' : 'rejected'));
+            pass("self-test fixture {$file} ".($expectedOk ? 'accepted' : 'rejected'));
         }
     }
 }
 
 // --- Compose: host ports, internal network, model mount ----------------------
 try {
-    $compose = Yaml::parseFile($root . '/docker-compose.yml');
+    $compose = Yaml::parseFile($root.'/docker-compose.yml');
 } catch (Throwable $e) {
-    fail('docker-compose.yml parse error: ' . $e->getMessage());
+    fail('docker-compose.yml parse error: '.$e->getMessage());
     $compose = [];
 }
 $services = $compose['services'] ?? [];
 
-if (!is_array($services) || $services === []) {
+if (! is_array($services) || $services === []) {
     fail('docker-compose.yml has no services');
 } else {
     $publishers = [];
     foreach ($services as $name => $service) {
-        if (!is_array($service)) {
+        if (! is_array($service)) {
             fail("service {$name} is not a mapping");
+
             continue;
         }
-        if (!empty($service['ports'])) {
+        if (! empty($service['ports'])) {
             $publishers[] = (string) $name;
         }
         if (($service['network_mode'] ?? null) === 'host') {
@@ -254,11 +262,11 @@ if (!is_array($services) || $services === []) {
         if (($service['pid'] ?? null) === 'host' || ($service['privileged'] ?? false) === true) {
             fail("service {$name} opts out of container isolation");
         }
-        if (!in_array('no-new-privileges:true', (array) ($service['security_opt'] ?? []), true)) {
+        if (! in_array('no-new-privileges:true', (array) ($service['security_opt'] ?? []), true)) {
             fail("service {$name} lacks no-new-privileges");
         }
         $networks = normalizeNames($service['networks'] ?? []);
-        if (!in_array('internal', $networks, true)) {
+        if (! in_array('internal', $networks, true)) {
             fail("service {$name} is not attached to the internal network");
         }
         if ($name !== 'caddy' && in_array('edge', $networks, true)) {
@@ -267,7 +275,7 @@ if (!is_array($services) || $services === []) {
     }
 
     if ($publishers !== ['caddy']) {
-        fail('only caddy may publish host ports; got: ' . ($publishers === [] ? 'none' : implode(',', $publishers)));
+        fail('only caddy may publish host ports; got: '.($publishers === [] ? 'none' : implode(',', $publishers)));
     } else {
         pass('only caddy publishes a host port');
     }
@@ -278,7 +286,7 @@ if (!is_array($services) || $services === []) {
         $port = $caddyPorts[0];
         if (is_string($port)) {
             $caddyTargets443 = preg_match('/^(?:\$\{CADDY_HTTPS_PORT:-\d+\}|\d+(?:\.\d+\.\d+\.\d+)?):443(?:\/tcp)?$/', $port) === 1
-                && !str_starts_with($port, '127.');
+                && ! str_starts_with($port, '127.');
         } elseif (is_array($port)) {
             $caddyTargets443 = ($port['target'] ?? null) === 443
                 && ($port['host_ip'] ?? '') !== '127.0.0.1';
@@ -296,7 +304,7 @@ if (!is_array($services) || $services === []) {
     } else {
         pass('internal network is not routable from the host');
     }
-    if (!isset($networks['edge'])) {
+    if (! isset($networks['edge'])) {
         fail('edge network is required so caddy can publish 443');
     }
 
@@ -308,13 +316,13 @@ if (!is_array($services) || $services === []) {
     }
 
     $caddyVolumes = array_map('strval', (array) ($services['caddy']['volumes'] ?? []));
-    if (!in_array('./Caddyfile:/etc/caddy/Caddyfile:ro', $caddyVolumes, true)) {
+    if (! in_array('./Caddyfile:/etc/caddy/Caddyfile:ro', $caddyVolumes, true)) {
         fail('caddy must mount ./Caddyfile read-only');
     }
 }
 
 // --- Caddyfile: public portal host denies kiosk paths -----------------------
-$caddyfile = @file_get_contents($root . '/Caddyfile');
+$caddyfile = @file_get_contents($root.'/Caddyfile');
 if ($caddyfile === false) {
     fail('Caddyfile is missing');
 } else {
@@ -340,30 +348,32 @@ if ($caddyfile === false) {
         if ($upstreams === ['app:8000']) {
             pass('portal host proxies only to app:8000');
         } else {
-            fail('portal host reverse_proxy targets must be exactly app:8000; got: ' . implode(',', $upstreams));
+            fail('portal host reverse_proxy targets must be exactly app:8000; got: '.implode(',', $upstreams));
         }
     }
 }
 
 // --- Tunnel map: deployment-specific, checked only when present --------------
 $candidates = [
-    $root . '/cloudflared/config.yml',
-    $root . '/cloudflared/config.yaml',
-    $root . '/deploy/cloudflared/config.yml',
-    $root . '/deploy/cloudflared/config.yaml',
+    $root.'/cloudflared/config.yml',
+    $root.'/cloudflared/config.yaml',
+    $root.'/deploy/cloudflared/config.yml',
+    $root.'/deploy/cloudflared/config.yaml',
 ];
 $discovered = array_values(array_filter($candidates, 'is_file'));
 $tunnelPaths = array_values(array_unique(array_merge($discovered, $tunnelPaths)));
 
 foreach ($tunnelPaths as $path) {
-    if (!is_file($path)) {
+    if (! is_file($path)) {
         fail("tunnel map not found: {$path}");
+
         continue;
     }
     try {
         $bad = checkTunnel(Yaml::parseFile($path));
     } catch (Throwable $e) {
-        fail("tunnel map {$path} parse error: " . $e->getMessage());
+        fail("tunnel map {$path} parse error: ".$e->getMessage());
+
         continue;
     }
     foreach ($bad as $message) {
@@ -380,5 +390,5 @@ if ($tunnelPaths === []) {
 
 echo $failures === []
     ? "PASS: {$checks} exposure checks\n"
-    : 'FAILED: ' . count($failures) . " exposure violation(s)\n";
+    : 'FAILED: '.count($failures)." exposure violation(s)\n";
 exit($failures === [] ? 0 : 1);
