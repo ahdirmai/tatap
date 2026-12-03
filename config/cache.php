@@ -77,6 +77,10 @@ return [
             'connection' => env('REDIS_CACHE_CONNECTION', 'cache'),
             'lock_connection' => env('REDIS_CACHE_LOCK_CONNECTION', 'default'),
         ],
+        'readiness' => [
+            'driver' => 'redis',
+            'connection' => 'default',
+        ],
 
         'dynamodb' => [
             'driver' => 'dynamodb',
