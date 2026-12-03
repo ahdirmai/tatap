@@ -1,6 +1,6 @@
 # 10. UI/UX Screen Specifications & Handoff
 **Proyek:** Smart School Gate & Academic Attendance System
-**Versi:** 1.1 · **Tanggal:** 2026-12-03 · **Status:** Revised — menggantikan v1.0
+**Versi:** 1.2 · **Tanggal:** 2026-12-03 · **Status:** Revised — menggantikan v1.1 (keputusan PLAT-00)
 **Melengkapi:** `04_UI_UX_DESIGN_SYSTEM_GLOSSY_BENTO_SWISS.md`
 **Cakupan:** 10 peran, 39 layar, 4 surface (Kiosk, Desktop, Mobile, Magic Link), 20 user story.
 **Stack:** React 19 + Inertia 2 + TypeScript + Tailwind 4; kiosk entry terpisah.
@@ -17,6 +17,7 @@
 - **State wajib** minimal: loading, empty, error, offline (untuk layar operasional). State tambahan ditulis per layar.
 - Warna, ukuran, dan komponen mengacu ke 04. Tidak ada token baru di luar 04.
 - Kiosk **wajib** HTTPS (secure context) dan **tidak** memakai session/CSRF; memakai device token + HMAC.
+- Build produksi **tidak** menampilkan data demo, PIN contoh, TOTP buatan klien, statistik karangan, atau pemilih peran; peran dan data berasal dari sesi/server.
 
 ---
 
@@ -27,15 +28,17 @@
 | `super_admin` | Dukungan time-limited, lisensi, health | T1, T9, T10 |
 | `operator_tu` | Dashboard, Data Master, Dapodik, Biometrik, Kalender, Inval, Rekap, Pengaturan | T1–T10 |
 | `kepala_sekolah` | Dashboard, Persetujuan, Koreksi historis, Audit | P1–P2, G3, T9 |
-| `wali_kelas` | Perwalian, Persetujuan Izin, Rekap + menu guru | W1–W2, M1–M3 |
+| `wali_kelas` | Perwalian, Persetujuan Izin, Inval (lihat), Rekap + menu guru | W1–W2, T7 (baca), M1–M3 |
 | `guru_mapel` | Jadwal, Sesi JP, Jurnal | M1–M3 |
-| `guru_piket` | Monitor Gerbang, Gate Pass, Koreksi/Konflik | G1–G3, K9 |
+| `guru_piket` | Monitor Gerbang, Gate Pass, Koreksi/Konflik, Inval (kelola) | G1–G3, T7 (kelola), K9 |
 | `guru_bk` | Radar Kedisiplinan, Surat Peringatan | B1 |
-| `satpam` | Kiosk, validasi Gate Pass | K1–K9, G2 |
+| `satpam` | Kiosk, Monitor Gerbang (baca), validasi Gate Pass | K1–K9, G1 (baca), G2 |
 | `siswa` | Kartu Digital, GPS, Izin, Riwayat | S1–S4 |
 | `orang_tua` | Magic Link + Consent | O1–O4 |
 
 **UI-ADR-011 (revised):** peran bersifat **many-to-many** (`user_roles`). Wali kelas yang juga mengajar memegang `wali_kelas` + `guru_mapel`; menu adalah **union** izin, bukan pewarisan implisit. Tidak ada peran kesembilan/kesepuluh tambahan di luar 02 §0.1.
+
+**UI-ADR-012 (PLAT-00):** tidak ada pemilih peran di klien; menu diturunkan dari sesi + union permission. Wali kelas membuka T7 read-only (`inval.view`), guru piket membuka T7 kelola (`inval.manage`), dan satpam membuka G1 read-only (`gate.monitor`).
 
 ---
 
@@ -47,15 +50,15 @@
 | :--- | :--- | :--- | :--- | :--- |
 | K1 | **Idle/Ready.** Menunggu siswa, menunjukkan sistem siap. | Status bar (jam 64px, tanggal), stage kamera, bingkai wajah, tombol QR 64px, toggle arah IN/OUT, panel diagnostik tersembunyi. | Data: health app + biometric, `device_id`, arah aktif, hitungan hari ini (opsional). Aksi: ganti arah (tap dua kali konfirmasi), buka QR, buka diagnostik (read-only). | ready, unpaired/pairing, engine-down, server-down, offline, maintenance |
 | K2 | **Scan wajah.** Menangkap crop 256×256 setelah wajah stabil. | Bingkai oval 360×420, instruksi 20px, indikator proses halus (bukan spinner besar). | Data: stream kamera lokal; crop + margin; `client_event_id`; `client_timestamp`. Aksi: auto-capture saat wajah stabil ±300 ms; batal jika wajah keluar frame. | mencari wajah, terlalu jauh/dekat, multi-wajah, liveness gagal, processing |
-| K3 | **Hasil tepat waktu.** Konfirmasi masuk. | Flash hijau, kartu 560×220 slide-up: foto 96, nama 40, kelas 24, jam 20. TTS. | Data: `MATCH` + `ON_TIME`; `tts_message`. Aksi: otomatis, tanpa tombol. | sukses, TTS sedang berbicara, duplikat |
-| K4 | **Hasil terlambat.** Konfirmasi masuk setelah batas. | Sama seperti K3, aksen amber, label "TERLAMBAT — {jam}". | Data: `MATCH` + `LATE`. Aksi: otomatis. | sukses terlambat, TTS, duplikat |
+| K3 | **Hasil tepat waktu.** Konfirmasi masuk. | Flash hijau, kartu 560×220 slide-up: foto 96, nama 40, kelas 24, jam 20; **tanpa NISN**. TTS generik tanpa identitas. | Data: `MATCH` + `ON_TIME`; `tts_message` tanpa nama/kelas/NISN. Aksi: otomatis, tanpa tombol. | sukses, TTS sedang berbicara, duplikat |
+| K4 | **Hasil terlambat.** Konfirmasi masuk setelah batas. | Sama seperti K3 (tanpa NISN; TTS generik tanpa identitas), aksen amber, label "TERLAMBAT — {jam}". | Data: `MATCH` + `LATE`. Aksi: otomatis. | sukses terlambat, TTS, duplikat |
 | K5 | **Tidak dikenal / ambiguous / spoof.** Pemulihan cepat tanpa membocorkan identitas. | Kartu netral/coral, pesan 24px, tombol "Coba lagi" dan "Gunakan QR" 64px. | Data: `NO_MATCH` (similarity < ambang), `AMBIGUOUS` (margin < 0,060), `SPOOF_SUSPECT`, timeout, error server. Aksi: retry, pindah QR; `AMBIGUOUS` minta petugas. | tidak dikenal, confidence rendah, ambiguous, spoof, timeout, server error |
 | K6 | **QR fallback.** Untuk masker/helm/kamera gagal. | Scanner full-stage, viewfinder persegi, tombol batal. | Data: `verify-qr` payload `v1:<user_uuid>:<otp>:<step>`; TOTP step 10 detik. Aksi: scan, batal. | scanning, format salah, kedaluwarsa (>12 detik), replay, sukses (pakai K3/K4), offline (QR tidak tersedia) |
 | K7 | **Mode pulang.** Mencatat OUT. | Sama seperti K2–K4; label arah OUT menonjol. | Data: `NORMAL_LEAVE` / `EARLY_LEAVE`; `EARLY_LEAVE` tanpa gate pass → review. Aksi: ganti arah, scan. | sukses pulang, pulang cepat, butuh pass, duplikat, offline |
-| K8 | **Offline & sinkronisasi.** Menjaga kejujuran status saat jaringan mati. | Banner offline sticky, kartu netral "Tersimpan — menunggu verifikasi" + nomor antrean, panel diagnostik sync. | Data: antrean IndexedDB (maks. 500), hasil `sync-batch`; **tanpa pencocokan lokal**. Aksi: scan tetap jalan, retry item gagal, lihat ringkasan. | offline, antrean penuh, syncing, partial success, semua gagal, selesai |
+| K8 | **Offline & sinkronisasi.** Menjaga kejujuran status saat jaringan mati. | Banner offline sticky, kartu netral "Tersimpan — menunggu verifikasi" + nomor antrean, panel diagnostik sync. | Data: antrean IndexedDB (maks. 500 event); kirim `sync-batch` maks. **100 event** dan ≤ **8 MB** per permintaan (03 §4.5), hasil per item; **tanpa pencocokan lokal**. Aksi: scan tetap jalan, retry item gagal, lihat ringkasan. | offline, antrean penuh, syncing, partial success, semua gagal, selesai |
 | K9 | **Validasi Gate Pass.** Satpam memeriksa izin keluar/kembali. | Scanner QR, kartu hasil: nama, kelas, alasan, valid until, checkpoint OUT/RETURN. | Data: `gate_pass_logs` + siswa. Aksi: pilih checkpoint, validasi, tandai kembali. | valid keluar, valid kembali, kedaluwarsa, sudah dipakai, tidak ditemukan, offline |
 
-**Aturan kiosk yang mengikat:** dwell 1200 ms, interval scan 600 ms, replace-in-place, tanpa scroll, target sentuh 64 px, offline **tidak** menampilkan identitas. Detail di 04 §5.
+**Aturan kiosk yang mengikat:** dwell 1200 ms, interval scan 600 ms, replace-in-place, tanpa scroll, target sentuh 64 px; hasil K3/K4 **tanpa NISN**; TTS **tidak menyebut** nama, kelas, atau NISN; offline **tidak** menampilkan identitas; antrean lokal maks. 500 event; `sync-batch` maks. **100 event** dan ≤ **8 MB** per permintaan (03 §4.5). Detail di 04 §5.
 
 ---
 
@@ -69,7 +72,7 @@
 | T4 | **Data master.** Workspace 3 area untuk 2.500 siswa / 100+ guru / 60 rombel; detail di §3.2.1. | Rail 9 entitas; tabel virtual siswa; card grid guru/rombel/mapel; papan jadwal mingguan dengan toggle daftar; drawer detail 480 px, command palette Cmd/Ctrl+K, data health chips, saved view, bulk action bar; impor 4 langkah dan promosi di sub-route; review potensi duplikat di dalam T4. | Data: `users`, `user_roles`, `student_profiles`, `student_guardians`, `classrooms`, `subjects`, `subject_schedules`, `academic_years`, `semesters`, `academic_calendar`, `violation_types`, `consents`, `face_embeddings`, `devices`, `wa_templates`, `document_requests`, `notifications_outbox`, `audit_logs`. Aksi: tambah/edit, inline edit 3 field, nonaktifkan, bulk assign/ekspor, enrollment hanya `enrollment.manage`, review potensi duplikat, promote. | loading, empty, no-result, saving, konflik NISN/NIP, read-only (`master.view`), import validasi/gagal, review/promote preview, undo 10 dtk |
 | T5 | **Batch face enrollment.** Mendaftarkan wajah massal. | Dua mode: unggah folder atau rekam webcam 3 detik. Grid hasil per foto dengan skor kualitas dan alasan gagal. | Data: file + `quality_score`; embedding 128-d; consent wajib; cek duplikat wajah. Aksi: unggah, mulai proses, tinjau review queue, rekam ulang, retry. | idle, uploading, processing N/M, sukses, blur, no-face, multi-face, duplikat, consent hilang, gagal simpan |
 | T6 | **Kalender & shift jam.** Override jadwal harian. | Kalender bulanan, tipe hari (normal, upacara, Jumat, Ramadan, libur, ujian), editor jendela waktu: masuk, batas terlambat, pulang. | Data: `academic_calendar`. Aksi: tambah/edit/hapus override, terapkan ke rentang tanggal, konflik warning. | normal, hari libur, override aktif, konflik dengan roster, simpan gagal |
-| T7 | **Penugasan Inval.** Guru pengganti. | Filter tanggal + guru mapel absen, daftar JP terdampak, pilih pengganti, cek konflik jadwal, daftar inval aktif. | Data: `subject_schedules`, `teaching_sessions`, `schedule_substitutions`. Aksi: tugaskan, cabut, notifikasi guru. | kosong, konflik jadwal pengganti, tersimpan, aktif, dicabut |
+| T7 | **Penugasan Inval.** Guru pengganti. | Filter tanggal + guru mapel absen, daftar JP terdampak, pilih pengganti, cek konflik jadwal, daftar inval aktif. | Data: `subject_schedules`, `teaching_sessions`, `schedule_substitutions`. Aksi: tugaskan, cabut, notifikasi guru — hanya `inval.manage` (operator TU, guru piket); `inval.view` (kepala sekolah, wali kelas, guru mapel) hanya membaca, aksi tulis disembunyikan. | kosong, konflik jadwal pengganti, tersimpan, aktif, dicabut, read-only |
 | T8 | **Rekap & ekspor e-Rapor.** | Pemilih semester, rombel, jenis rekap; preview ringkas; tombol ekspor XLSX; riwayat ekspor. | Data: agregat S/I/A per siswa, rekap JP. Aksi: preview, ekspor, unduh, ulangi. | form, generating, siap/unduh, gagal, riwayat kosong |
 | T9 | **Pengaturan sekolah, lisensi, backup & audit.** | Empat kartu: profil sekolah, lisensi (fingerprint + status), backup (jadwal, terakhir, tombol backup sekarang, restore), audit (filter tanggal/aktor, ekspor); footer memuat versi aplikasi (read-only). | Data: `school_settings`, status backup terenkripsi, `audit_logs`, versi dari `GET /health`. Aksi: simpan profil, backup manual, restore (konfirmasi ketik "RESTORE"), baca/ekspor audit. Untuk `kepala_sekolah`: hanya tab audit (read-only). | tersimpan, backup berjalan, backup gagal, restore konfirmasi/berhasil/gagal, read-only, audit kosong/terfilter |
 | T10 | **Dashboard operasional TU; tab Ringkasan dan Notifikasi.** Ringkasan kesiapan sistem dan pengelolaan notifikasi. | Tab Ringkasan: siswa aktif, guru, kelas, kehadiran hari ini, cakupan enrollment (hanya `enrollment.manage`/`enrollment.view`), backup, lisensi, antrean sinkron kiosk, health biometric, quick actions. Tab Notifikasi (hanya `notification.manage`): daftar `wa_templates`, editor teks template, filter status `notifications_outbox`, inspeksi error, retry. Satu screen, bukan layar baru. | Data: agregat harian, `/health/ready`, `wa_templates`, `notifications_outbox`; data enrollment hanya dengan permission terkait. Aksi: shortcut impor (`master.import`), enrollment (`enrollment.manage`), backup (`backup.manage`), rekap (`report.export`); edit/retry outbox hanya `notification.manage`. | loading, data tertunda >15 detik, hari libur (empty), offline, error, outbox kosong, failed/retrying, template tersimpan/gagal |
@@ -300,7 +303,7 @@ Pintasan huruf tidak aktif saat fokus berada di input, textarea, atau editor sel
 
 | ID | Layar & tujuan | Layout / komponen | Data & aksi | State wajib |
 | :--- | :--- | :--- | :--- | :--- |
-| G1 | **Monitor gerbang & keterlambatan.** | Live feed 5 event terakhir, hitungan per status, daftar terlambat dengan tombol "Catat alasan", filter kelas/waktu, badge data tertunda. | Data: `gate_events`, `attendance_days`, siswa/kelas, `late_reason`. Aksi: catat alasan (5–120 karakter), tandai ditindak. | loading, empty, data tertunda, offline, alasan tersimpan, gagal simpan |
+| G1 | **Monitor gerbang & keterlambatan.** | Live feed 5 event terakhir, hitungan per status, daftar terlambat dengan tombol "Catat alasan", filter kelas/waktu, badge data tertunda. | Data: `gate_events`, `attendance_days`, siswa/kelas, `late_reason`. Aksi: catat alasan (5–120 karakter), tandai ditindak — hanya `guru_piket`; peran `gate.monitor` lain (termasuk `satpam`) read-only. | loading, empty, data tertunda, offline, alasan tersimpan, gagal simpan, read-only |
 | G2 | **Terbitkan Gate Pass.** | Pencarian siswa, alasan, valid until (default akhir jam sekolah), preview slip 80mm, daftar pass aktif. | Data: siswa, `gate_passes`, `gate_pass_logs`. Aksi: terbitkan, cetak/unduh, cabut, tandai kembali. | form, validasi waktu, tercetak, aktif, kedaluwarsa, dicabut, gagal |
 | G3 | **Koreksi presensi & review konflik.** | Tabel event/status dengan filter tanggal; drawer koreksi: status baru, alasan wajib, lampiran, preview dampak (JP + notifikasi); antrean `PROVISIONAL`/`CONFLICT`. | Data: `attendance_days`, `gate_events`, `leave_requests`, `attendance_corrections`, audit. Aksi: terima/koreksi/tolak, kirim notifikasi; >7 hari hanya `kepala_sekolah`. | kosong, konflik clock skew, correcting, tersimpan, ditolak (peran), audit terlihat |
 | B1 | **Radar kedisiplinan & SP.** | Filter ambang poin/alpha, daftar siswa berisiko, timeline bukti (gerbang, JP, gate pass), ledger poin, preview SP1–3, catatan kasus. | Data: `violations`, `attendance_days`, `lesson_attendances`, `gate_passes`, `leave_requests`. Aksi: buka kasus, tambah catatan, pilih level SP, terbitkan PDF, tandai selesai. | loading, empty, ambang tercapai, bukti tidak lengkap, generating PDF, terbit, gagal |
@@ -323,7 +326,7 @@ Pintasan huruf tidak aktif saat fokus berada di input, textarea, atau editor sel
 
 | ID | Layar & tujuan | Layout / komponen | Data & aksi | State wajib |
 | :--- | :--- | :--- | :--- | :--- |
-| S1 | **Kartu pelajar digital.** | Kartu identitas: foto, nama, NISN, kelas; QR 240px; countdown ring 10 detik; peringatan "jangan screenshot"; tombol perbesar. | Data: TOTP aktif (step 10 detik). Aksi: tampilkan QR, rotasi otomatis, perbesar. | belum diaktifkan, aktif, ≤3 detik (amber), kedaluwarsa/rotasi, offline (QR tidak dapat diverifikasi), akun nonaktif |
+| S1 | **Kartu pelajar digital.** | Kartu identitas: foto, nama, NISN, kelas; QR 240px; countdown ring 10 detik; peringatan "jangan screenshot"; tombol perbesar. | Data: TOTP aktif (step 10 detik) yang **diterbitkan server**; klien tidak menerima secret. Aksi: tampilkan QR, rotasi otomatis, perbesar. | belum diaktifkan, aktif, ≤3 detik (amber), kedaluwarsa/rotasi, offline (QR tidak dapat diverifikasi), akun nonaktif |
 | S2 | **Absen GPS.** | Status izin lokasi, akurasi, jarak ke titik sekolah, tombol "Absen Sekarang", peringatan mock location. | Data: geofence sekolah, posisi perangkat. Aksi: minta izin, absen, coba lagi. | izin ditolak, mencari lokasi, di luar radius, akurasi rendah, mock terdeteksi, sukses, offline |
 | S3 | **Ajukan izin/sakit.** | Jenis (Sakit/Izin/Dispensasi), rentang tanggal, keterangan, unggah 1 file (JPG/PNG/PDF ≤ 5 MB), kirim. | Data: pengajuan + lampiran. Aksi: kirim, lihat status. | form, file terlalu besar/tipe salah, submitting, terkirim, gagal, overlap |
 | S4 | **Riwayat & poin.** | Timeline harian (status gerbang, JP, pulang), saldo poin, gate pass aktif. | Data: presensi, poin, gate pass. Aksi: buka detail hari, lihat pass. | loading, empty, error, offline (butuh koneksi; tidak ada cache lokal) |
@@ -366,7 +369,7 @@ PWA adalah perilaku shell global, bukan layar baru. Tidak ada ID layar tambahan;
 
 - Affordance hanya di app shell setelah login; tidak di T1 login, kiosk, atau portal Magic Link.
 - Cache hanya aset statis dan halaman offline generik. Tidak ada API, Inertia JSON, HTML terautentikasi, siswa, presensi, foto, capture, QR, atau token. Daftar/angka tidak ditampilkan dari cache.
-- PWA tidak memiliki queue offline; aksi tulis dinonaktifkan. Antrean offline hanya milik kiosk.
+- PWA tidak memiliki queue offline; aksi tulis dinonaktifkan dan draft formulir tidak di-queue/disimpan. Antrean offline hanya milik kiosk.
 - Presensi guru (M2, `session.attend`) dan jurnal **network-only**. Saat offline, tombol simpan/submit dinonaktifkan dan banner "Belum tersimpan. Koneksi diperlukan." tampil; tidak ada tulisan ke `localStorage`, IndexedDB, atau store lokal lain. Nilai volatil boleh tetap di memori selama halaman yang sama terbuka; reload atau pindah halaman membuangnya tanpa peringatan pemulihan.
 - IndexedDB hanya untuk antrean event kiosk (02/04/10); tidak dipakai oleh PWA guru, TU, siswa, atau orang tua.
 - iOS memakai Add to Home Screen manual; web push/background tidak dijanjikan. Notifikasi tetap WhatsApp.
@@ -462,6 +465,7 @@ Semua 20 user story memiliki layar. Tidak ada layar di luar 09.
 
 - [ ] 39 layar punya state lengkap; tidak ada "happy path only".
 - [ ] Kiosk K1–K9 lulus uji antrean 40 siswa/menit, offline 10 transaksi, dan SLO 08 PERF-01.
+- [ ] Kiosk K3/K4 tidak menampilkan NISN dan TTS tidak menyebut nama/kelas/NISN; antrean lokal maks. 500 event, `sync-batch` maks. 100 event dan ≤ 8 MB (03 §4.5).
 - [ ] Semua form punya validasi klien + ringkasan error; aksi destruktif punya konfirmasi.
 - [ ] Semua daftar punya empty, loading, error, dan no-result.
 - [ ] Semua layar operasional punya perilaku offline; kiosk **tidak** melakukan pencocokan lokal.
