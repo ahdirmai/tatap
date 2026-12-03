@@ -510,8 +510,8 @@ CREATE INDEX audit_logs_entity_idx ON audit_logs (entity_type, entity_id, create
 - Exact scan: `ORDER BY embedding <=> $1`; index HNSW **tidak** dibuat di v1.0 (lihat ADR-005).
 - Overlap JP yang tidak berbagi `jp_start` (mis. JP 1–2 vs 2–3) divalidasi di aplikasi; unique constraint hanya mencegah bentrok slot awal.
 - `devices.secret_encrypted` menyimpan ciphertext at rest agar server dapat menghitung `HMAC-SHA256` (lihat 02 ADR-007); dilarang menyimpan plaintext atau menggunakan hash satu arah sebagai kunci HMAC (pola konsisten dengan `users.totp_secret_encrypted`).
-- Status lisensi tidak disimpan sebagai enum/duplikasi tabel: masa berlaku = `license_expires_at` + `license_grace_days`, mode read-only diturunkan dari hasil verifikasi Ed25519 dan waktu server. `license_last_seen_at` hanya penjaga rollback monotonic (toleransi 24 jam, 02 ADR-009); clock mundur tidak boleh memperpanjang grace/validitas.
-- Saved view Data Master adalah preferensi lokal per pengguna + state URL (maks. 10, tanpa tabel baru; 10 §3.2.1/§4). Data Health dihitung server-side dari kueri, bukan tabel tersimpan.
+- `school_settings.license_last_seen_at` menyimpan stempel waktu terakhir secara monotonic untuk mendeteksi clock rollback dengan toleransi 24 jam (`02 ADR-009`, `01 AC-04.4`); jam server yang dimundurkan tidak boleh memperpanjang masa berlaku atau masa grace lisensi.
+- Data Master (`10 §3.2.1 B–E, H`, `01 AC-02.4/02.5/02.8`): saved view **pribadi** disimpan lokal per pengguna (maks. 10, default per entitas, tanpa tabel baru); saved view **dibagikan** memakai tautan URL (path entitas + parameter `view`, `q`, `page`, `per`, `sort`, `dir`, filter eksplisit `rombel`/`status`/`consent`/`enrollment`, `detail`, `review`/`ids`), dengan parameter/view `consent` dan `enrollment`/`view=tanpa-wajah` dibatasi pemegang `consent.manage`/`consent.view` atau `enrollment.manage`/`enrollment.view` dan ditolak/dibuang tanpa izin; urutan kolom, pilihan kolom (column chooser), dan density tidak masuk URL melainkan disimpan lokal per pengguna per entitas. Data Health dihitung server-side dari kueri atas tabel eksisting (tanpa tabel tersimpan baru), dan aksi "Bukan duplikat" tidak memiliki tabel dismissal.
 
 ### 2.1 Permission Kanonik
 
@@ -579,7 +579,8 @@ Satu sumber kebenaran untuk pemetaan fitur → peran. Matriks akses per fitur ad
 - **Multi-role union + row-level scope:** pengguna dapat memegang beberapa peran via `user_roles`; hak akses adalah union izin seluruh perannya, tetap dibatasi scope data tingkat baris pada 11 §3.
 - **Fail-closed di server:** seluruh pemeriksaan permission dan row-level scope wajib dijalankan di server; penyembunyian kontrol UI bukan otorisasi. Request tanpa autentikasi ditolak `401`; tanpa izin atau di luar scope ditolak `403` tanpa membocorkan eksistensi record.
 - **Pemisahan tugas & anti self-approval:** `operator_tu` tidak menyetujui izin/SP; approver tidak boleh menyetujui pengajuan izin atau dokumennya sendiri (`11 §6`).
-- **Status lingkup F-25 (GPS):** permission `gps.attend`, `gps.manage`, dan `gps.view` bersifat opsional dan berada di luar target `v1.0.0-GA` sesuai `09 §3` (hanya diaktifkan bila PO mengubah lingkup atau pasca-GA).
+- **Akses baca-saja Inval (T7):** `wali_kelas` (serta `kepala_sekolah` dan `guru_mapel`) hanya memegang `inval.view` (baca-saja pada T7 dalam batas scope data `11 §3`); pengelolaan penugasan inval (`inval.manage`) terbatas pada `operator_tu` dan `guru_piket`.
+- **Status lingkup F-25 (GPS):** permission `gps.attend`, `gps.manage`, dan `gps.view` bersifat opsional dan tetap berada di luar target rilis `v1.0.0-GA` (pasca-GA sesuai `09 §3`).
 
 ---
 
@@ -611,7 +612,7 @@ Satu sumber kebenaran untuk pemetaan fitur → peran. Matriks akses per fitur ad
 
 ### 4.1 Konvensi
 
-- Base path API: `/api/v1`; JSON UTF-8; waktu ISO-8601 dengan offset. Endpoint operasional `/health` dan `/health/ready` berada pada root path (di luar `/api/v1`, lihat §4.7 & 05 §3.3).
+- Base path API: `/api/v1`; JSON UTF-8; waktu ISO-8601 dengan offset. Endpoint operasional `/health` dan `/health/ready` serta verifikasi publik `/verify/{code}` berada pada root path (di luar `/api/v1`, lihat §4.2, §4.7 & 05 §3.3).
 - Web/Inertia: session cookie + CSRF (`X-XSRF-TOKEN`). Respons `401`/`403` memakai error envelope standar tanpa stack trace dan tanpa membocorkan eksistensi record (`11 §3`).
 - Kiosk (lihat 02 ADR-007):
   - Pairing code dibuat acak oleh pemegang `device.manage`, disimpan **hanya sebagai hash** di Valkey (TTL 10 menit, sekali pakai, konsumsi atomik).
@@ -656,7 +657,7 @@ Satu sumber kebenaran untuk pemetaan fitur → peran. Matriks akses per fitur ad
 | POST | `/api/v1/webhooks/wa` | WAHA HMAC-SHA512 | — | Terima event pesan/ack/sesi (idempoten) |
 | POST | `/api/v1/notifications/test` | session | `notification.manage` | Kirim pesan uji ke nomor operator |
 
-> Pairing code disimpan sebagai hash di Valkey (TTL 10 menit, sekali pakai); `device_secret` ditampilkan sekali saat pairing dan disimpan terenkripsi di `devices.secret_encrypted`. Daftar ini hanya mencakup endpoint inti baseline v1.1; kelengkapan peta route F-01..F-33 dan kontrak endpoint tambahan mengikuti keputusan Lead/PO (SPEC-02).
+> Pairing code disimpan sebagai hash di Valkey (TTL 10 menit, sekali pakai); `device_secret` ditampilkan sekali saat pairing dan disimpan terenkripsi di `devices.secret_encrypted`.
 
 ### 4.3 `POST /api/v1/kiosk/verify-face`
 
@@ -687,7 +688,7 @@ Satu sumber kebenaran untuk pemetaan fitur → peran. Matriks akses per fitur ad
   "tts_message": "Presensi tercatat. Terima kasih."
 }
 ```
-> Kiosk adalah layar publik: respons `verify-face` **tidak** mengembalikan `identity_number`/NISN dan `tts_message` bersifat generik tanpa nama, kelas, atau identitas lain. Nama/kelas pada kartu visual tetap mengikuti 10 K3; NISN tidak pernah dirender di kiosk.
+> Kiosk adalah layar publik: respons verifikasi kiosk (`verify-face` dan `verify-qr`) **tidak** mengembalikan atau menampilkan `identity_number`/NISN, dan `tts_message` wajib bersifat generik (tidak menyebutkan nama, kelas, NISN, atau identitas pribadi lainnya). Nama/kelas pada kartu visual tetap mengikuti 10 K3; NISN tidak pernah dirender di kiosk.
 **Keputusan:**
 - `MATCH`: top-1 ≥ threshold **dan** margin ≥ 0,060 (nilai awal placeholder dari `school_settings` sampai kalibrasi Sprint 0, lihat `02 §0`) → catat.
 - `AMBIGUOUS`: top-1 ≥ threshold tetapi margin < 0,060 → tidak catat; minta konfirmasi petugas/QR; respons **tidak** boleh mengembalikan objek `user` atau identitas kandidat mana pun (`04 §5.2`, `08 UX-02`).
@@ -725,6 +726,7 @@ LIMIT 2;
 - Replay: `SET qr:{user_id}:{step} NX EX 20`; gagal → `QR_REPLAY`. Bila Valkey tidak tersedia, verifikasi QR bersifat **fail-closed (`503`)** (`02 §4`).
 - Pengguna wajib aktif (`users.is_active = true`, `deleted_at IS NULL`) dan memiliki `totp_secret_encrypted IS NOT NULL`.
 - Secret TOTP tidak pernah dikirim ke klien; verifikasi QR saat kiosk offline dinonaktifkan (`02 ADR-006`).
+- Respons sukses mengikuti kontrak layar publik §4.3: tidak mengembalikan `identity_number`/NISN dan `tts_message` bersifat generik tanpa menyebutkan identitas.
 
 ### 4.5 `POST /api/v1/kiosk/sync-batch`
 
@@ -737,9 +739,9 @@ Response:
             {"client_event_id":"...","result":"DUPLICATE"},
             {"client_event_id":"...","result":"CONFLICT","reason":"CLOCK_SKEW"}]}
 ```
-- Hanya menerima event wajah (`FACE_REC`; QR offline tidak didukung, lihat `02 ADR-006`).
-- Maks. 100 event/batch; total ≤ 8 MB. Di sisi kiosk, antrean IndexedDB dibatasi maks. 500 event dan TTL 24 jam, serta crop dihapus setelah menerima ACK hasil final (`02 ADR-006`).
-- Event `PROVISIONAL` (clock skew > 120 detik) masuk review piket dan tidak mengubah status final `attendance_days` sampai dikonfirmasi melalui review ber-audit.
+- Hanya menerima event wajah (`FACE_REC`; tanpa pencocokan wajah lokal, tanpa dataset siswa lokal, tanpa tampilan identitas saat offline, dan QR offline dinonaktifkan, lihat `02 ADR-006`).
+- Batas kanonik: maks. **100 event/batch**, total payload **≤ 8 MB** (crop JPEG 256×256 ≤ 40 KB/event). Di sisi kiosk, antrean IndexedDB dibatasi maks. **500 event** dengan TTL **24 jam**, dan crop dihapus setelah menerima ACK hasil final (`02 ADR-006`).
+- Event `PROVISIONAL` (clock skew **> 120 detik**) masuk review piket dan tidak mengubah status final `attendance_days` sampai dikonfirmasi melalui review ber-audit.
 
 ### 4.6 `POST /api/v1/teacher/sessions/open`
 
@@ -791,6 +793,10 @@ Autentikasi: service token statis (`BIOMETRIC_SERVICE_TOKEN`, dirotasi saat depl
 | Magic link | 24 jam | TTL + hapus |
 | Outbox notifikasi terkirim | 90 hari | Hapus payload sensitif, simpan status |
 | Webhook event | 30 hari | Hapus payload mentah, simpan status |
+
+**Aturan consent & retensi terkait:**
+- Consent `BIOMETRIC` wajib aktif sebelum enrollment (`01 AC-20.1`, `08 PRIV-01`); pencabutan consent `BIOMETRIC` menghapus embedding aktif dan file sampel secara transaksional serta memblokir enrollment baru (`01 AC-20.2`, `08 PRIV-02`). Pencabutan consent `WA_NOTIFICATION` menghentikan pengiriman notifikasi WhatsApp baru.
+- Retensi arsip untuk event presensi (`5 tahun ajaran`) dan `audit_logs` (`2 tahun`) berlaku sesuai tabel di atas (arsip, bukan hapus langsung); kontrak ini tidak menetapkan SLA 14 hari untuk permintaan subjek data (DSR).
 
 ---
 
