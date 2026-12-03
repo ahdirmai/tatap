@@ -1,6 +1,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -250,22 +251,35 @@ async function handleAdvisorProxy(req, res) {
   }
 }
 
-function serveStaticFile(filePath, statusCode, res) {
+function serveStaticFile(filePath, statusCode, req, res) {
   const ext = path.extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
   const isImmutable =
     filePath.includes(`${path.sep}assets${path.sep}`) ||
     filePath.includes(`${path.sep}fonts${path.sep}`);
+  const compressible =
+    /^(text\/|application\/(javascript|json|xml|manifest))/.test(contentType) ||
+    /\+(json|xml)$/.test(contentType);
 
-  res.writeHead(statusCode, {
+  const acceptsGzip = /(?:^|,)\s*gzip\s*(?:;|,|$)/i.test(req.headers['accept-encoding'] || '');
+  const headers = {
     'Content-Type': contentType,
     'Cache-Control': isImmutable
       ? 'public, max-age=31536000, immutable'
       : 'public, max-age=300',
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
-  });
+    Vary: 'Accept-Encoding',
+  };
 
+  if (compressible && acceptsGzip) {
+    headers['Content-Encoding'] = 'gzip';
+    res.writeHead(statusCode, headers);
+    fs.createReadStream(filePath).pipe(zlib.createGzip({ level: 9 })).pipe(res);
+    return;
+  }
+
+  res.writeHead(statusCode, headers);
   fs.createReadStream(filePath).pipe(res);
 }
 
@@ -309,14 +323,14 @@ const server = http.createServer(async (req, res) => {
   const candidate = path.join(DIST_DIR, safePath === '/' ? 'index.html' : safePath);
 
   if (candidate.startsWith(DIST_DIR) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
-    serveStaticFile(candidate, 200, res);
+    serveStaticFile(candidate, 200, req, res);
     return;
   }
 
   const indexFile = path.join(DIST_DIR, 'index.html');
   if (fs.existsSync(indexFile)) {
     const statusCode = pathname === '/' || pathname === '/index.html' ? 200 : 404;
-    serveStaticFile(indexFile, statusCode, res);
+    serveStaticFile(indexFile, statusCode, req, res);
     return;
   }
 
