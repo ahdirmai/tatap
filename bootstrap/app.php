@@ -2,11 +2,16 @@
 
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\ReadinessController;
+use App\Http\Middleware\RequirePermission;
+use App\Support\ApiError;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Http\Request;
+use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Validation\ValidationException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -20,8 +25,32 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias([
+            'permission' => RequirePermission::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->render(function (ValidationException $e, Request $request) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            return ApiError::response('VALIDATION_ERROR', $e->validator->errors()->first(), 422);
+        });
+
+        $exceptions->render(function (ThrottleRequestsException $e, Request $request) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            return ApiError::response('RATE_LIMITED', 'Terlalu banyak percobaan. Coba lagi nanti.', 429, $e->getHeaders());
+        });
+
+        $exceptions->render(function (TokenMismatchException $e, Request $request) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            return ApiError::response('CSRF_TOKEN_MISMATCH', 'Token CSRF tidak valid. Muat ulang halaman.', 419);
+        });
     })->create();
