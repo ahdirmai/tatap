@@ -36,3 +36,6 @@ Thumbs.db
 worktrees/
 /.vite/
 /coverage/
+
+# BIO-01: weights are mounted at deploy, never committed.
+/models/*.onnx

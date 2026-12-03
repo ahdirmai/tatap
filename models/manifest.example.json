@@ -1,0 +1,23 @@
+{
+  "model_version": "sface-2021dec",
+  "artifacts": {
+    "detection": {
+      "file": "face_detection_yunet_2023mar.onnx",
+      "sha256": "REPLACE_WITH_APPROVED_SHA256",
+      "license": "MIT",
+      "source": "https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet"
+    },
+    "recognition": {
+      "file": "face_recognition_sface_2021dec.onnx",
+      "sha256": "REPLACE_WITH_APPROVED_SHA256",
+      "license": "Apache-2.0",
+      "source": "https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface"
+    },
+    "pad": {
+      "file": "pad.onnx",
+      "sha256": "REPLACE_WITH_APPROVED_SHA256",
+      "license": "PENDING_APPROVAL",
+      "source": "PENDING_APPROVAL"
+    }
+  }
+}
