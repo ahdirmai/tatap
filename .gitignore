@@ -34,7 +34,5 @@ Thumbs.db
 .superpowers/
 .worktrees/
 worktrees/
-/public/build/
-/public/hot
 /.vite/
 /coverage/
