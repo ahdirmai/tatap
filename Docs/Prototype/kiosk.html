@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TATAP Prototype | Kiosk Gerbang</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/surfaces.css">
+</head>
+<body>
+<div class="proto">
+  <span class="proto-dot" aria-hidden="true"></span>
+  <strong>TATAP Prototype</strong>
+  <nav aria-label="Navigasi prototype">
+    <a href="index.html">Hub</a>
+    <a href="kiosk.html" aria-current="page">Kiosk</a>
+    <a href="desktop.html">Desktop</a>
+    <a href="mobile.html">Mobile</a>
+    <a href="parent.html">Orang Tua</a>
+    <a href="print.html">Cetak</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="demo-badge">Data contoh</span>
+</div>
+
+<main class="kiosk-page">
+  <div class="kiosk-fit" id="kioskFit">
+    <div class="kiosk-viewport" id="viewport">
+      <div class="kiosk" id="kiosk">
+        <div class="k-status">
+          <div class="k-clock">
+            <span class="time" id="clock">06.47</span>
+            <span class="date">Kamis, 3 Des 2026</span>
+          </div>
+          <div class="k-health">
+            <span class="h-item"><i class="dot" id="dotServer"></i> Server</span>
+            <span class="h-item"><i class="dot" id="dotEngine"></i> Rust Engine</span>
+            <span class="h-item" id="latency">42 ms</span>
+          </div>
+          <div class="k-direction" role="group" aria-label="Arah absensi">
+            <button type="button" class="active" data-dir="IN">MASUK</button>
+            <button type="button" data-dir="OUT">PULANG</button>
+          </div>
+        </div>
+
+        <div class="k-offline-banner" id="offlineBanner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a15 15 0 0 1 18 0M6 12.5a10 10 0 0 1 12 0M9 16a5 5 0 0 1 6 0"/><path d="M12 20h.01M3 3l18 18"/></svg>
+          <span>Mode offline. Absensi disimpan sementara tanpa verifikasi identitas.</span>
+          <span class="q" id="queueLabel">Antrean: 0</span>
+        </div>
+
+        <div class="k-body">
+          <div class="k-stagecol">
+            <div class="k-camera" aria-label="Pratinjau kamera kiosk">
+              <div class="k-ticker" id="ticker" aria-live="polite"></div>
+              <div class="k-silhouette" aria-hidden="true">
+                <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <circle cx="100" cy="72" r="32"/>
+                  <path d="M42 172c4-34 27-52 58-52s54 18 58 52" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="k-face-frame" id="faceFrame"></div>
+              <div class="k-scanline" id="scanline"></div>
+            </div>
+            <div class="k-cam-hint" id="camHint">
+              Posisikan wajah di dalam bingkai
+              <small id="camSub">Scan selesai dalam 0,5 detik. Masker tebal atau helm? Gunakan QR.</small>
+            </div>
+          </div>
+
+          <div class="k-result" id="result" role="status" aria-live="polite"></div>
+
+          <div class="k-bottom-actions">
+            <button type="button" class="k-big-btn primary" data-act="qr">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14h1M14 20h2M19 19h2v2h-2z"/></svg>
+              Gunakan QR
+            </button>
+            <button type="button" class="k-help" data-act="help">Bantuan petugas</button>
+          </div>
+        </div>
+
+        <div class="k-overlay" id="overlayQr" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+          <div class="k-panel">
+            <div class="between">
+              <div>
+                <h2 id="qrTitle">Pindai QR siswa</h2>
+                <p class="sub">Mode cadangan jika wajah tidak dapat dikenali. Kode berubah setiap 10 detik; server menolak kode lebih dari 12 detik.</p>
+              </div>
+              <button type="button" class="icon-btn" data-act="closeQr" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div class="k-qr-stage">
+              <div class="k-qr-view">
+                <div class="scan-frame"></div>
+              </div>
+              <div class="k-qr-copy">
+                <strong>Arahkan kartu pelajar ke kamera</strong>
+                <p>Jika QR sudah lewat 10 detik, siswa perlu membuka ulang kartu digital. Screenshot tidak berlaku.</p>
+                <div class="row" style="margin-top:16px">
+                  <button type="button" class="btn btn-primary" data-act="qrValid">Simulasikan QR valid</button>
+                  <button type="button" class="btn" data-act="qrExpired">QR kedaluwarsa</button>
+                  <button type="button" class="btn" data-act="qrReplay">QR sudah dipakai</button>
+                </div>
+                <div id="qrError" style="margin-top:14px"></div>
+              </div>
+            </div>
+            <div class="panel-foot">
+              <button type="button" class="btn btn-ghost" data-act="closeQr">Batal</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="k-overlay" id="overlaySync" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
+          <div class="k-panel" style="width:min(620px,100%)">
+            <div class="between">
+              <div>
+                <h2 id="syncTitle">Panel petugas</h2>
+                <p class="sub">Antrean offline dan sinkronisasi perangkat.</p>
+              </div>
+              <button type="button" class="icon-btn" data-act="closeSync" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div id="pinView">
+              <div class="alert info" style="margin-top:16px">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                <div><strong>PIN demo: 240108</strong>Masukkan PIN 6 digit perangkat. PIN asli dipegang Guru Piket atau Operator TU.</div>
+              </div>
+              <div class="k-pin-display" id="pinDisplay" aria-label="PIN dimasukkan">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div id="pinError" class="error-text" style="justify-content:center;display:none">PIN salah. Coba lagi.</div>
+              <div class="k-keypad" id="keypad">
+                <button type="button" data-key="1">1</button>
+                <button type="button" data-key="2">2</button>
+                <button type="button" data-key="3">3</button>
+                <button type="button" data-key="4">4</button>
+                <button type="button" data-key="5">5</button>
+                <button type="button" data-key="6">6</button>
+                <button type="button" data-key="7">7</button>
+                <button type="button" data-key="8">8</button>
+                <button type="button" data-key="9">9</button>
+                <button type="button" data-key="clear">Hapus</button>
+                <button type="button" data-key="0">0</button>
+                <button type="button" data-key="back">⌫</button>
+              </div>
+            </div>
+            <div id="syncView" hidden>
+              <div class="k-sync-summary">
+                <div class="k-sync-stat"><strong id="syncAccepted">0</strong><span>Diterima</span></div>
+                <div class="k-sync-stat"><strong id="syncDuplicate">0</strong><span>Duplikat</span></div>
+                <div class="k-sync-stat"><strong id="syncFailed">0</strong><span>Gagal</span></div>
+              </div>
+              <div id="syncList"></div>
+              <div class="alert" id="syncNote" style="margin-top:14px">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                <div><strong>Belum ada antrean</strong>Item yang tersimpan saat offline akan muncul di sini.</div>
+              </div>
+              <div class="panel-foot">
+                <button type="button" class="btn" data-act="closeSync">Tutup</button>
+                <button type="button" class="btn btn-primary" data-act="syncNow" id="syncNow">Sinkronkan sekarang</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="k-overlay" id="overlayPass" role="dialog" aria-modal="true" aria-labelledby="passTitle">
+          <div class="k-panel" style="width:min(680px,100%)">
+            <div class="between">
+              <div>
+                <h2 id="passTitle">Validasi Gate Pass</h2>
+                <p class="sub">Satpam memindai QR izin keluar atau kembali.</p>
+              </div>
+              <button type="button" class="icon-btn" data-act="closePass" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div class="row" style="margin-top:18px">
+              <button type="button" class="chip active" data-pass-cp="OUT">Checkpoint keluar</button>
+              <button type="button" class="chip" data-pass-cp="RETURN">Checkpoint kembali</button>
+            </div>
+            <div class="k-qr-stage" style="grid-template-columns:300px 1fr">
+              <div class="k-qr-view" style="aspect-ratio:1">
+                <div class="scan-frame" style="width:170px;height:170px"></div>
+              </div>
+              <div class="k-qr-copy">
+                <strong>Nadia Putri, XI IPA 2</strong>
+                <p>Izin keluar: kontrol dokter gigi. Berlaku sampai 10.30.</p>
+                <div id="passResult" style="margin-top:14px"></div>
+                <div class="row" style="margin-top:14px">
+                  <button type="button" class="btn btn-primary" data-act="validatePass">Scan pass valid</button>
+                  <button type="button" class="btn" data-act="expirePass">Pass kedaluwarsa</button>
+                </div>
+              </div>
+            </div>
+            <div class="panel-foot">
+              <button type="button" class="btn btn-ghost" data-act="closePass">Tutup</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="k-overlay" id="overlayHelp" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+          <div class="k-panel" style="width:min(640px,100%)">
+            <div class="between">
+              <div>
+                <h2 id="helpTitle">Bantuan petugas gerbang</h2>
+                <p class="sub">Langkah cepat saat kiosk bermasalah.</p>
+              </div>
+              <button type="button" class="icon-btn" data-act="closeHelp" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div class="stack" style="margin-top:18px">
+              <div class="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div><strong>Wajah tidak dikenali</strong>Minta siswa melepas masker atau helm, lalu ulangi. Jika tetap gagal, gunakan QR di kartu pelajar.</div></div>
+              <div class="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 9a15 15 0 0 1 18 0M6 12.5a10 10 0 0 1 12 0M9 16a5 5 0 0 1 6 0"/><path d="M12 20h.01M3 3l18 18"/></svg><div><strong>Server atau engine mati</strong>Buka gerbang manual sesuai SOP. Absensi tetap tersimpan di antrean dan disinkronkan saat koneksi pulih.</div></div>
+              <div class="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div><strong>Panel sinkronisasi</strong>PIN demo 240108. Di produksi, PIN dipegang Guru Piket dan Operator TU.</div></div>
+            </div>
+            <div class="panel-foot">
+              <button type="button" class="btn btn-ink" data-act="closeHelp">Mengerti</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-panel" aria-label="Kontrol simulasi kiosk">
+    <span class="sim-title">Kontrol simulasi</span>
+    <button type="button" class="btn btn-primary" data-sim="budi">Scan Budi (tepat waktu)</button>
+    <button type="button" class="btn" data-sim="late">Scan Fajar (terlambat)</button>
+    <button type="button" class="btn" data-sim="unknown">Wajah asing</button>
+    <button type="button" class="btn" data-sim="liveness">Liveness</button>
+    <button type="button" class="btn" data-sim="ambiguous">Ambigu</button>
+    <button type="button" class="btn" data-sim="spoof">Spoof</button>
+    <button type="button" class="btn" data-sim="pass">Gate Pass</button>
+    <button type="button" class="btn" data-sim="sync">Panel sinkron</button>
+    <label class="switch">
+      <input type="checkbox" id="offlineToggle">
+      <span class="track" aria-hidden="true"><i></i></span>
+      Offline
+    </label>
+    <span class="sim-note">Dwell hasil 1200 ms. Scan baru mengganti kartu tanpa antre.</span>
+  </div>
+</main>
+
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/kiosk.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TATAP — Brand Design Kit Preview (Glossy Bento Swiss)</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       Self-Contained TATAP Brand Tokens (Synced 100% with brand-tokens.css)
+       ========================================================================= */
+    :root {
+      --tatap-canvas: #F4F5F7;
+      --tatap-canvas-mesh: radial-gradient(960px 440px at 8% -4%, rgba(217, 249, 157, 0.48) 0%, rgba(217, 249, 157, 0) 62%),
+        radial-gradient(820px 420px at 94% 2%, rgba(220, 252, 231, 0.56) 0%, rgba(220, 252, 231, 0) 60%),
+        #F4F5F7;
+      --tatap-surface: #FFFFFF;
+      --tatap-surface-glass: rgba(255, 255, 255, 0.82);
+      --tatap-surface-subtle: #F8FAFC;
+      --tatap-surface-dark: #0F172A;
+      --tatap-surface-dark-elevated: #1E293B;
+
+      --tatap-border-card: rgba(255, 255, 255, 0.85);
+      --tatap-border-subtle: rgba(15, 23, 42, 0.08);
+      --tatap-border-strong: rgba(15, 23, 42, 0.16);
+
+      --tatap-lime-soft: #D9F99D;
+      --tatap-lime: #BEF264;
+      --tatap-lime-gradient: linear-gradient(135deg, #ECFCCB 0%, #D9F99D 42%, #BEF264 100%);
+      --tatap-lime-ink: #0F172A;
+
+      --tatap-sage-bg: #DCFCE7;
+      --tatap-sage-text: #166534;
+      --tatap-sage-dot: #16A34A;
+
+      --tatap-amber-bg: #FEF08A;
+      --tatap-amber-text: #854D0E;
+
+      --tatap-coral-bg: #FEE2E2;
+      --tatap-coral-text: #991B1B;
+
+      --tatap-ink: #0F172A;
+      --tatap-ink-secondary: #334155;
+      --tatap-ink-muted: #64748B;
+
+      --tatap-font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --tatap-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --tatap-radius-card: 24px;
+      --tatap-radius-inner: 16px;
+      --tatap-radius-pill: 9999px;
+      --tatap-shadow-card: 0 10px 30px -10px rgba(15, 23, 42, 0.06);
+      --tatap-shadow-pill: 0 12px 32px -12px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--tatap-canvas-mesh);
+      background-attachment: fixed;
+      color: var(--tatap-ink);
+      font-family: var(--tatap-font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 84px;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Floating Pill Top Navigation */
+    .nav-wrap {
+      position: sticky;
+      top: 16px;
+      z-index: 50;
+      padding: 0 24px;
+      margin-bottom: 28px;
+    }
+    .floating-nav {
+      max-width: 1172px;
+      margin: 0 auto;
+      background: var(--tatap-surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--tatap-border-card);
+      border-radius: var(--tatap-radius-pill);
+      box-shadow: var(--tatap-shadow-pill);
+      padding: 10px 14px 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--tatap-ink-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--tatap-radius-pill);
+      transition: background 180ms ease, color 180ms ease;
+    }
+    .nav-links a:hover {
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--tatap-ink);
+    }
+    .nav-links a.active {
+      background: var(--tatap-surface-dark);
+      color: #FFFFFF;
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--tatap-sage-bg);
+      color: var(--tatap-sage-text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--tatap-radius-pill);
+      white-space: nowrap;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--tatap-sage-dot);
+      box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.55);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(22, 163, 74, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+    }
+
+    /* Bento Card Primitives */
+    .card {
+      background: var(--tatap-surface);
+      border: 1px solid var(--tatap-border-card);
+      border-radius: var(--tatap-radius-card);
+      box-shadow: var(--tatap-shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      padding: 26px;
+    }
+    .card-dark {
+      background: linear-gradient(160deg, #162033 0%, #0F172A 55%, #0A101F 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--tatap-radius-card);
+      box-shadow: var(--tatap-shadow-card);
+      padding: 26px;
+    }
+    .card-lime {
+      background: var(--tatap-lime-gradient);
+      color: var(--tatap-lime-ink);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: var(--tatap-radius-card);
+      box-shadow: 0 14px 32px -12px rgba(190, 242, 100, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      padding: 26px;
+    }
+
+    /* Typography Helpers */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 52px 0 20px;
+      flex-wrap: wrap;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--tatap-ink-muted);
+      margin-bottom: 6px;
+    }
+    .section-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .section-desc {
+      max-width: 520px;
+      font-size: 14px;
+      color: var(--tatap-ink-muted);
+    }
+    .kpi {
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sm {
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .meta {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--tatap-ink-muted);
+    }
+    .mono {
+      font-family: var(--tatap-font-mono);
+      font-size: 12px;
+    }
+
+    /* Pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--tatap-radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .pill-lime { background: var(--tatap-lime); color: var(--tatap-ink); }
+    .pill-sage { background: var(--tatap-sage-bg); color: var(--tatap-sage-text); }
+    .pill-amber { background: var(--tatap-amber-bg); color: var(--tatap-amber-text); }
+    .pill-coral { background: var(--tatap-coral-bg); color: var(--tatap-coral-text); }
+    .pill-dark { background: var(--tatap-surface-dark); color: #FFFFFF; }
+    .pill-muted { background: #E2E8F0; color: #334155; }
+
+    /* Grids */
+    .grid-hero {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 20px;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .grid-asymmetric { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; }
+
+    /* Hero Specific */
+    .hero-title {
+      font-size: clamp(32px, 4.2vw, 48px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.08;
+      margin: 16px 0 14px;
+    }
+    .hero-highlight {
+      display: inline-block;
+      background: var(--tatap-lime);
+      color: var(--tatap-ink);
+      padding: 2px 12px 4px;
+      border-radius: 12px;
+    }
+    .hero-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .mini-tile {
+      background: var(--tatap-surface-subtle);
+      border: 1px solid var(--tatap-border-subtle);
+      border-radius: var(--tatap-radius-inner);
+      padding: 16px;
+    }
+
+    /* Logo Showcase Boxes */
+    .logo-stage {
+      height: 146px;
+      border-radius: var(--tatap-radius-inner);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--tatap-border-subtle);
+    }
+    .stage-light { background: var(--tatap-canvas); }
+    .stage-white { background: #FFFFFF; }
+    .stage-dark { background: #0F172A; border-color: rgba(255,255,255,0.12); }
+    .stage-grid {
+      background-color: #FFFFFF;
+      background-image: linear-gradient(to right, rgba(15,23,42,0.05) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(15,23,42,0.05) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .clearspace-box {
+      position: relative;
+      padding: 16px;
+      border: 1.5px dashed #16A34A;
+      border-radius: 14px;
+      background: rgba(220, 252, 231, 0.28);
+    }
+    .clearspace-label {
+      position: absolute;
+      top: -10px;
+      right: 10px;
+      background: #166534;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-family: var(--tatap-font-mono);
+    }
+
+    /* Color Swatches */
+    .swatch-card {
+      background: #FFFFFF;
+      border: 1px solid var(--tatap-border-card);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--tatap-shadow-card);
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    .swatch-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 36px -14px rgba(15, 23, 42, 0.12);
+    }
+    .swatch-color {
+      height: 92px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(15,23,42,0.06);
+    }
+    .swatch-body {
+      padding: 14px 16px 16px;
+    }
+    .swatch-name { font-weight: 700; font-size: 14px; margin-bottom: 3px; }
+    .swatch-var { font-family: var(--tatap-font-mono); font-size: 11px; color: var(--tatap-ink-muted); }
+    .swatch-role { font-size: 12px; color: var(--tatap-ink-secondary); margin-top: 8px; line-height: 1.4; }
+
+    .ratio-bar {
+      display: flex;
+      height: 18px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--tatap-border-subtle);
+      margin: 14px 0 10px;
+    }
+
+    /* Dot-Matrix Attendance Chart */
+    .dot-matrix {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      gap: 6px;
+      margin-top: 14px;
+    }
+    .dot-cell {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #E2E8F0;
+    }
+    .dot-cell.hi { background: #BEF264; }
+    .dot-cell.mid { background: #DCFCE7; border: 1px solid #86EFAC; }
+    .dot-cell.warn { background: #FEF08A; }
+    .dot-cell.alert { background: #FEE2E2; border: 1px solid #FCA5A5; }
+
+    /* Social Media Mockup Frames */
+    .mockup-grid {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .reels-frame {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      background: radial-gradient(280px 260px at 50% 34%, rgba(190, 242, 100, 0.20), transparent 70%),
+                  linear-gradient(180deg, #0F172A 0%, #111C33 52%, #090E1A 100%);
+      border-radius: 28px;
+      padding: 20px;
+      color: #FFFFFF;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 3px solid #1E293B;
+      box-shadow: 0 24px 50px -18px rgba(15, 23, 42, 0.35);
+      overflow: hidden;
+    }
+    .safe-zone-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 200ms ease;
+    }
+    .reels-frame.show-safe .safe-zone-overlay { opacity: 1; }
+    .safe-top { position: absolute; top: 0; left: 0; right: 0; height: 11.5%; background: rgba(239, 68, 68, 0.25); border-bottom: 1px dashed #FCA5A5; }
+    .safe-bottom { position: absolute; bottom: 0; left: 0; right: 0; height: 22%; background: rgba(239, 68, 68, 0.25); border-top: 1px dashed #FCA5A5; }
+    .safe-right { position: absolute; top: 11.5%; bottom: 22%; right: 0; width: 15%; background: rgba(239, 68, 68, 0.2); border-left: 1px dashed #FCA5A5; }
+
+    .kiosk-lens {
+      border: 1.5px solid rgba(190, 242, 100, 0.45);
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 20px;
+      padding: 16px;
+      position: relative;
+      margin: 12px 0;
+    }
+    .kiosk-corners {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .kiosk-scan-line {
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #BEF264, #D9F99D, #BEF264, transparent);
+      margin: 12px 0;
+    }
+
+    .carousel-frame {
+      background: var(--tatap-canvas-mesh);
+      border: 1px solid var(--tatap-border-strong);
+      border-radius: 26px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Comparison Mockup */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .compare-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+    .compare-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.4;
+    }
+
+    /* WA Mockup */
+    .wa-bubble {
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 18px 18px 18px 4px;
+      padding: 14px 16px;
+      box-shadow: 0 6px 18px -8px rgba(15, 23, 42, 0.08);
+      font-size: 13px;
+    }
+    .wa-link-card {
+      margin-top: 10px;
+      background: #F4F5F7;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Toggle Button */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      cursor: pointer;
+      font-family: var(--tatap-font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: var(--tatap-radius-pill);
+      transition: transform 140ms ease, opacity 140ms ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-dark { background: #0F172A; color: #FFFFFF; }
+    .btn-lime { background: #BEF264; color: #0F172A; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 16px 32px -10px rgba(15, 23, 42, 0.35);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Sales Collateral Preview */
+    .deck-preview {
+      aspect-ratio: 16 / 9;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #0F172A 0%, #17233B 100%);
+      color: #FFFFFF;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 18px;
+      align-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .kop-preview {
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 16px;
+      padding: 22px;
+      color: #0F172A;
+    }
+
+    @media (max-width: 960px) {
+      .grid-hero, .grid-3, .grid-2, .grid-asymmetric, .mockup-grid, .compare-grid, .deck-preview {
+        grid-template-columns: 1fr;
+      }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .hero-kpis { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .grid-4 { grid-template-columns: 1fr; }
+      .floating-nav { border-radius: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Pill Navigation (Glossy Bento Swiss Signature) -->
+  <div class="nav-wrap">
+    <nav class="floating-nav" aria-label="Navigasi Brand Kit">
+      <a class="nav-brand" href="#overview">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 198 64" width="124" height="40" fill="none" aria-label="TATAP">
+          <defs>
+            <linearGradient id="nav-bg" x1="6" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1E293B"/><stop offset="45%" stop-color="#0F172A"/><stop offset="100%" stop-color="#090E1A"/>
+            </linearGradient>
+            <linearGradient id="nav-lime" x1="20" y1="22" x2="44" y2="28" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#D9F99D"/><stop offset="100%" stop-color="#BEF264"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#nav-bg)"/>
+          <g stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.92">
+            <path d="M14 23V18C14 15.79 15.79 14 18 14H23"/><path d="M41 14H46C48.21 14 50 15.79 50 18V23"/>
+            <path d="M14 41V46C14 48.21 15.79 50 18 50H23"/><path d="M41 50H46C48.21 50 50 48.21 50 46V41"/>
+          </g>
+          <rect x="20" y="22" width="24" height="6" rx="3" fill="url(#nav-lime)"/>
+          <rect x="29" y="31.5" width="6" height="13.5" rx="3" fill="#FFFFFF"/>
+          <g transform="translate(78, 0)" fill="#0F172A">
+            <path d="M0 19H20V24.2H12.6V45H7.4V24.2H0V19Z"/>
+            <path fill-rule="evenodd" d="M31 19H36L45 45H39.4L37.53 39.6H29.47L27.6 45H22L31 19ZM33.5 27.95L31.06 35H35.94L33.5 27.95Z"/>
+            <path d="M44.5 19H64.5V24.2H57.1V45H51.9V24.2H44.5V19Z"/>
+            <path fill-rule="evenodd" d="M73 19H78L87 45H81.4L79.53 39.6H71.47L69.6 45H64L73 19ZM75.5 27.95L73.06 35H77.94L75.5 27.95Z"/>
+            <path fill-rule="evenodd" d="M91 19H102.75C107.31 19 111 22.69 111 27.25C111 31.81 107.31 35.5 102.75 35.5H96.2V45H91V19ZM96.2 23.9V30.6H102.75C104.6 30.6 106.1 29.1 106.1 27.25C106.1 25.4 104.6 23.9 102.75 23.9H96.2Z"/>
+          </g>
+        </svg>
+      </a>
+      <div class="nav-links">
+        <a href="#overview" class="active">Overview</a>
+        <a href="#logos">Logo System</a>
+        <a href="#colors">Palet Warna</a>
+        <a href="#typography">Tipografi &amp; UI</a>
+        <a href="#social-templates">Template Sosmed</a>
+        <a href="#collateral">Sales Collateral</a>
+      </div>
+      <div class="status-chip">
+        <span class="pulse-dot"></span>
+        Glossy Bento Swiss · v1.0
+      </div>
+    </nav>
+  </div>
+
+  <main class="container">
+
+    <!-- =======================================================================
+         SECTION 0: HERO OVERVIEW
+         ======================================================================= -->
+    <section id="overview" class="grid-hero">
+      <div class="card">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <span class="pill pill-lime">BRAND DESIGN KIT v1.0</span>
+          <span class="pill pill-sage">Smart School Gate &amp; Academic Attendance</span>
+        </div>
+        <h1 class="hero-title">
+          Sekali <span class="hero-highlight">Tatap,</span><br />Hadir Tercatat.
+        </h1>
+        <p style="color:var(--tatap-ink-secondary); max-width:560px; font-size:15px;">
+          Identitas visual resmi <strong>TATAP</strong> yang menyelaraskan seluruh aset pemasaran, media sosial, dan kolateral penjualan dengan sistem desain <strong>Glossy Bento Swiss</strong> — tegas secara tipografi, modern secara visual, dan patuh penuh pada batasan lingkup <em>companion system</em> Dapodik &amp; e-Rapor.
+        </p>
+
+        <div class="hero-kpis">
+          <div class="mini-tile">
+            <div class="meta">Kecepatan Gerbang</div>
+            <div class="kpi-sm" style="margin-top:8px;">&lt;2<span style="font-size:20px; font-weight:700;">dtk</span></div>
+            <div class="meta" style="margin-top:6px;">300–650ms di LAN lokal</div>
+          </div>
+          <div class="mini-tile">
+            <div class="meta">Ekosistem Sekolah</div>
+            <div class="kpi-sm" style="margin-top:8px;">8 <span style="font-size:20px; font-weight:700;">Role</span></div>
+            <div class="meta" style="margin-top:6px;">Gerbang → Kelas → Ortu</div>
+          </div>
+          <div class="mini-tile" style="background:var(--tatap-lime-soft); border-color:rgba(15,23,42,0.08);">
+            <div class="meta" style="color:var(--tatap-ink);">Model Kepemilikan</div>
+            <div class="kpi-sm" style="margin-top:8px;">100%</div>
+            <div class="meta" style="color:var(--tatap-ink); margin-top:6px;">Aset On-Premise Sekolah</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-dark" style="display:flex; flex-direction:column; justify-content:space-between; gap:18px;">
+        <div>
+          <span class="pill pill-lime">SCOPE DISCIPLINE GUARDRAIL</span>
+          <h2 style="font-size:22px; font-weight:700; letter-spacing:-0.02em; margin-top:14px;">Pendamping Dapodik &amp; e-Rapor — Bukan Pengganti LMS</h2>
+          <p style="color:#94A3B8; font-size:13.5px; margin-top:8px;">
+            Seluruh komunikasi merek TATAP difokuskan tajam pada kehadiran, keamanan gerbang, dan kedisiplinan siswa agar diadopsi cepat tanpa bentrok dengan sistem wajib pemerintah.
+          </p>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
+          <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:12px 14px;">
+            <strong style="color:#BEF264;">✓ IN-SCOPE v1.0:</strong> Face Rec &lt;2 dtk, Dynamic QR 10 dtk, Anti-Bolos JP, Gate Pass, Jurnal Ringkas, Poin &amp; SP BK, WA Magic Link, Impor Dapodik, Ekspor e-Rapor.
+          </div>
+          <div style="background:rgba(254,226,226,0.10); border:1px solid rgba(254,226,226,0.22); border-radius:14px; padding:12px 14px;">
+            <strong style="color:#FCA5A5;">✕ OUT-OF-SCOPE v1.0:</strong> LMS/Nilai/CBT, Perpustakaan, Inventaris. <em>(Integrasi SPP hanya sebagai Enterprise Custom Add-on terpisah).</em>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 1: LOGO SYSTEM
+         ======================================================================= -->
+    <div id="logos" class="section-head">
+      <div>
+        <span class="eyebrow">01 / Logo System</span>
+        <h2 class="section-title">Varian Logo Vektor &amp; Aturan White-Label</h2>
+      </div>
+      <p class="section-desc">
+        Konstruksi grid 64×64: sudut <em>viewfinder</em> biometrik + monogram gerbang "T" dengan <em>Lime Glossy Scan Beam</em>. Seluruh file tersimpan di <span class="mono">assets/</span>.
+      </p>
+    </div>
+
+    <section class="grid-3">
+      <!-- Lockup Dark -->
+      <div class="card">
+        <div class="logo-stage stage-light">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 198 64" width="198" height="64" fill="none">
+            <defs>
+              <linearGradient id="ld-bg" x1="6" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#1E293B"/><stop offset="42%" stop-color="#0F172A"/><stop offset="100%" stop-color="#090E1A"/></linearGradient>
+              <linearGradient id="ld-gl" x1="32" y1="2" x2="32" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+              <linearGradient id="ld-lm" x1="20" y1="22" x2="44" y2="28" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#D9F99D"/><stop offset="100%" stop-color="#BEF264"/></linearGradient>
+            </defs>
+            <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#ld-bg)"/>
+            <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1.5"/>
+            <path d="M18 3.5H46C53.5 3.5 59.5 9.2 60.4 16.5C50.5 22.5 38.5 25 32 25C25.5 25 13.5 22.5 3.6 16.5C4.5 9.2 10.5 3.5 18 3.5Z" fill="url(#ld-gl)"/>
+            <g stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.92">
+              <path d="M14 23V18C14 15.79 15.79 14 18 14H23"/><path d="M41 14H46C48.21 14 50 15.79 50 18V23"/>
+              <path d="M14 41V46C14 48.21 15.79 50 18 50H23"/><path d="M41 50H46C48.21 50 50 48.21 50 46V41"/>
+            </g>
+            <rect x="20" y="22" width="24" height="6" rx="3" fill="url(#ld-lm)"/>
+            <rect x="29" y="31.5" width="6" height="13.5" rx="3" fill="#FFFFFF"/>
+            <g transform="translate(78, 0)" fill="#0F172A">
+              <path d="M0 19H20V24.2H12.6V45H7.4V24.2H0V19Z"/>
+              <path fill-rule="evenodd" d="M31 19H36L45 45H39.4L37.53 39.6H29.47L27.6 45H22L31 19ZM33.5 27.95L31.06 35H35.94L33.5 27.95Z"/>
+              <path d="M44.5 19H64.5V24.2H57.1V45H51.9V24.2H44.5V19Z"/>
+              <path fill-rule="evenodd" d="M73 19H78L87 45H81.4L79.53 39.6H71.47L69.6 45H64L73 19ZM75.5 27.95L73.06 35H77.94L75.5 27.95Z"/>
+              <path fill-rule="evenodd" d="M91 19H102.75C107.31 19 111 22.69 111 27.25C111 31.81 107.31 35.5 102.75 35.5H96.2V45H91V19ZM96.2 23.9V30.6H102.75C104.6 30.6 106.1 29.1 106.1 27.25C106.1 25.4 104.6 23.9 102.75 23.9H96.2Z"/>
+            </g>
+          </svg>
+        </div>
+        <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong>Primary Lockup Dark</strong>
+          <span class="mono" style="color:var(--tatap-ink-muted); white-space:nowrap;">tatap-lockup-dark.svg</span>
+        </div>
+        <p class="meta" style="margin-top:4px;">Untuk kanvas terang (#F4F5F7 / #FFFFFF), carousel, website, &amp; dokumen warna.</p>
+      </div>
+
+      <!-- Lockup Light -->
+      <div class="card">
+        <div class="logo-stage stage-dark">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 198 64" width="198" height="64" fill="none">
+            <defs>
+              <linearGradient id="ll-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ECFCCB"/><stop offset="35%" stop-color="#D9F99D"/><stop offset="100%" stop-color="#BEF264"/></linearGradient>
+              <linearGradient id="ll-gl" x1="32" y1="2" x2="32" y2="28" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+            </defs>
+            <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#ll-bg)"/>
+            <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1.5"/>
+            <path d="M18 3.5H46C53.5 3.5 59.5 9.2 60.4 16.5C50.5 22.5 38.5 25 32 25C25.5 25 13.5 22.5 3.6 16.5C4.5 9.2 10.5 3.5 18 3.5Z" fill="url(#ll-gl)"/>
+            <g stroke="#0F172A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.82">
+              <path d="M14 23V18C14 15.79 15.79 14 18 14H23"/><path d="M41 14H46C48.21 14 50 15.79 50 18V23"/>
+              <path d="M14 41V46C14 48.21 15.79 50 18 50H23"/><path d="M41 50H46C48.21 50 50 48.21 50 46V41"/>
+            </g>
+            <rect x="20" y="22" width="24" height="6" rx="3" fill="#0F172A"/>
+            <rect x="29" y="31.5" width="6" height="13.5" rx="3" fill="#166534"/>
+            <g transform="translate(78, 0)" fill="#FFFFFF">
+              <path d="M0 19H20V24.2H12.6V45H7.4V24.2H0V19Z"/>
+              <path fill-rule="evenodd" d="M31 19H36L45 45H39.4L37.53 39.6H29.47L27.6 45H22L31 19ZM33.5 27.95L31.06 35H35.94L33.5 27.95Z"/>
+              <path d="M44.5 19H64.5V24.2H57.1V45H51.9V24.2H44.5V19Z"/>
+              <path fill-rule="evenodd" d="M73 19H78L87 45H81.4L79.53 39.6H71.47L69.6 45H64L73 19ZM75.5 27.95L73.06 35H77.94L75.5 27.95Z"/>
+              <path fill-rule="evenodd" d="M91 19H102.75C107.31 19 111 22.69 111 27.25C111 31.81 107.31 35.5 102.75 35.5H96.2V45H91V19ZM96.2 23.9V30.6H102.75C104.6 30.6 106.1 29.1 106.1 27.25C106.1 25.4 104.6 23.9 102.75 23.9H96.2Z"/>
+            </g>
+          </svg>
+        </div>
+        <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong>Lockup Light (Dark)</strong>
+          <span class="mono" style="color:var(--tatap-ink-muted); white-space:nowrap;">tatap-lockup-light.svg</span>
+        </div>
+        <p class="meta" style="margin-top:4px;">Untuk latar #0F172A, cover Reels/TikTok gelap, &amp; slide presentasi eksekutif.</p>
+      </div>
+
+      <!-- Monochrome Print -->
+      <div class="card">
+        <div class="logo-stage stage-white">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="68" height="68" fill="none">
+            <rect x="3.5" y="3.5" width="57" height="57" rx="15" stroke="#0F172A" stroke-width="3"/>
+            <g stroke="#0F172A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 23V18C14 15.79 15.79 14 18 14H23"/><path d="M41 14H46C48.21 14 50 15.79 50 18V23"/>
+              <path d="M14 41V46C14 48.21 15.79 50 18 50H23"/><path d="M41 50H46C48.21 50 50 48.21 50 46V41"/>
+            </g>
+            <rect x="20" y="22" width="24" height="6" rx="3" fill="#0F172A"/>
+            <rect x="29" y="31.5" width="6" height="13.5" rx="3" fill="#0F172A"/>
+          </svg>
+        </div>
+        <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong>Monochrome Mark</strong>
+          <span class="mono" style="color:var(--tatap-ink-muted); white-space:nowrap;">tatap-mark-mono.svg</span>
+        </div>
+        <p class="meta" style="margin-top:4px;">100% solid #0F172A tanpa gradien untuk kop surat, PDF laporan, &amp; dokumen BOS/SIPLah.</p>
+      </div>
+    </section>
+
+    <section class="grid-3" style="margin-top:20px;">
+      <!-- Icons + Favicon -->
+      <div class="card">
+        <div class="logo-stage stage-light" style="gap:20px;">
+          <div style="text-align:center;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="56" height="56" fill="none">
+              <rect x="2" y="2" width="60" height="60" rx="16" fill="#0F172A"/>
+              <g stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 23V18C14 15.79 15.79 14 18 14H23"/><path d="M41 14H46C48.21 14 50 15.79 50 18V23"/><path d="M14 41V46C14 48.21 15.79 50 18 50H23"/><path d="M41 50H46C48.21 50 50 48.21 50 46V41"/></g>
+              <rect x="20" y="22" width="24" height="6" rx="3" fill="#BEF264"/><rect x="29" y="31.5" width="6" height="13.5" rx="3" fill="#FFFFFF"/>
+            </svg>
+            <div class="mono" style="font-size:10px; margin-top:6px; color:var(--tatap-ink-muted);">icon-dark</div>
+          </div>
+          <div style="background:#0F172A; padding:12px 14px 8px; border-radius:16px; text-align:center;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="56" height="56" fill="none">
+              <rect x="2" y="2" width="60" height="60" rx="16" fill="#BEF264"/>
+              <g stroke="#0F172A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 23V18C14 15.79 15.79 14 18 14H23"/><path d="M41 14H46C48.21 14 50 15.79 50 18V23"/><path d="M14 41V46C14 48.21 15.79 50 18 50H23"/><path d="M41 50H46C48.21 50 50 48.21 50 46V41"/></g>
+              <rect x="20" y="22" width="24" height="6" rx="3" fill="#0F172A"/><rect x="29" y="31.5" width="6" height="13.5" rx="3" fill="#166534"/>
+            </svg>
+            <div class="mono" style="font-size:10px; margin-top:4px; color:#94A3B8;">icon-light</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="display:flex; align-items:flex-end; gap:8px; justify-content:center; height:56px;">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" fill="none">
+                <rect x="2" y="2" width="60" height="60" rx="16" fill="#0F172A"/>
+                <g stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"><path d="M13 23V17.5C13 15.01 15.01 13 17.5 13H23"/><path d="M41 13H46.5C48.99 13 51 15.01 51 17.5V23"/><path d="M13 41V46.5C13 48.99 15.01 51 17.5 51H23"/><path d="M41 51H46.5C48.99 51 51 48.99 51 46.5V41"/></g>
+                <rect x="19" y="21.5" width="26" height="7" rx="3.5" fill="#BEF264"/><rect x="28.5" y="32" width="7" height="14" rx="3.5" fill="#FFFFFF"/>
+              </svg>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="18" height="18" fill="none">
+                <rect x="2" y="2" width="60" height="60" rx="16" fill="#0F172A"/>
+                <g stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"><path d="M13 23V17.5C13 15.01 15.01 13 17.5 13H23"/><path d="M41 13H46.5C48.99 13 51 15.01 51 17.5V23"/><path d="M13 41V46.5C13 48.99 15.01 51 17.5 51H23"/><path d="M41 51H46.5C48.99 51 51 48.99 51 46.5V41"/></g>
+                <rect x="19" y="21.5" width="26" height="7" rx="3.5" fill="#BEF264"/><rect x="28.5" y="32" width="7" height="14" rx="3.5" fill="#FFFFFF"/>
+              </svg>
+            </div>
+            <div class="mono" style="font-size:10px; margin-top:6px; color:var(--tatap-ink-muted);">favicon 32/16</div>
+          </div>
+        </div>
+        <div style="margin-top:14px;"><strong>App Icons &amp; Optical Favicon</strong></div>
+        <p class="meta" style="margin-top:4px;">Avatar profil sosmed, shortcut Kiosk, dan tab browser (stroke optik dipertebal di favicon).</p>
+      </div>
+
+      <!-- Clear Space -->
+      <div class="card">
+        <div class="logo-stage stage-grid">
+          <div class="clearspace-box">
+            <span class="clearspace-label">min 0.25x</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 198 64" width="154" height="50" fill="none">
+              <rect x="2" y="2" width="60" height="60" rx="16" fill="#0F172A"/>
+              <g stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"><path d="M14 23V18C14 15.79 15.79 14 18 14H23"/><path d="M41 14H46C48.21 14 50 15.79 50 18V23"/><path d="M14 41V46C14 48.21 15.79 50 18 50H23"/><path d="M41 50H46C48.21 50 50 48.21 50 46V41"/></g>
+              <rect x="20" y="22" width="24" height="6" rx="3" fill="#BEF264"/><rect x="29" y="31.5" width="6" height="13.5" rx="3" fill="#FFFFFF"/>
+              <g transform="translate(78, 0)" fill="#0F172A">
+                <path d="M0 19H20V24.2H12.6V45H7.4V24.2H0V19Z"/>
+                <path fill-rule="evenodd" d="M31 19H36L45 45H39.4L37.53 39.6H29.47L27.6 45H22L31 19ZM33.5 27.95L31.06 35H35.94L33.5 27.95Z"/>
+                <path d="M44.5 19H64.5V24.2H57.1V45H51.9V24.2H44.5V19Z"/>
+                <path fill-rule="evenodd" d="M73 19H78L87 45H81.4L79.53 39.6H71.47L69.6 45H64L73 19ZM75.5 27.95L73.06 35H77.94L75.5 27.95Z"/>
+                <path fill-rule="evenodd" d="M91 19H102.75C107.31 19 111 22.69 111 27.25C111 31.81 107.31 35.5 102.75 35.5H96.2V45H91V19ZM96.2 23.9V30.6H102.75C104.6 30.6 106.1 29.1 106.1 27.25C106.1 25.4 104.6 23.9 102.75 23.9H96.2Z"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div style="margin-top:14px;"><strong>Clear Space &amp; Ukuran Minimum</strong></div>
+        <p class="meta" style="margin-top:4px;">Zona bebas 0.25× tinggi ikon. Digital min. 24px (icon) / 104px (lockup); Cetak min. 8mm / 28mm.</p>
+      </div>
+
+      <!-- Co-branding White-Label -->
+      <div class="card">
+        <div class="logo-stage stage-white" style="flex-direction:column; gap:12px; padding:16px;">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 198 64" width="110" height="36" fill="none">
+              <rect x="2" y="2" width="60" height="60" rx="16" fill="#0F172A"/>
+              <g stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"><path d="M14 23V18C14 15.79 15.79 14 18 14H23"/><path d="M41 14H46C48.21 14 50 15.79 50 18V23"/><path d="M14 41V46C14 48.21 15.79 50 18 50H23"/><path d="M41 50H46C48.21 50 50 48.21 50 46V41"/></g>
+              <rect x="20" y="22" width="24" height="6" rx="3" fill="#BEF264"/><rect x="29" y="31.5" width="6" height="13.5" rx="3" fill="#FFFFFF"/>
+              <g transform="translate(78, 0)" fill="#0F172A">
+                <path d="M0 19H20V24.2H12.6V45H7.4V24.2H0V19Z"/>
+                <path fill-rule="evenodd" d="M31 19H36L45 45H39.4L37.53 39.6H29.47L27.6 45H22L31 19ZM33.5 27.95L31.06 35H35.94L33.5 27.95Z"/>
+                <path d="M44.5 19H64.5V24.2H57.1V45H51.9V24.2H44.5V19Z"/>
+                <path fill-rule="evenodd" d="M73 19H78L87 45H81.4L79.53 39.6H71.47L69.6 45H64L73 19ZM75.5 27.95L73.06 35H77.94L75.5 27.95Z"/>
+                <path fill-rule="evenodd" d="M91 19H102.75C107.31 19 111 22.69 111 27.25C111 31.81 107.31 35.5 102.75 35.5H96.2V45H91V19ZM96.2 23.9V30.6H102.75C104.6 30.6 106.1 29.1 106.1 27.25C106.1 25.4 104.6 23.9 102.75 23.9H96.2Z"/>
+              </g>
+            </svg>
+            <div style="width:1px; height:32px; background:rgba(15,23,42,0.18);"></div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div style="width:32px; height:32px; border-radius:10px; background:#E2E8F0; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px; color:#334155;">SN</div>
+              <div style="line-height:1.15;">
+                <div style="font-size:11px; font-weight:800;">SMA NUSANTARA</div>
+                <div style="font-size:10px; color:#64748B;">NPSN 2010XXXX</div>
+              </div>
+            </div>
+          </div>
+          <div style="font-size:11px; color:#64748B; background:#F4F5F7; padding:4px 10px; border-radius:999px;">
+            White-label US-01: Logo sekolah selalu primer di aplikasi &amp; kop PDF
+          </div>
+        </div>
+        <div style="margin-top:14px;"><strong>Co-Branding &amp; White-Label</strong></div>
+        <p class="meta" style="margin-top:4px;">Garis vertikal Swiss 1px untuk studi kasus/proposal; tinggi optik sejajar dengan lambang sekolah.</p>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 2: COLOR PALETTE & PROPORTIONS
+         ======================================================================= -->
+    <div id="colors" class="section-head">
+      <div>
+        <span class="eyebrow">02 / Color Tokens</span>
+        <h2 class="section-title">Palet Warna Glossy Bento Swiss</h2>
+      </div>
+      <p class="section-desc">
+        Klik kartu warna mana saja untuk menyalin kode HEX. 100% sinkron dengan <span class="mono">04_UI_UX_DESIGN_SYSTEM_GLOSSY_BENTO_SWISS.md</span> &amp; <span class="mono">brand-tokens.css</span>.
+      </p>
+    </div>
+
+    <section class="grid-4">
+      <div class="swatch-card" data-hex="#F4F5F7">
+        <div class="swatch-color" style="background:#F4F5F7; color:#0F172A;">
+          <span class="mono" style="font-weight:700;">#F4F5F7</span>
+          <span class="pill pill-muted">Kanvas</span>
+        </div>
+        <div class="swatch-body">
+          <div class="swatch-name">Cool Light Grey</div>
+          <div class="swatch-var">--tatap-canvas</div>
+          <div class="swatch-role">Latar utama aplikasi, carousel, &amp; slide pitch deck dengan mesh pastel halus.</div>
+        </div>
+      </div>
+
+      <div class="swatch-card" data-hex="#FFFFFF">
+        <div class="swatch-color" style="background:#FFFFFF; color:#0F172A;">
+          <span class="mono" style="font-weight:700;">#FFFFFF</span>
+          <span class="pill pill-muted">Kartu</span>
+        </div>
+        <div class="swatch-body">
+          <div class="swatch-name">Bento Surface White</div>
+          <div class="swatch-var">--tatap-surface</div>
+          <div class="swatch-role">Permukaan kartu Bento <span class="mono">rounded-3xl</span> + batas putih transparan &amp; shadow halus.</div>
+        </div>
+      </div>
+
+      <div class="swatch-card" data-hex="#BEF264">
+        <div class="swatch-color" style="background:linear-gradient(135deg,#D9F99D,#BEF264); color:#0F172A;">
+          <span class="mono" style="font-weight:700;">#D9F99D / #BEF264</span>
+          <span class="pill pill-dark">14.7:1</span>
+        </div>
+        <div class="swatch-body">
+          <div class="swatch-name">Lime Glossy (Primer)</div>
+          <div class="swatch-var">--tatap-lime-soft / --tatap-lime</div>
+          <div class="swatch-role">Highlight angka positif, CTA utama, progress bar, &amp; scan beam. Wajib teks #0F172A.</div>
+        </div>
+      </div>
+
+      <div class="swatch-card" data-hex="#0F172A">
+        <div class="swatch-color" style="background:#0F172A; color:#FFFFFF;">
+          <span class="mono" style="font-weight:700;">#0F172A</span>
+          <span class="pill pill-lime">Teks &amp; Dark</span>
+        </div>
+        <div class="swatch-body">
+          <div class="swatch-name">Swiss Ink</div>
+          <div class="swatch-var">--tatap-ink / --tatap-surface-dark</div>
+          <div class="swatch-role">Teks utama kontras tinggi, kapsul menu aktif, &amp; kartu eksekutif gelap.</div>
+        </div>
+      </div>
+
+      <div class="swatch-card" data-hex="#DCFCE7">
+        <div class="swatch-color" style="background:#DCFCE7; color:#166534;">
+          <span class="mono" style="font-weight:700;">#DCFCE7 · #166534</span>
+          <span class="pill pill-sage">Hadir</span>
+        </div>
+        <div class="swatch-body">
+          <div class="swatch-name">Sage Pastel</div>
+          <div class="swatch-var">--tatap-sage-bg / text</div>
+          <div class="swatch-role">Status Hadir / On-Time, verifikasi Kiosk sukses, &amp; indikator Rust Engine aktif.</div>
+        </div>
+      </div>
+
+      <div class="swatch-card" data-hex="#FEF08A">
+        <div class="swatch-color" style="background:#FEF08A; color:#854D0E;">
+          <span class="mono" style="font-weight:700;">#FEF08A · #854D0E</span>
+          <span class="pill pill-amber">Terlambat</span>
+        </div>
+        <div class="swatch-body">
+          <div class="swatch-name">Lemon Amber</div>
+          <div class="swatch-var">--tatap-amber-bg / text</div>
+          <div class="swatch-role">Status Terlambat gerbang, pengajuan Izin/Sakit, &amp; badge Gate Pass piket.</div>
+        </div>
+      </div>
+
+      <div class="swatch-card" data-hex="#FEE2E2">
+        <div class="swatch-color" style="background:#FEE2E2; color:#991B1B;">
+          <span class="mono" style="font-weight:700;">#FEE2E2 · #991B1B</span>
+          <span class="pill pill-coral">Bolos JP</span>
+        </div>
+        <div class="swatch-body">
+          <div class="swatch-name">Soft Coral</div>
+          <div class="swatch-var">--tatap-coral-bg / text</div>
+          <div class="swatch-role">Status Alpha, deteksi otomatis <span class="mono">BOLOS_JP</span>, &amp; Early Warning Radar BK.</div>
+        </div>
+      </div>
+
+      <div class="swatch-card" data-hex="#64748B">
+        <div class="swatch-color" style="background:#64748B; color:#FFFFFF;">
+          <span class="mono" style="font-weight:700;">#64748B</span>
+          <span class="pill pill-muted">Metadata</span>
+        </div>
+        <div class="swatch-body">
+          <div class="swatch-name">Slate Metadata</div>
+          <div class="swatch-var">--tatap-ink-muted</div>
+          <div class="swatch-role">Label kecil (12–13px), keterangan waktu, sumber data, &amp; metadata tabel.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="card" style="margin-top:20px; padding:20px 24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <strong>Aturan Proporsi Warna Visual (65 / 20 / 10 / 5)</strong>
+        <span class="meta">Menjaga kesan bersih, lega, dan eksekutif pada setiap konten</span>
+      </div>
+      <div class="ratio-bar">
+        <div style="width:65%; background:linear-gradient(90deg,#F4F5F7,#FFFFFF);" title="65% Kanvas & Putih"></div>
+        <div style="width:20%; background:#0F172A;" title="20% Swiss Ink"></div>
+        <div style="width:10%; background:#BEF264;" title="10% Lime Glossy"></div>
+        <div style="width:5%; background:linear-gradient(90deg,#DCFCE7 33%,#FEF08A 33% 66%,#FEE2E2 66%);" title="5% Semantic Pastels"></div>
+      </div>
+      <div style="display:flex; gap:18px; flex-wrap:wrap; font-size:12px; color:var(--tatap-ink-secondary);">
+        <span><strong>65%</strong> Kanvas &amp; Kartu Putih (#F4F5F7 / #FFFFFF)</span>
+        <span><strong>20%</strong> Swiss Ink (#0F172A / #64748B)</span>
+        <span><strong>10%</strong> Lime Glossy (#D9F99D / #BEF264)</span>
+        <span><strong>5%</strong> Semantic Pastels (Status Only)</span>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         SECTION 3: TYPOGRAPHY & CORE BENTO COMPONENTS
+         ======================================================================= -->
+    <div id="typography" class="section-head">
+      <div>
+        <span class="eyebrow">03 / Typography &amp; UI Primitives</span>
+        <h2 class="section-title">Tipografi Swiss KPI &amp; Komponen Dashboard</h2>
+      </div>
+      <p class="section-desc">
+        <strong>Plus Jakarta Sans / Inter</strong> dengan <span class="mono">tabular-nums</span> wajib aktif pada angka statistik, dipadukan kartu asimetris &amp; Dot-Matrix Chart.
+      </p>
+    </div>
+
+    <section class="grid-asymmetric">
+      <!-- Type Scale Card -->
+      <div class="card" style="display:flex; flex-direction:column; gap:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--tatap-border-subtle); padding-bottom:14px;">
+          <div>
+            <div class="meta">Swiss KPI Display · 64px · 700 · -0.04em · tabular-nums</div>
+            <div class="kpi" style="font-size:60px; margin-top:4px;">94.8%</div>
+          </div>
+          <span class="pill pill-lime">Hadir Hari Ini</span>
+        </div>
+        <div style="border-bottom:1px solid var(--tatap-border-subtle); padding-bottom:14px;">
+          <div class="meta">Headline H1 · 32–36px · 700 · -0.03em</div>
+          <div style="font-size:30px; font-weight:700; letter-spacing:-0.03em; line-height:1.15; margin-top:4px;">Pantau Kedisiplinan Sekolah dalam 5 Detik</div>
+        </div>
+        <div style="border-bottom:1px solid var(--tatap-border-subtle); padding-bottom:14px;">
+          <div class="meta">Section Title H2 · 22–24px · 700 · -0.02em</div>
+          <div style="font-size:21px; font-weight:700; letter-spacing:-0.02em; margin-top:4px;">Deteksi Otomatis Siswa Bolos Jam Tengah</div>
+        </div>
+        <div style="display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+          <div>
+            <div class="meta">Body Copy · 15px · 400/500</div>
+            <p style="font-size:15px; color:var(--tatap-ink-secondary); margin-top:4px; max-width:390px;">
+              Validasi silang otomatis antara log gerbang pagi dan presensi Jam Pelajaran oleh Guru Mapel.
+            </p>
+          </div>
+          <div>
+            <div class="meta">Metadata · 12–13px · #64748B</div>
+            <div style="font-size:12.5px; color:var(--tatap-ink-muted); font-weight:500; margin-top:4px;">Diperbarui 07:15 WIB · Server Lokal LAN</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Executive Bento Widget + Badges -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div class="meta">Dot-Matrix Attendance Chart (30 Hari)</div>
+              <strong style="font-size:16px;">Tren Kehadiran Siswa</strong>
+            </div>
+            <span class="pill pill-sage">↑ 3.2% bln ini</span>
+          </div>
+          <div class="dot-matrix" aria-hidden="true">
+            <span class="dot-cell hi"></span><span class="dot-cell hi"></span><span class="dot-cell mid"></span><span class="dot-cell hi"></span><span class="dot-cell hi"></span>
+            <span class="dot-cell warn"></span><span class="dot-cell hi"></span><span class="dot-cell hi"></span><span class="dot-cell mid"></span><span class="dot-cell hi"></span>
+            <span class="dot-cell hi"></span><span class="dot-cell hi"></span><span class="dot-cell alert"></span><span class="dot-cell hi"></span><span class="dot-cell hi"></span>
+            <span class="dot-cell hi"></span><span class="dot-cell mid"></span><span class="dot-cell hi"></span><span class="dot-cell hi"></span><span class="dot-cell hi"></span>
+            <span class="dot-cell hi"></span><span class="dot-cell warn"></span><span class="dot-cell hi"></span><span class="dot-cell hi"></span><span class="dot-cell mid"></span>
+            <span class="dot-cell hi"></span><span class="dot-cell hi"></span><span class="dot-cell hi"></span><span class="dot-cell hi"></span><span class="dot-cell hi"></span>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-top:14px; font-size:12px; color:var(--tatap-ink-muted);">
+            <span>1.148 Hadir</span><span>18 Terlambat</span><span>3 Indikasi Bolos JP</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="meta" style="margin-bottom:10px;">Semantic Status Pill Library</div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <span class="pill pill-sage"><span class="pulse-dot"></span>RUST ENGINE ONLINE</span>
+            <span class="pill pill-sage">HADIR_GERBANG</span>
+            <span class="pill pill-lime">SCAN 420ms</span>
+            <span class="pill pill-amber">TERLAMBAT (+12m)</span>
+            <span class="pill pill-amber">GATE_PASS AKTIF</span>
+            <span class="pill pill-coral">BOLOS_JP · RADAR BK</span>
+            <span class="pill pill-dark">OFFLINE-FIRST READY</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 4: SOCIAL MEDIA TEMPLATE MOCKUPS
+         ======================================================================= -->
+    <div id="social-templates" class="section-head">
+      <div>
+        <span class="eyebrow">04 / Social Media Templates</span>
+        <h2 class="section-title">Pratinjau Template Konten Sosial Media</h2>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button id="toggleSafeBtn" class="btn btn-dark" type="button">Tampilkan Safe Zone 9:16</button>
+      </div>
+    </div>
+
+    <section class="mockup-grid">
+      <!-- Template A: 9:16 Reels / TikTok Cover -->
+      <div>
+        <div class="meta" style="margin-bottom:10px; font-weight:700;">Template A · Reels / TikTok Cover (9:16)</div>
+        <div id="reelsFrame" class="reels-frame">
+          <div class="safe-zone-overlay">
+            <div class="safe-top"></div>
+            <div class="safe-right"></div>
+            <div class="safe-bottom"></div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:26px;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 198 64" width="94" height="30" fill="none">
+              <rect x="2" y="2" width="60" height="60" rx="16" fill="#BEF264"/>
+              <g stroke="#0F172A" stroke-width="3.6" stroke-linecap="round"><path d="M14 23V18C14 15.79 15.79 14 18 14H23"/><path d="M41 14H46C48.21 14 50 15.79 50 18V23"/><path d="M14 41V46C14 48.21 15.79 50 18 50H23"/><path d="M41 50H46C48.21 50 50 48.21 50 46V41"/></g>
+              <rect x="20" y="22" width="24" height="6" rx="3" fill="#0F172A"/><rect x="29" y="31.5" width="6" height="13.5" rx="3" fill="#166534"/>
+              <g transform="translate(78, 0)" fill="#FFFFFF">
+                <path d="M0 19H20V24.2H12.6V45H7.4V24.2H0V19Z"/>
+                <path fill-rule="evenodd" d="M31 19H36L45 45H39.4L37.53 39.6H29.47L27.6 45H22L31 19ZM33.5 27.95L31.06 35H35.94L33.5 27.95Z"/>
+                <path d="M44.5 19H64.5V24.2H57.1V45H51.9V24.2H44.5V19Z"/>
+                <path fill-rule="evenodd" d="M73 19H78L87 45H81.4L79.53 39.6H71.47L69.6 45H64L73 19ZM75.5 27.95L73.06 35H77.94L75.5 27.95Z"/>
+                <path fill-rule="evenodd" d="M91 19H102.75C107.31 19 111 22.69 111 27.25C111 31.81 107.31 35.5 102.75 35.5H96.2V45H91V19ZM96.2 23.9V30.6H102.75C104.6 30.6 106.1 29.1 106.1 27.25C106.1 25.4 104.6 23.9 102.75 23.9H96.2Z"/>
+              </g>
+            </svg>
+            <span class="pill pill-lime" style="font-size:10px; padding:4px 9px;">DEMO REAL</span>
+          </div>
+
+          <div style="margin:auto 0;">
+            <span class="pill pill-sage" style="font-size:10.5px; margin-bottom:10px;">● FACE REC &lt; 2 DETIK</span>
+            <h3 style="font-size:26px; font-weight:800; line-height:1.12; letter-spacing:-0.03em;">
+              Antrean Gerbang Pagi <span style="color:#BEF264;">Selesai.</span>
+            </h3>
+
+            <div class="kiosk-lens">
+              <div class="kiosk-corners">
+                <span class="mono" style="font-size:10px; color:#BEF264;">KIOSK GERBANG 01</span>
+                <span class="mono" style="font-size:10px; color:#86EFAC;">420ms · LAN</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div style="width:42px; height:42px; border-radius:12px; background:rgba(190,242,100,0.2); border:1.5px solid #BEF264; display:flex; align-items:center; justify-content:center; font-weight:800; color:#BEF264; font-size:13px;">NP</div>
+                <div>
+                  <div style="font-size:13px; font-weight:700;">Nadya Putri (Fiktif)</div>
+                  <div style="font-size:11px; color:#94A3B8;">XI IPA 2 · 06:42 WIB · WA Terkirim</div>
+                </div>
+              </div>
+              <div class="kiosk-scan-line"></div>
+              <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#CBD5E1;">
+                <span>✓ Anti-Spoofing</span>
+                <span>✓ Offline-First</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:44px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.14); border-radius:14px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:11px; color:#E2E8F0;">Ketik <strong>DEMO TATAP</strong> untuk uji 15 mnt</span>
+            <span class="pill pill-lime" style="font-size:10px; padding:3px 8px;">&lt;2s</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Carousel + Comparison + WA Magic Link -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <!-- Template B: Carousel Bento Swiss -->
+        <div>
+          <div class="meta" style="margin-bottom:10px; font-weight:700;">Template B · Carousel Bento Swiss Cover (4:5 / 1:1)</div>
+          <div class="carousel-frame">
+            <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.85); border-radius:999px; padding:8px 14px; border:1px solid #FFFFFF;">
+              <span style="font-size:12px; font-weight:800; letter-spacing:0.04em;">TATAP</span>
+              <span class="pill pill-coral" style="font-size:11px;">ANTI-BOLOS JAM TENGAH</span>
+              <span class="mono" style="font-size:11px; color:#64748B;">01/06</span>
+            </div>
+
+            <h3 style="font-size:26px; font-weight:800; letter-spacing:-0.03em; line-height:1.14; margin-top:4px;">
+              Absen Gerbang Pagi Hadir, Tapi Jam Ke-3 Hilang di Kelas?
+            </h3>
+
+            <div class="grid-3" style="gap:12px;">
+              <div class="card" style="padding:16px; border-radius:18px;">
+                <span class="pill pill-sage" style="font-size:10.5px;">06:44 WIB</span>
+                <div style="font-weight:700; font-size:13.5px; margin-top:8px;">Hadir di Gerbang</div>
+                <div class="meta" style="font-size:11.5px; margin-top:2px;">Scan wajah &lt;2 detik tercatat</div>
+              </div>
+              <div class="card" style="padding:16px; border-radius:18px; border:1.5px solid #FCA5A5;">
+                <span class="pill pill-coral" style="font-size:10.5px;">09:15 WIB</span>
+                <div style="font-weight:700; font-size:13.5px; margin-top:8px; color:#991B1B;">Otomatis BOLOS_JP</div>
+                <div class="meta" style="font-size:11.5px; margin-top:2px;">Tak ada di JP-3 &amp; tanpa Gate Pass</div>
+              </div>
+              <div class="card-lime" style="padding:16px; border-radius:18px;">
+                <span class="pill pill-dark" style="font-size:10.5px;">1 KLIK BK</span>
+                <div style="font-weight:800; font-size:13.5px; margin-top:8px;">Radar BK &amp; PDF SP</div>
+                <div style="font-size:11.5px; margin-top:2px; opacity:0.85;">Poin &amp; panggilan ortu otomatis</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Template C & E Side by Side -->
+        <div class="grid-2">
+          <!-- Template C: Comparison Card -->
+          <div>
+            <div class="meta" style="margin-bottom:10px; font-weight:700;">Template C · Comparison Card (Fingerprint / SaaS vs TATAP)</div>
+            <div class="card" style="padding:18px;">
+              <div class="compare-grid">
+                <div style="background:#F8FAFC; border:1px solid var(--tatap-border-subtle); border-radius:18px; padding:16px;">
+                  <span class="pill pill-coral">Cara Lama</span>
+                  <ul class="compare-list">
+                    <li><span>✕</span><span>Antre fingerprint 10–15 menit pagi hari</span></li>
+                    <li><span>✕</span><span>Jari basah/kotor sering gagal pindai</span></li>
+                    <li><span>✕</span><span>Celah bolos setelah jam ke-1 tak terlacak</span></li>
+                    <li><span>✕</span><span>Biaya langganan SaaS per siswa tiap bulan</span></li>
+                  </ul>
+                </div>
+                <div style="background:#0F172A; color:#FFFFFF; border-radius:18px; padding:16px;">
+                  <span class="pill pill-lime">Dengan TATAP</span>
+                  <ul class="compare-list">
+                    <li style="color:#E2E8F0;"><span style="color:#BEF264;">✓</span><span>Face Rec &lt;2 detik + Dynamic QR 10 dtk</span></li>
+                    <li style="color:#E2E8F0;"><span style="color:#BEF264;">✓</span><span>Anti-Bolos JP otomatis + Radar BK</span></li>
+                    <li style="color:#E2E8F0;"><span style="color:#BEF264;">✓</span><span>WA Magic Link tanpa instal aplikasi</span></li>
+                    <li style="color:#E2E8F0;"><span style="color:#BEF264;">✓</span><span>Sekali beli, 100% aset server sekolah</span></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Template E: WA Magic Link Showcase -->
+          <div>
+            <div class="meta" style="margin-bottom:10px; font-weight:700;">Template E · Zero-App WA Magic Link Orang Tua</div>
+            <div class="card" style="padding:18px; background:linear-gradient(180deg,#ECFDF5 0%,#F4F5F7 100%);">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span class="pill pill-sage">Notifikasi WA &lt; 10 Detik</span>
+                <span class="meta" style="font-size:11.5px;">Tanpa Instal Aplikasi</span>
+              </div>
+              <div class="wa-bubble">
+                <div style="font-weight:700; color:#0F172A;">SMA Nusantara — Info Kehadiran</div>
+                <p style="margin-top:6px; color:#334155;">
+                  Yth. Orang Tua/Wali <strong>Nadya Putri (XI IPA 2)</strong>, ananda telah tiba di gerbang sekolah pukul <strong>06:42 WIB</strong> (Status: <strong>TEPAT WAKTU</strong>).
+                </p>
+                <div class="wa-link-card">
+                  <div>
+                    <div style="font-size:12px; font-weight:700;">Buka Bukti Foto &amp; Izin Sakit</div>
+                    <div class="mono" style="font-size:10.5px; color:#64748B;">tatap.sekolah.sch.id/m/8x9k...</div>
+                  </div>
+                  <span class="pill pill-lime">Buka →</span>
+                </div>
+                <div style="text-align:right; font-size:10.5px; color:#64748B; margin-top:6px;">06:42 ✓✓</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 5: SALES COLLATERAL VISUAL DIRECTION
+         ======================================================================= -->
+    <div id="collateral" class="section-head">
+      <div>
+        <span class="eyebrow">05 / Sales Collateral Alignment</span>
+        <h2 class="section-title">Arahan Visual Pitch Deck &amp; Kop SIPLah / BOS</h2>
+      </div>
+      <p class="section-desc">
+        Standar visual selaras untuk materi presentasi Kepala Sekolah, Ketua Yayasan, dan dokumen pengadaan sekolah negeri.
+      </p>
+    </div>
+
+    <section class="grid-2">
+      <!-- Pitch Deck 16:9 Cover Specimen -->
+      <div class="card">
+        <div class="meta" style="margin-bottom:12px; font-weight:700;">Cover Pitch Deck Eksekutif (16:9 · 1920×1080)</div>
+        <div class="deck-preview">
+          <div>
+            <span class="pill pill-lime" style="font-size:10px;">PROPOSAL SOLUSI SEKOLAH</span>
+            <h3 style="font-size:22px; font-weight:800; letter-spacing:-0.03em; line-height:1.15; margin:12px 0 8px;">
+              Smart School Gate &amp; Academic Attendance
+            </h3>
+            <p style="font-size:12px; color:#94A3B8;">Sekali Tatap, Hadir Tercatat. Aset On-Premise siap Dapodik &amp; e-Rapor.</p>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:12px;">
+              <div style="font-size:10px; color:#94A3B8;">FACE REC KIOSK</div>
+              <div style="font-size:24px; font-weight:800; color:#BEF264; font-variant-numeric:tabular-nums;">&lt; 2 Detik</div>
+            </div>
+            <div style="background:#FFFFFF; color:#0F172A; border-radius:14px; padding:12px;">
+              <div style="font-size:10px; color:#64748B;">TURNKEY ON-PREMISE</div>
+              <div style="font-size:14px; font-weight:800; margin-top:2px;">Rp 15 – 28 Jt · Sekali Beli</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kop Proposal A4 SIPLah / BOS Monochrome Ready -->
+      <div class="card">
+        <div class="meta" style="margin-bottom:12px; font-weight:700;">Kop Proposal Pengadaan SIPLah / Dana BOS (A4 · Siap Cetak B&amp;W)</div>
+        <div class="kop-preview">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:2px solid #0F172A;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="38" height="38" fill="none">
+                <rect x="3.5" y="3.5" width="57" height="57" rx="15" stroke="#0F172A" stroke-width="3.2"/>
+                <g stroke="#0F172A" stroke-width="3.4" stroke-linecap="round"><path d="M14 23V18C14 15.79 15.79 14 18 14H23"/><path d="M41 14H46C48.21 14 50 15.79 50 18V23"/><path d="M14 41V46C14 48.21 15.79 50 18 50H23"/><path d="M41 50H46C48.21 50 50 48.21 50 46V41"/></g>
+                <rect x="20" y="22" width="24" height="6" rx="3" fill="#0F172A"/><rect x="29" y="31.5" width="6" height="13.5" rx="3" fill="#0F172A"/>
+              </svg>
+              <div>
+                <div style="font-size:15px; font-weight:800; letter-spacing:0.06em;">TATAP</div>
+                <div style="font-size:10.5px; color:#475569;">Smart School Gate &amp; Academic Attendance</div>
+              </div>
+            </div>
+            <div style="text-align:right; font-size:10.5px; color:#475569; line-height:1.4;">
+              <div class="mono" style="font-size:10.5px; color:#0F172A; font-weight:700;">NO: 001/PROP-BOS/TATAP/2026</div>
+              <div>Skema Pengadaan: SIPLah / Dana BOS / Komite</div>
+            </div>
+          </div>
+          <div style="height:3px; background:#BEF264; margin-bottom:14px;"></div>
+          <div style="font-size:13px; font-weight:700;">Penawaran Paket Turnkey Perangkat &amp; Lisensi Perpetual</div>
+          <p style="font-size:12px; color:#475569; margin-top:6px;">
+            Menggunakan <span class="mono">tatap-mark-mono.svg</span> agar kop tetap tajam saat dicetak hitam-putih di Ruang TU maupun dilampirkan dalam SPJ BOS.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">HEX disalin</div>
+
+  <script>
+    (function () {
+      const toast = document.getElementById('toast');
+      let timer;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(timer);
+        timer = setTimeout(() => toast.classList.remove('show'), 1800);
+      }
+
+      document.querySelectorAll('.swatch-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const hex = card.getAttribute('data-hex');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(hex).then(() => showToast('Disalin: ' + hex)).catch(() => showToast('Kode warna: ' + hex));
+          } else {
+            showToast('Kode warna: ' + hex);
+          }
+        });
+      });
+
+      const toggleBtn = document.getElementById('toggleSafeBtn');
+      const reels = document.getElementById('reelsFrame');
+      toggleBtn.addEventListener('click', () => {
+        const active = reels.classList.toggle('show-safe');
+        toggleBtn.textContent = active ? 'Sembunyikan Safe Zone 9:16' : 'Tampilkan Safe Zone 9:16';
+        toggleBtn.className = active ? 'btn btn-lime' : 'btn btn-dark';
+      });
+
+      // Highlight active top-nav link on click
+      const links = document.querySelectorAll('.nav-links a');
+      links.forEach((link) => {
+        link.addEventListener('click', () => {
+          links.forEach((l) => l.classList.remove('active'));
+          link.classList.add('active');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

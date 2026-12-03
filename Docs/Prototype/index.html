@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TATAP Prototype | Hub</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/surfaces.css">
+</head>
+<body>
+<div class="proto">
+  <span class="proto-dot" aria-hidden="true"></span>
+  <strong>TATAP Prototype</strong>
+  <nav aria-label="Navigasi prototype">
+    <a href="index.html" aria-current="page">Hub</a>
+    <a href="kiosk.html">Kiosk</a>
+    <a href="desktop.html">Desktop</a>
+    <a href="mobile.html">Mobile</a>
+    <a href="parent.html">Orang Tua</a>
+    <a href="print.html">Cetak</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="demo-badge">Data contoh</span>
+</div>
+
+<main class="page" style="padding-top:0">
+  <section class="hub-hero">
+    <div class="brand"><span class="mark">TT</span> Smart School Gate &amp; Academic Attendance</div>
+    <h1>Prototype operasional kehadiran sekolah.</h1>
+    <p>Sepuluh peran, empat surface, satu alur data dari gerbang sampai orang tua. Semua layar memakai token Glossy Bento Swiss dari dokumen 04 dan spesifikasi layar dari dokumen 10.</p>
+    <div class="hub-meta">
+      <div><strong>39</strong> layar</div>
+      <div><strong>10</strong> peran</div>
+      <div><strong>20</strong> user story</div>
+      <div><strong>5</strong> template cetak</div>
+    </div>
+  </section>
+
+  <section class="hub-grid" aria-label="Surface prototype">
+    <a class="hub-card" href="kiosk.html">
+      <div class="hub-preview"><div class="hub-prev-kiosk"><div class="frame"></div></div></div>
+      <div>
+        <h3>Kiosk Gerbang</h3>
+        <p>K1 sampai K9: scan wajah, QR fallback, mode pulang, offline, dan validasi Gate Pass.</p>
+      </div>
+      <span class="go">Buka kiosk gerbang</span>
+    </a>
+
+    <a class="hub-card" href="desktop.html">
+      <div class="hub-preview"><div class="hub-prev-desktop"><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div>
+        <h3>Desktop Staf</h3>
+        <p>T1 sampai T10, P1 dan P2, G1 sampai G3, B1, W1 dan W2. Operator TU, Kepala Sekolah, Piket, Satpam, BK, Wali Kelas, dan vendor.</p>
+      </div>
+      <span class="go">Buka desktop staf</span>
+    </a>
+
+    <a class="hub-card" href="mobile.html#guru">
+      <div class="hub-preview"><div class="hub-prev-mobile"><i></i><i></i><i></i></div></div>
+      <div>
+        <h3>Mobile Guru</h3>
+        <p>M1 sampai M3: jadwal, buka sesi, presensi kelas, deteksi bolos, dan jurnal mengajar.</p>
+      </div>
+      <span class="go">Buka mobile guru</span>
+    </a>
+
+    <a class="hub-card" href="mobile.html#siswa">
+      <div class="hub-preview"><div class="hub-prev-qr"><i></i></div></div>
+      <div>
+        <h3>Mobile Siswa</h3>
+        <p>S1 sampai S4: kartu QR dinamis, absen GPS, pengajuan izin, dan riwayat kehadiran.</p>
+      </div>
+      <span class="go">Buka kartu siswa </span>
+    </a>
+
+    <a class="hub-card" href="parent.html">
+      <div class="hub-preview"><div class="hub-prev-desktop" style="grid-template-columns:1fr"><i style="background:var(--lime)"></i><i></i></div></div>
+      <div>
+        <h3>Portal Orang Tua</h3>
+        <p>O1 sampai O4: bukti kehadiran lewat Magic Link, pengajuan izin, state kedaluwarsa, dan consent privasi.</p>
+      </div>
+      <span class="go">Buka portal orang tua</span>
+    </a>
+
+    <a class="hub-card" href="print.html">
+      <div class="hub-preview"><div class="hub-prev-print"><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div>
+        <h3>Template Cetak</h3>
+        <p>Rekap, Surat Peringatan, Gate Pass 80mm, kartu pelajar CR80, dan laporan eksekutif.</p>
+      </div>
+      <span class="go">Lihat template cetak</span>
+    </a>
+  </section>
+
+  <p class="hub-note"><strong>Catatan:</strong> seluruh nama, foto, angka, dan tautan pada prototype adalah data contoh. Tidak ada koneksi ke server, kamera, atau WhatsApp. Gunakan kontrol simulasi di tiap surface untuk menguji state.</p>
+</main>
+</body>
+</html>

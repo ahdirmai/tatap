@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TATAP Prototype | Portal Orang Tua</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/surfaces.css">
+<style>
+  .phone.portal-phone .screen { padding-bottom: 32px; }
+</style>
+</head>
+<body>
+<div class="proto">
+  <span class="proto-dot" aria-hidden="true"></span>
+  <strong>TATAP Prototype</strong>
+  <nav aria-label="Navigasi prototype">
+    <a href="index.html">Hub</a>
+    <a href="kiosk.html">Kiosk</a>
+    <a href="desktop.html">Desktop</a>
+    <a href="mobile.html">Mobile</a>
+    <a href="parent.html" aria-current="page">Orang Tua</a>
+    <a href="print.html">Cetak</a>
+  </nav>
+  <span class="spacer"></span>
+  <label class="sr-only" for="pToken">Status tautan</label>
+  <select id="pToken" aria-label="Status tautan">
+    <option value="valid">Token valid</option>
+    <option value="expired">Token kedaluwarsa</option>
+    <option value="invalid">Token tidak valid</option>
+  </select>
+  <label class="sr-only" for="pScreen">Layar prototype</label>
+  <select id="pScreen" aria-label="Pilih layar">
+    <option value="O1">O1 Bukti kehadiran</option>
+    <option value="O2">O2 Ajukan izin</option>
+    <option value="O3">O3 Tautan kedaluwarsa</option>
+    <option value="O4">O4 Consent</option>
+  </select>
+  <span class="demo-badge">Data contoh</span>
+</div>
+
+<main class="phone-stage">
+  <div class="phone portal-phone">
+    <div class="screen" id="pView"></div>
+  </div>
+  <p class="phone-note">Magic Link membuka data satu anak tanpa login. Tautan kedaluwarsa tidak menampilkan nama, kelas, atau foto.</p>
+</main>
+
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/parent.js"></script>
+</body>
+</html>

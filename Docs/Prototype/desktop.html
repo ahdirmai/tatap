@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TATAP Prototype | Desktop Staf</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/surfaces.css">
+</head>
+<body>
+<div class="proto">
+  <span class="proto-dot" aria-hidden="true"></span>
+  <strong>TATAP Prototype</strong>
+  <nav aria-label="Navigasi prototype">
+    <a href="index.html">Hub</a>
+    <a href="kiosk.html">Kiosk</a>
+    <a href="desktop.html" aria-current="page">Desktop</a>
+    <a href="mobile.html">Mobile</a>
+    <a href="parent.html">Orang Tua</a>
+    <a href="print.html">Cetak</a>
+  </nav>
+  <span class="spacer"></span>
+  <label class="sr-only" for="protoRole">Role prototype</label>
+  <select id="protoRole" aria-label="Pilih role">
+    <option value="tu">Operator TU</option>
+    <option value="kepsek">Kepala Sekolah</option>
+    <option value="piket">Guru Piket</option>
+    <option value="bk">Guru BK</option>
+    <option value="wali">Wali Kelas</option>
+    <option value="satpam">Satpam</option>
+    <option value="super_admin">Super Admin</option>
+  </select>
+  <label class="sr-only" for="protoScreen">Layar prototype</label>
+  <select id="protoScreen" aria-label="Pilih layar">
+    <optgroup label="Operator TU">
+      <option value="T10">T10 Dashboard TU</option>
+      <option value="T3">T3 Impor Dapodik</option>
+      <option value="T4">T4 Data Master</option>
+      <option value="T5">T5 Enrollment Wajah</option>
+      <option value="T6">T6 Kalender Akademik</option>
+      <option value="T7">T7 Penugasan Inval</option>
+      <option value="T8">T8 Rekap dan Ekspor</option>
+      <option value="T9">T9 Pengaturan</option>
+    </optgroup>
+    <optgroup label="Kepala Sekolah">
+      <option value="P1">P1 Dashboard</option>
+      <option value="P2">P2 Persetujuan</option>
+    </optgroup>
+    <optgroup label="Guru Piket">
+      <option value="G1">G1 Monitor Gerbang</option>
+      <option value="G2">G2 Gate Pass</option>
+      <option value="G3">G3 Koreksi dan Konflik</option>
+    </optgroup>
+    <optgroup label="Guru BK">
+      <option value="B1">B1 Radar Kedisiplinan</option>
+    </optgroup>
+    <optgroup label="Wali Kelas">
+      <option value="W1">W1 Persetujuan Izin</option>
+      <option value="W2">W2 Perwalian</option>
+    </optgroup>
+    <optgroup label="Sistem">
+      <option value="T1">T1 Login dan Lisensi</option>
+      <option value="T2">T2 Setup Sekolah</option>
+      <option value="X1">X1 Error dan Status</option>
+    </optgroup>
+  </select>
+  <span class="demo-badge">Data contoh</span>
+</div>
+
+<div id="loginRoot"></div>
+
+<div id="appRoot" hidden>
+  <header class="appbar">
+    <nav class="navpill" id="nav" aria-label="Navigasi aplikasi"></nav>
+  </header>
+  <main class="page" id="view"></main>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/screens-tu.js"></script>
+<script src="assets/screens-ops.js"></script>
+<script src="assets/desktop.js"></script>
+</body>
+</html>

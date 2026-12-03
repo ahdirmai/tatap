@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="TATAP Monochrome Mark">
+  <title>TATAP Monochrome Mark (Single-Color — For B&amp;W Print, Official Letterhead &amp; PDFs)</title>
+  <!-- Outer Swiss Frame (100% Solid Monochrome — Zero Gradients) -->
+  <rect x="3.5" y="3.5" width="57" height="57" rx="15" stroke="#0F172A" stroke-width="3"/>
+
+  <!-- Biometric Face-Scan Viewfinder Corners -->
+  <g stroke="#0F172A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 23V18C14 15.7909 15.7909 14 18 14H23"/>
+    <path d="M41 14H46C48.2091 14 50 15.7909 50 18V23"/>
+    <path d="M14 41V46C14 48.2091 15.7909 50 18 50H23"/>
+    <path d="M41 50H46C48.2091 50 50 48.2091 50 46V41"/>
+  </g>
+
+  <!-- Smart Gate 'T' Monogram -->
+  <rect x="20" y="22" width="24" height="6" rx="3" fill="#0F172A"/>
+  <rect x="29" y="31.5" width="6" height="13.5" rx="3" fill="#0F172A"/>
+</svg>

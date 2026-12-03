@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TATAP Prototype | Template Cetak</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/surfaces.css">
+</head>
+<body>
+<div class="proto">
+  <span class="proto-dot" aria-hidden="true"></span>
+  <strong>TATAP Prototype</strong>
+  <nav aria-label="Navigasi prototype">
+    <a href="index.html">Hub</a>
+    <a href="kiosk.html">Kiosk</a>
+    <a href="desktop.html">Desktop</a>
+    <a href="mobile.html">Mobile</a>
+    <a href="parent.html">Orang Tua</a>
+    <a href="print.html" aria-current="page">Cetak</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="demo-badge">Data contoh</span>
+</div>
+
+<main class="print-page">
+  <div class="print-toolbar">
+    <div class="grow"><div class="title">Template cetak</div><div class="sub">Preview A4, 80mm, dan CR80. Angka serta nama adalah data contoh. QR pada preview adalah ilustrasi.</div></div>
+    <div class="filter-chips" role="tablist">
+      <button type="button" class="chip active" data-print-template="report">Rekap</button>
+      <button type="button" class="chip" data-print-template="sp">Surat Peringatan</button>
+      <button type="button" class="chip" data-print-template="gatepass">Gate Pass</button>
+      <button type="button" class="chip" data-print-template="card">Kartu Pelajar</button>
+      <button type="button" class="chip" data-print-template="exec">Laporan Eksekutif</button>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" id="doPrint">Cetak / Simpan PDF</button>
+  </div>
+
+  <div class="paper-wrap">
+    <section class="paper" data-view="report">
+      <div class="print-head">
+        <div class="logo">Logo<br>sekolah</div>
+        <div><div class="school">SMA NEGERI 1 CENDEKIA</div><div class="meta">NPSN 20219876 · Jl. Pendidikan No. 12, Kota Cendekia · (021) 555 0142</div></div>
+      </div>
+      <div class="print-title"><h2>REKAP KEHADIRAN SEMESTER GANJIL</h2><p>Tahun ajaran 2026/2027 · Dicetak 3 Desember 2026</p></div>
+      <p style="font-size:9pt">Rombel: XI IPA 2 · Wali Kelas: Ratna Kusuma · Jumlah siswa: 32</p>
+      <table class="print-table">
+        <thead><tr><th>No</th><th>NISN</th><th>Nama siswa</th><th class="num">Hadir</th><th class="num">Sakit</th><th class="num">Izin</th><th class="num">Alpha</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>0078123456</td><td>Budi Santoso</td><td class="num">112</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr>
+          <tr><td>2</td><td>0078123422</td><td>Nadia Putri</td><td class="num">104</td><td class="num">2</td><td class="num">3</td><td class="num">4</td></tr>
+          <tr><td>3</td><td>0078123501</td><td>Raka Pradana</td><td class="num">113</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+          <tr><td>4</td><td>0078123502</td><td>Mutiara Sari</td><td class="num">111</td><td class="num">2</td><td class="num">0</td><td class="num">0</td></tr>
+          <tr><td>5</td><td>0078123503</td><td>Yoga Pratama</td><td class="num">110</td><td class="num">0</td><td class="num">1</td><td class="num">2</td></tr>
+          <tr><td>6</td><td>0078123504</td><td>Salma Aulia</td><td class="num">113</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+          <tr><td>7</td><td>0078123505</td><td>Dimas Saputra</td><td class="num">112</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr>
+          <tr><td>8</td><td>0078123506</td><td>Kirana Maharani</td><td class="num">111</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:8pt;margin-top:3mm">Catatan: rekap diambil dari presensi gerbang dan jam pelajaran. Format kolom siap disalin ke e-Rapor Kemendikbud.</p>
+      <div class="print-sign">
+        <div class="sig"><div>Wali Kelas XI IPA 2</div><div class="space"></div><div class="name">Ratna Kusuma</div><div>NIP 198209182008012005</div></div>
+        <div class="sig"><div>Kepala Sekolah</div><div class="space"><div class="qr-box" data-qr="41"></div></div><div class="name">Dedi Kurniawan</div><div>NIP 197812242003121001</div></div>
+      </div>
+      <div class="print-foot"><span>Dokumen dihasilkan TATAP · QR verifikasi keaslian</span><span>Halaman 1 dari 1</span></div>
+    </section>
+
+    <section class="paper" data-view="sp" hidden>
+      <div class="print-head">
+        <div class="logo">Logo<br>sekolah</div>
+        <div><div class="school">SMA NEGERI 1 CENDEKIA</div><div class="meta">NPSN 20219876 · Jl. Pendidikan No. 12, Kota Cendekia · (021) 555 0142</div></div>
+      </div>
+      <div class="print-title"><h2>SURAT PERINGATAN SISWA (SP2)</h2><p>Nomor: 421.3/0842/SMAN1/2026</p></div>
+      <p style="font-size:9.5pt">Berdasarkan akumulasi pelanggaran tata tertib sekolah, dengan ini disampaikan peringatan kepada:</p>
+      <table class="print-table" style="width:100%">
+        <tbody>
+          <tr><th style="width:38mm">Nama</th><td>Rizky Maulana</td></tr>
+          <tr><th>NISN</th><td>0078123433</td></tr>
+          <tr><th>Kelas</th><td>X IPA 3</td></tr>
+          <tr><th>Total poin</th><td>68 poin</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:9.5pt;margin-top:4mm">Kronologi pelanggaran:</p>
+      <table class="print-table">
+        <thead><tr><th>Tanggal</th><th>Jam</th><th>Kejadian</th><th class="num">Poin</th></tr></thead>
+        <tbody>
+          <tr><td>30 Nov 2026</td><td>07.16</td><td>Alpha JP 1-2 tanpa izin</td><td class="num">3</td></tr>
+          <tr><td>1 Des 2026</td><td>07.14</td><td>Terlambat masuk gerbang</td><td class="num">15</td></tr>
+          <tr><td>2 Des 2026</td><td>09.20</td><td>Bolos JP 3 tanpa gate pass</td><td class="num">25</td></tr>
+          <tr><td>2 Des 2026</td><td>11.10</td><td>Bolos JP 5 tanpa gate pass</td><td class="num">25</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:9.5pt;margin-top:4mm">Surat ini menjadi pemberitahuan resmi kepada orang tua/wali. Siswa wajib mengikuti pembinaan Guru BK dan menandatangani komitmen perbaikan.</p>
+      <div class="print-sign">
+        <div class="sig"><div>Guru BK</div><div class="space"></div><div class="name">Sari Wulandari</div><div>NIP 198511052011012008</div></div>
+        <div class="sig"><div>Kepala Sekolah</div><div class="space"><div class="qr-box" data-qr="52"></div></div><div class="name">Dedi Kurniawan</div><div>NIP 197812242003121001</div></div>
+      </div>
+      <div class="print-foot"><span>QR memverifikasi keaslian dokumen, bukan TTE tersertifikasi BSrE.</span><span>Halaman 1 dari 1</span></div>
+    </section>
+
+    <section data-view="gatepass" hidden style="display:flex;justify-content:center;padding:12mm 0">
+      <div class="paper-slip">
+        <div class="slip-title">GATE PASS</div>
+        <div style="text-align:center;font-size:8pt;color:#475569">SMA NEGERI 1 CENDEKIA</div>
+        <div class="qr-box" data-qr="63"></div>
+        <div class="slip-row"><span>Nama</span><strong>Nadia Putri</strong></div>
+        <div class="slip-row"><span>Kelas</span><strong>XI IPA 2</strong></div>
+        <div class="slip-row"><span>Alasan</span><strong>Kontrol dokter gigi</strong></div>
+        <div class="slip-row"><span>Keluar</span><strong>09.40</strong></div>
+        <div class="slip-row"><span>Kembali</span><strong>10.30</strong></div>
+        <div style="border-top:1px dashed #94a3b8;margin-top:4mm;padding-top:2mm;text-align:center;font-size:7.5pt">Satpam memindai QR saat keluar dan kembali. Pass hangus setelah 10.30.</div>
+        <div style="text-align:center;font-size:7pt;color:#64748b;margin-top:2mm">Dicetak 3 Des 2026 · TATAP</div>
+      </div>
+    </section>
+
+    <section data-view="card" hidden style="display:flex;gap:10mm;flex-wrap:wrap;justify-content:center;padding:12mm 0">
+      <div class="paper-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="card-school">SMA NEGERI 1 CENDEKIA</div><div style="font-size:7pt;color:#475569">2026/2027</div></div>
+        <div style="display:flex;gap:4mm;margin-top:2mm"><div class="card-photo">Foto<br>3×4</div><div><div class="card-name" style="margin-top:0">Budi Santoso</div><div class="card-meta">NISN 0078123456</div><div class="card-meta">Kelas XI IPA 2</div><div class="card-meta">NPSN 20219876</div></div></div>
+        <div class="card-qr" data-qr="74"></div>
+        <div style="position:absolute;left:4mm;bottom:3mm;font-size:6.5pt;color:#64748b">Kartu pelajar digital · TATAP</div>
+      </div>
+      <div class="paper-card" style="background:#0f172a;color:#fff">
+        <div style="font-size:7pt;letter-spacing:0.08em;color:#bef264">KARTU PELAJAR</div>
+        <div style="font-size:16pt;font-weight:800;letter-spacing:-0.03em;margin-top:3mm">TATAP</div>
+        <div style="font-size:7.5pt;color:#cbd5e1;margin-top:1mm">Smart School Gate</div>
+        <div style="position:absolute;right:4mm;bottom:4mm;width:18mm;height:18mm;background:#fff;border-radius:2mm;display:grid;place-items:center"><div style="width:14mm;height:14mm" data-qr="75"></div></div>
+        <div style="position:absolute;left:4mm;bottom:4mm;font-size:6.5pt;color:#cbd5e1">Tunjukkan QR dinamis di gerbang</div>
+      </div>
+      <p class="tiny" style="width:100%;text-align:center;color:#475569">Ukuran CR80 85,6 × 54 mm, bleed 2 mm. Sisi depan dan belakang.</p>
+    </section>
+
+    <section class="paper landscape" data-view="exec" hidden>
+      <div class="print-head">
+        <div class="logo">Logo<br>sekolah</div>
+        <div><div class="school">SMA NEGERI 1 CENDEKIA</div><div class="meta">Laporan eksekutif · 3 Desember 2026 · Semester Ganjil 2026/2027</div></div>
+      </div>
+      <div class="print-title"><h2>LAPORAN KEHADIRAN DAN KEDISIPLINAN</h2><p>Ringkasan untuk Kepala Sekolah dan Yayasan</p></div>
+      <div style="display:flex;gap:6mm;margin-bottom:5mm">
+        <div style="flex:1;border:1px solid #cbd5e1;border-radius:3mm;padding:4mm"><div style="font-size:8pt;color:#475569">Kehadiran siswa</div><div style="font-size:26pt;font-weight:700;letter-spacing:-0.04em">94%</div><div style="font-size:8pt">793 dari 842 siswa</div></div>
+        <div style="flex:1;border:1px solid #cbd5e1;border-radius:3mm;padding:4mm"><div style="font-size:8pt;color:#475569">Terlambat</div><div style="font-size:26pt;font-weight:700;letter-spacing:-0.04em">37</div><div style="font-size:8pt">2 belum ada alasan</div></div>
+        <div style="flex:1;border:1px solid #cbd5e1;border-radius:3mm;padding:4mm"><div style="font-size:8pt;color:#475569">Alpha atau bolos</div><div style="font-size:26pt;font-weight:700;letter-spacing:-0.04em">12</div><div style="font-size:8pt">2 perlu tindak lanjut BK</div></div>
+        <div style="flex:1;border:1px solid #cbd5e1;border-radius:3mm;padding:4mm"><div style="font-size:8pt;color:#475569">Kehadiran guru</div><div style="font-size:26pt;font-weight:700;letter-spacing:-0.04em">98%</div><div style="font-size:8pt">57 dari 58 guru</div></div>
+      </div>
+      <table class="print-table">
+        <thead><tr><th>Tingkat</th><th class="num">Siswa</th><th class="num">Hadir</th><th class="num">Terlambat</th><th class="num">Alpha</th><th class="num">Persentase</th></tr></thead>
+        <tbody>
+          <tr><td>X</td><td class="num">297</td><td class="num">278</td><td class="num">11</td><td class="num">8</td><td class="num">93,6%</td></tr>
+          <tr><td>XI</td><td class="num">281</td><td class="num">266</td><td class="num">14</td><td class="num">1</td><td class="num">94,7%</td></tr>
+          <tr><td>XII</td><td class="num">264</td><td class="num">249</td><td class="num">12</td><td class="num">3</td><td class="num">94,3%</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:9pt;margin-top:4mm">Catatan eksekutif: kehadiran stabil di atas target 92 persen. Dua siswa dengan alpha berturut sudah masuk radar BK. Tiga guru belum mengisi jurnal dan sudah diingatkan.</p>
+      <div class="print-sign">
+        <div class="sig"><div>Kepala Sekolah</div><div class="space"><div class="qr-box" data-qr="86"></div></div><div class="name">Dedi Kurniawan</div><div>NIP 197812242003121001</div></div>
+      </div>
+      <div class="print-foot"><span>Dokumen internal sekolah · TATAP</span><span>Halaman 1 dari 1</span></div>
+    </section>
+  </div>
+</main>
+
+<script src="assets/ui.js"></script>
+<script src="assets/print.js"></script>
+</body>
+</html>

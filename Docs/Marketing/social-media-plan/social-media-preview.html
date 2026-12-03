@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TATAP — Social Media Content Preview Hub (Glossy Bento Swiss)</title>
+  <link rel="icon" type="image/svg+xml" href="../brand-design-kit/assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       TATAP Glossy Bento Swiss Tokens (Self-Contained, 100% Synced)
+       ========================================================================= */
+    :root {
+      --tatap-canvas: #F4F5F7;
+      --tatap-canvas-mesh: radial-gradient(940px 440px at 8% -4%, rgba(217, 249, 157, 0.45) 0%, rgba(217, 249, 157, 0) 62%),
+        radial-gradient(840px 420px at 94% 2%, rgba(220, 252, 231, 0.56) 0%, rgba(220, 252, 231, 0) 60%),
+        #F4F5F7;
+      --tatap-surface: #FFFFFF;
+      --tatap-surface-glass: rgba(255, 255, 255, 0.84);
+      --tatap-surface-subtle: #F8FAFC;
+      --tatap-surface-dark: #0F172A;
+      --tatap-surface-dark-2: #1E293B;
+
+      --tatap-border-card: rgba(255, 255, 255, 0.86);
+      --tatap-border-subtle: rgba(15, 23, 42, 0.08);
+      --tatap-border-strong: rgba(15, 23, 42, 0.16);
+
+      --tatap-lime-soft: #D9F99D;
+      --tatap-lime: #BEF264;
+      --tatap-lime-grad: linear-gradient(135deg, #ECFCCB 0%, #D9F99D 42%, #BEF264 100%);
+      --tatap-sage-bg: #DCFCE7;
+      --tatap-sage-text: #166534;
+      --tatap-sage-dot: #16A34A;
+      --tatap-amber-bg: #FEF08A;
+      --tatap-amber-text: #854D0E;
+      --tatap-coral-bg: #FEE2E2;
+      --tatap-coral-text: #991B1B;
+
+      --tatap-ink: #0F172A;
+      --tatap-ink-2: #334155;
+      --tatap-muted: #64748B;
+
+      --tatap-font: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --tatap-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --tatap-radius-card: 24px;
+      --tatap-radius-inner: 16px;
+      --tatap-radius-pill: 9999px;
+      --tatap-shadow-card: 0 10px 30px -10px rgba(15, 23, 42, 0.06);
+      --tatap-shadow-pill: 0 12px 32px -12px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--tatap-canvas-mesh);
+      background-attachment: fixed;
+      color: var(--tatap-ink);
+      font-family: var(--tatap-font);
+      font-size: 14.5px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 84px;
+    }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+    /* Floating Pill Top Nav */
+    .nav-wrap { position: sticky; top: 14px; z-index: 60; padding: 0 24px; margin-bottom: 26px; }
+    .floating-nav {
+      max-width: 1192px; margin: 0 auto;
+      background: var(--tatap-surface-glass);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--tatap-border-card);
+      border-radius: var(--tatap-radius-pill);
+      box-shadow: var(--tatap-shadow-pill);
+      padding: 9px 14px 9px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .nav-links a {
+      text-decoration: none; color: var(--tatap-ink-2);
+      font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: var(--tatap-radius-pill);
+      transition: background 160ms ease, color 160ms ease;
+    }
+    .nav-links a:hover { background: rgba(15,23,42,0.06); color: var(--tatap-ink); }
+    .nav-links a.active { background: var(--tatap-surface-dark); color: #FFFFFF; }
+
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--tatap-sage-dot);
+      box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.55); animation: pulse 2s infinite; display: inline-block;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(22,163,74,0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(22,163,74,0); }
+      100% { box-shadow: 0 0 0 0 rgba(22,163,74,0); }
+    }
+
+    /* Primitives */
+    .card {
+      background: var(--tatap-surface);
+      border: 1px solid var(--tatap-border-card);
+      border-radius: var(--tatap-radius-card);
+      box-shadow: var(--tatap-shadow-card), inset 0 1px 0 rgba(255,255,255,0.92);
+      padding: 24px;
+    }
+    .card-dark {
+      background: linear-gradient(155deg, #162136 0%, #0F172A 56%, #090E1A 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--tatap-radius-card);
+      box-shadow: var(--tatap-shadow-card);
+      padding: 24px;
+    }
+    .card-lime {
+      background: var(--tatap-lime-grad);
+      color: var(--tatap-ink);
+      border: 1px solid rgba(255,255,255,0.75);
+      border-radius: var(--tatap-radius-card);
+      box-shadow: 0 14px 32px -12px rgba(190,242,100,0.52), inset 0 1px 0 rgba(255,255,255,0.85);
+      padding: 24px;
+    }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: var(--tatap-radius-pill);
+      font-size: 11.5px; font-weight: 700; line-height: 1.2; white-space: nowrap;
+    }
+    .pill-lime { background: var(--tatap-lime); color: var(--tatap-ink); }
+    .pill-sage { background: var(--tatap-sage-bg); color: var(--tatap-sage-text); }
+    .pill-amber { background: var(--tatap-amber-bg); color: var(--tatap-amber-text); }
+    .pill-coral { background: var(--tatap-coral-bg); color: var(--tatap-coral-text); }
+    .pill-dark { background: var(--tatap-surface-dark); color: #FFFFFF; }
+    .pill-muted { background: #E2E8F0; color: #334155; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border: 1px solid transparent; cursor: pointer; font-family: var(--tatap-font);
+      font-size: 12.5px; font-weight: 700; padding: 9px 15px; border-radius: var(--tatap-radius-pill);
+      transition: transform 140ms ease, background 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-dark { background: #0F172A; color: #FFFFFF; }
+    .btn-dark:hover { background: #1E293B; }
+    .btn-lime { background: #BEF264; color: #0F172A; }
+    .btn-lime:hover { background: #D9F99D; }
+    .btn-ghost { background: #FFFFFF; color: #334155; border-color: rgba(15,23,42,0.12); }
+    .btn-ghost:hover { background: #F8FAFC; color: #0F172A; }
+    .btn-ghost.active { background: #0F172A; color: #FFFFFF; border-color: #0F172A; }
+
+    .eyebrow { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tatap-muted); margin-bottom: 5px; }
+    [id] { scroll-margin-top: 96px; }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 48px 0 18px; flex-wrap: wrap; }
+    .section-title { font-size: 27px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+    .section-desc { max-width: 540px; font-size: 13.5px; color: var(--tatap-muted); }
+    .kpi { font-size: 46px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+    .meta { font-size: 12.5px; color: var(--tatap-muted); font-weight: 500; }
+    .mono { font-family: var(--tatap-mono); font-size: 11.5px; }
+
+    /* Grids */
+    .grid-hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-studio { display: grid; grid-template-columns: 360px 1fr; gap: 24px; align-items: start; }
+    .grid-carousel-studio { display: grid; grid-template-columns: 440px 1fr; gap: 24px; align-items: start; }
+
+    /* Hero KPI Strip */
+    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 20px; }
+    .kpi-box {
+      background: var(--tatap-surface-subtle); border: 1px solid var(--tatap-border-subtle);
+      border-radius: 16px; padding: 14px 16px;
+    }
+
+    /* Pillar Mix Bar */
+    .mix-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; margin: 12px 0; border: 1px solid rgba(255,255,255,0.12); }
+
+    /* =========================================================================
+       STUDIO TAB BAR
+       ========================================================================= */
+    .tab-bar {
+      display: inline-flex; gap: 6px; padding: 6px;
+      background: rgba(255,255,255,0.85); border: 1px solid var(--tatap-border-card);
+      border-radius: var(--tatap-radius-pill); box-shadow: var(--tatap-shadow-card);
+      flex-wrap: wrap;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* =========================================================================
+       INSTAGRAM PROFILE SIMULATOR
+       ========================================================================= */
+    .ig-shell {
+      background: #FFFFFF; border: 1px solid var(--tatap-border-subtle);
+      border-radius: 26px; overflow: hidden; box-shadow: 0 20px 44px -18px rgba(15,23,42,0.14);
+    }
+    .ig-topbar {
+      padding: 14px 18px; border-bottom: 1px solid var(--tatap-border-subtle);
+      display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 14px;
+    }
+    .ig-header { padding: 18px; }
+    .ig-profile-row { display: flex; align-items: center; gap: 18px; }
+    .ig-avatar {
+      width: 72px; height: 72px; border-radius: 50%; padding: 3px;
+      background: linear-gradient(135deg, #BEF264, #16A34A, #0F172A); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ig-avatar-inner {
+      width: 100%; height: 100%; border-radius: 50%; background: #0F172A;
+      border: 2.5px solid #FFFFFF; display: flex; align-items: center; justify-content: center;
+    }
+    .ig-stats { display: flex; gap: 20px; text-align: center; }
+    .ig-stats strong { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
+    .ig-stats span { font-size: 11.5px; color: var(--tatap-muted); }
+
+    .highlights-row {
+      display: flex; gap: 12px; padding: 6px 18px 16px; overflow-x: auto;
+    }
+    .highlight-btn {
+      background: none; border: none; cursor: pointer; text-align: center; flex-shrink: 0;
+      font-family: var(--tatap-font);
+    }
+    .highlight-ring {
+      width: 56px; height: 56px; border-radius: 50%; padding: 2.5px; margin: 0 auto 5px;
+      background: linear-gradient(135deg, #BEF264, #0F172A);
+      transition: transform 160ms ease;
+    }
+    .highlight-btn:hover .highlight-ring { transform: scale(1.06); }
+    .highlight-btn.active .highlight-ring { background: linear-gradient(135deg, #16A34A, #BEF264); box-shadow: 0 0 0 3px rgba(190,242,100,0.45); }
+    .highlight-circle {
+      width: 100%; height: 100%; border-radius: 50%; background: #F4F5F7; border: 2px solid #FFFFFF;
+      display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #0F172A;
+    }
+    .highlight-label { font-size: 11px; font-weight: 600; color: var(--tatap-ink-2); max-width: 66px; }
+
+    .ig-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; background: #E2E8F0; border-top: 1px solid #E2E8F0;
+    }
+    .ig-tile {
+      aspect-ratio: 4 / 5; padding: 12px; position: relative; cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+      transition: transform 150ms ease;
+    }
+    .ig-tile:hover { filter: brightness(1.04); }
+    .ig-tile-dark { background: linear-gradient(160deg, #17233B 0%, #0F172A 100%); color: #FFFFFF; }
+    .ig-tile-light { background: var(--tatap-canvas-mesh); color: #0F172A; }
+    .ig-tile-lime { background: var(--tatap-lime-grad); color: #0F172A; }
+    .pin-tag {
+      position: absolute; top: 8px; right: 8px; font-size: 9.5px; font-weight: 800;
+      padding: 2px 7px; border-radius: 999px; background: rgba(15,23,42,0.78); color: #BEF264;
+    }
+
+    /* =========================================================================
+       9:16 REELS / TIKTOK PHONE FRAME
+       ========================================================================= */
+    .phone-frame {
+      width: 100%; max-width: 340px; margin: 0 auto; aspect-ratio: 9 / 16;
+      border-radius: 34px; border: 4px solid #1E293B;
+      background: radial-gradient(300px 280px at 50% 34%, rgba(190,242,100,0.22), transparent 68%),
+                  linear-gradient(180deg, #0F172A 0%, #131E36 55%, #080D18 100%);
+      color: #FFFFFF; position: relative; overflow: hidden;
+      padding: 20px 18px; display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 28px 56px -20px rgba(15,23,42,0.42);
+    }
+    .safe-overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 180ms ease; z-index: 20; }
+    .phone-frame.show-safe .safe-overlay { opacity: 1; }
+    .safe-top { position: absolute; top: 0; left: 0; right: 0; height: 11.5%; background: rgba(239,68,68,0.28); border-bottom: 1.5px dashed #FCA5A5; }
+    .safe-bottom { position: absolute; bottom: 0; left: 0; right: 0; height: 22%; background: rgba(239,68,68,0.28); border-top: 1.5px dashed #FCA5A5; }
+    .safe-right { position: absolute; top: 11.5%; bottom: 22%; right: 0; width: 15%; background: rgba(239,68,68,0.22); border-left: 1.5px dashed #FCA5A5; }
+    .safe-tag { position: absolute; bottom: 4px; left: 8px; font-size: 9px; font-family: var(--tatap-mono); color: #FEE2E2; font-weight: 700; }
+
+    .reels-actions-mock {
+      position: absolute; right: 9px; bottom: 112px; display: flex; flex-direction: column; gap: 11px;
+      align-items: center; font-size: 9.5px; color: rgba(255,255,255,0.85); z-index: 5; pointer-events: none;
+    }
+    .reels-action-dot {
+      width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,0.13);
+      display: flex; align-items: center; justify-content: center; font-size: 12px; margin-bottom: 2px;
+    }
+    .reel-safe-body { padding-right: 38px; margin: auto 0; }
+    .kiosk-card {
+      background: rgba(255,255,255,0.06); border: 1.5px solid rgba(190,242,100,0.52);
+      border-radius: 20px; padding: 14px; margin-top: 12px; backdrop-filter: blur(8px);
+    }
+    .scan-beam {
+      height: 3px; border-radius: 999px; margin: 10px 0;
+      background: linear-gradient(90deg, transparent, #BEF264, #D9F99D, #BEF264, transparent);
+    }
+    .kiosk-card.state-offline { border-color: #FEF08A; }
+    .kiosk-card.state-danger { border-color: #FCA5A5; }
+
+    /* =========================================================================
+       4:5 CAROUSEL PLAYER
+       ========================================================================= */
+    .carousel-stage {
+      aspect-ratio: 4 / 5; width: 100%; border-radius: 28px;
+      background: var(--tatap-canvas-mesh); border: 1px solid var(--tatap-border-strong);
+      padding: 24px; display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 22px 46px -18px rgba(15,23,42,0.16);
+      position: relative; overflow: hidden;
+    }
+    .carousel-stage.slide-dark {
+      background: linear-gradient(160deg, #162238 0%, #0F172A 100%); color: #FFFFFF;
+    }
+    .carousel-stage.slide-lime {
+      background: var(--tatap-lime-grad); color: #0F172A;
+    }
+    .carousel-nav-pill {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(255,255,255,0.85); color: #0F172A;
+      border-radius: 999px; padding: 7px 14px; font-size: 11.5px; font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.9);
+    }
+    .carousel-stage.slide-dark .carousel-nav-pill {
+      background: rgba(255,255,255,0.09); color: #FFFFFF; border-color: rgba(255,255,255,0.15);
+    }
+    .slide-dots { display: flex; gap: 6px; justify-content: center; margin-top: 14px; }
+    .slide-dot { width: 8px; height: 8px; border-radius: 999px; background: #CBD5E1; border: none; cursor: pointer; transition: width 180ms ease, background 180ms ease; }
+    .slide-dot.active { width: 24px; background: #0F172A; }
+
+    /* =========================================================================
+       WA MAGIC LINK SIMULATOR
+       ========================================================================= */
+    .wa-phone {
+      border-radius: 28px; overflow: hidden; border: 2px solid rgba(15,23,42,0.12);
+      background: #EFEAE2; box-shadow: 0 20px 44px -18px rgba(15,23,42,0.16);
+    }
+    .wa-header {
+      background: #075E54; color: #FFFFFF; padding: 14px 16px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .wa-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .wa-msg {
+      background: #FFFFFF; border-radius: 16px 16px 16px 4px; padding: 13px 15px;
+      box-shadow: 0 4px 14px -6px rgba(15,23,42,0.12); font-size: 13px; max-width: 94%;
+    }
+    .wa-msg-out {
+      background: #DCF8C6; border-radius: 16px 16px 4px 16px; padding: 10px 14px;
+      margin-left: auto; font-size: 13px; max-width: 85%;
+    }
+    .magic-phone {
+      border-radius: 28px; overflow: hidden; border: 2px solid rgba(15,23,42,0.12);
+      background: var(--tatap-canvas-mesh); box-shadow: 0 20px 44px -18px rgba(15,23,42,0.16);
+      padding: 18px;
+    }
+
+    /* =========================================================================
+       LINKEDIN / FB / WA CHANNEL CARDS
+       ========================================================================= */
+    .social-post-card {
+      background: #FFFFFF; border: 1px solid var(--tatap-border-subtle);
+      border-radius: 22px; overflow: hidden; box-shadow: var(--tatap-shadow-card);
+      display: flex; flex-direction: column;
+    }
+    .social-post-head {
+      padding: 16px 18px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .social-post-copy { padding: 0 18px 14px; font-size: 13px; color: var(--tatap-ink-2); }
+    .social-post-media { margin: 0 18px 16px; border-radius: 18px; overflow: hidden; }
+    .social-post-foot {
+      padding: 11px 18px; border-top: 1px solid var(--tatap-border-subtle);
+      display: flex; justify-content: space-between; font-size: 12px; color: var(--tatap-muted); font-weight: 600;
+    }
+
+    .dot-matrix { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; margin-top: 10px; }
+    .dot-cell { aspect-ratio: 1; border-radius: 50%; background: #E2E8F0; }
+    .dot-cell.hi { background: #BEF264; }
+    .dot-cell.mid { background: #DCFCE7; }
+    .dot-cell.warn { background: #FEF08A; }
+    .dot-cell.alert { background: #FEE2E2; }
+
+    /* =========================================================================
+       30-DAY CALENDAR EXPLORER TABLE
+       ========================================================================= */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .filter-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .search-input {
+      background: #FFFFFF; border: 1px solid rgba(15,23,42,0.14); border-radius: 999px;
+      padding: 8px 16px; font-family: var(--tatap-font); font-size: 13px; color: var(--tatap-ink);
+      min-width: 220px; outline: none;
+    }
+    .search-input:focus { border-color: #0F172A; box-shadow: 0 0 0 3px rgba(190,242,100,0.45); }
+
+    .cal-table-wrap {
+      overflow-x: auto; border-radius: 20px; border: 1px solid var(--tatap-border-subtle); background: #FFFFFF;
+    }
+    table.cal-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    table.cal-table th {
+      background: #F8FAFC; color: var(--tatap-muted); font-size: 11.5px; text-transform: uppercase;
+      letter-spacing: 0.04em; padding: 13px 14px; border-bottom: 1px solid var(--tatap-border-subtle); white-space: nowrap;
+    }
+    table.cal-table td { padding: 13px 14px; border-bottom: 1px solid var(--tatap-border-subtle); vertical-align: top; }
+    table.cal-table tr:last-child td { border-bottom: none; }
+    table.cal-table tbody tr { cursor: pointer; transition: background 140ms ease; }
+    table.cal-table tbody tr:hover { background: #F8FAFC; }
+    table.cal-table tbody tr.selected { background: rgba(217, 249, 157, 0.28); }
+
+    .brief-box {
+      margin-top: 16px; background: #0F172A; color: #FFFFFF; border-radius: 22px; padding: 22px 24px;
+      display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: start;
+    }
+
+    /* =========================================================================
+       LEAD HANDOFF SIMULATOR
+       ========================================================================= */
+    .ticket-pre {
+      background: #090E1A; color: #E2E8F0; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px; padding: 16px; font-family: var(--tatap-mono); font-size: 12px;
+      line-height: 1.65; white-space: pre-wrap; overflow-x: auto;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 22px; right: 22px; background: #0F172A; color: #FFFFFF;
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 16px 32px -10px rgba(15,23,42,0.35);
+      opacity: 0; transform: translateY(10px); pointer-events: none; transition: all 180ms ease; z-index: 120;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1020px) {
+      .grid-hero, .grid-studio, .grid-carousel-studio, .grid-2, .grid-3, .brief-box { grid-template-columns: 1fr; }
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .kpi-strip { grid-template-columns: 1fr; }
+      .floating-nav { border-radius: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Pill Navigation -->
+  <div class="nav-wrap">
+    <nav class="floating-nav" aria-label="Navigasi Social Media Preview">
+      <a href="#overview" style="display:flex; align-items:center; gap:10px; text-decoration:none;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 198 64" width="118" height="38" fill="none" aria-label="TATAP">
+          <rect x="2" y="2" width="60" height="60" rx="16" fill="#0F172A"/>
+          <g stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"><path d="M14 23V18C14 15.79 15.79 14 18 14H23"/><path d="M41 14H46C48.21 14 50 15.79 50 18V23"/><path d="M14 41V46C14 48.21 15.79 50 18 50H23"/><path d="M41 50H46C48.21 50 50 48.21 50 46V41"/></g>
+          <rect x="20" y="22" width="24" height="6" rx="3" fill="#BEF264"/><rect x="29" y="31.5" width="6" height="13.5" rx="3" fill="#FFFFFF"/>
+          <g transform="translate(78, 0)" fill="#0F172A">
+            <path d="M0 19H20V24.2H12.6V45H7.4V24.2H0V19Z"/>
+            <path fill-rule="evenodd" d="M31 19H36L45 45H39.4L37.53 39.6H29.47L27.6 45H22L31 19ZM33.5 27.95L31.06 35H35.94L33.5 27.95Z"/>
+            <path d="M44.5 19H64.5V24.2H57.1V45H51.9V24.2H44.5V19Z"/>
+            <path fill-rule="evenodd" d="M73 19H78L87 45H81.4L79.53 39.6H71.47L69.6 45H64L73 19ZM75.5 27.95L73.06 35H77.94L75.5 27.95Z"/>
+            <path fill-rule="evenodd" d="M91 19H102.75C107.31 19 111 22.69 111 27.25C111 31.81 107.31 35.5 102.75 35.5H96.2V45H91V19ZM96.2 23.9V30.6H102.75C104.6 30.6 106.1 29.1 106.1 27.25C106.1 25.4 104.6 23.9 102.75 23.9H96.2Z"/>
+          </g>
+        </svg>
+      </a>
+      <div class="nav-links">
+        <a href="#overview" class="active">Ringkasan</a>
+        <a href="#profile">Profil &amp; Feed</a>
+        <a href="#studio">Studio Konten</a>
+        <a href="#calendar">Kalender 30 Hari</a>
+        <a href="#handoff">Simulator Handoff</a>
+      </div>
+      <span class="pill pill-sage"><span class="pulse-dot"></span>Launch 30D Preview</span>
+    </nav>
+  </div>
+
+  <main class="container">
+
+    <!-- =======================================================================
+         SECTION 0: OVERVIEW BENTO
+         ======================================================================= -->
+    <section id="overview" class="grid-hero">
+      <div class="card">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <span class="pill pill-lime">SOCIAL MEDIA PREVIEW HUB</span>
+          <span class="pill pill-dark">Wave 1 Swasta/SIT → Wave 2 BOS/MKKS</span>
+        </div>
+        <h1 style="font-size:clamp(30px, 3.8vw, 44px); font-weight:800; letter-spacing:-0.04em; line-height:1.09; margin:14px 0 12px;">
+          Pratinjau Interaktif Konten Sosmed <span style="background:#BEF264; padding:0 10px 2px; border-radius:12px;">TATAP</span>
+        </h1>
+        <p style="color:var(--tatap-ink-2); max-width:590px;">
+          Ruang review visual bagi <strong>CEO, Head of Marketing, Sales, &amp; Product Owner</strong> untuk mengecek tampilan feed Instagram, simulasi Reels/TikTok 9:16, slide Carousel interaktif, WA Magic Link orang tua, seluruh <strong>30 slot kalender konten (H01–H30)</strong>, hingga alur <em>Auto-Reply &amp; Lead Handoff</em>.
+        </p>
+
+        <div class="kpi-strip">
+          <div class="kpi-box">
+            <div class="meta">Slot 30 Hari</div>
+            <div class="kpi" style="font-size:36px; margin-top:6px;">30</div>
+            <div class="meta" style="margin-top:4px;">H01–H30 Lengkap</div>
+          </div>
+          <div class="kpi-box">
+            <div class="meta">Kanal Aktif</div>
+            <div class="kpi" style="font-size:36px; margin-top:6px;">6</div>
+            <div class="meta" style="margin-top:4px;">IG·TT·YT·FB·LI·WA</div>
+          </div>
+          <div class="kpi-box">
+            <div class="meta">Target MQL Bln 1</div>
+            <div class="kpi" style="font-size:36px; margin-top:6px;">12+</div>
+            <div class="meta" style="margin-top:4px;">≥ 5 Live Demo 15m</div>
+          </div>
+          <div class="kpi-box" style="background:var(--tatap-lime-soft);">
+            <div class="meta" style="color:var(--tatap-ink);">SLA Hot Lead</div>
+            <div class="kpi" style="font-size:36px; margin-top:6px;">≤15<span style="font-size:16px;">m</span></div>
+            <div class="meta" style="color:var(--tatap-ink); margin-top:4px;">Sosmed → Sales</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-dark" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+        <div>
+          <span class="pill pill-lime">KOMPOSISI 5 PILAR KONTEN (30 HARI)</span>
+          <h2 style="font-size:20px; font-weight:700; margin-top:12px;">Distribusi Strategis Awareness → Demo</h2>
+          <div class="mix-bar" title="Distribusi 5 Pilar">
+            <div style="width:23.3%; background:#BEF264;" title="Pilar 1: 23.3%"></div>
+            <div style="width:20%; background:#FCA5A5;" title="Pilar 2: 20%"></div>
+            <div style="width:20%; background:#86EFAC;" title="Pilar 3: 20%"></div>
+            <div style="width:20%; background:#FEF08A;" title="Pilar 4: 20%"></div>
+            <div style="width:16.7%; background:#94A3B8;" title="Pilar 5: 16.7%"></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr; gap:7px; font-size:12.5px; color:#CBD5E1; margin-top:12px;">
+            <div style="display:flex; justify-content:space-between;"><span><strong style="color:#BEF264;">● Pilar 1</strong> Proof of Speed &lt;2 Dtk &amp; Offline-First</span><strong class="mono">7 slot (23.3%)</strong></div>
+            <div style="display:flex; justify-content:space-between;"><span><strong style="color:#FCA5A5;">● Pilar 2</strong> Anti-Bolos Jam Tengah &amp; Radar BK</span><strong class="mono">6 slot (20.0%)</strong></div>
+            <div style="display:flex; justify-content:space-between;"><span><strong style="color:#86EFAC;">● Pilar 3</strong> WA Magic Link &amp; Glossy Bento Swiss</span><strong class="mono">6 slot (20.0%)</strong></div>
+            <div style="display:flex; justify-content:space-between;"><span><strong style="color:#FEF08A;">● Pilar 4</strong> Sahabat Dapodik &amp; Aset BOS/SIPLah</span><strong class="mono">6 slot (20.0%)</strong></div>
+            <div style="display:flex; justify-content:space-between;"><span><strong style="color:#CBD5E1;">● Pilar 5</strong> Lead Gen Live Demo &amp; Referral Kepsek</span><strong class="mono">5 slot (16.7%)</strong></div>
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:11px 14px; font-size:12px; color:#94A3B8;">
+          <strong style="color:#FFFFFF;">Keyword WA Baku (Selaras Sales):</strong>
+          <span class="mono" style="color:#BEF264;">DEMO TATAP</span> · <span class="mono" style="color:#BEF264;">BROSUR TATAP</span> · <span class="mono" style="color:#BEF264;">SIPLAH BOS</span> · <span class="mono" style="color:#BEF264;">YAYASAN TATAP</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 1: INSTAGRAM PROFILE, HIGHLIGHTS & FEED GRID PREVIEW
+         ======================================================================= -->
+    <div id="profile" class="section-head">
+      <div>
+        <span class="eyebrow">01 / Profile &amp; Visual Feed Preview</span>
+        <h2 class="section-title">Simulasi Profil Instagram <span class="mono" style="font-size:20px; color:#166534;">@tatap.sekolah</span></h2>
+      </div>
+      <p class="section-desc">
+        Klik 5 <strong>Story Highlights</strong> untuk melihat pratinjau isi story, atau klik ubin pada <strong>3×3 Feed Grid</strong> untuk melompat ke detail kontennya.
+      </p>
+    </div>
+
+    <section class="grid-asymmetric" style="display:grid; grid-template-columns:410px 1fr; gap:24px; align-items:start;">
+      <!-- Mobile Instagram Profile Shell -->
+      <div class="ig-shell">
+        <div class="ig-topbar">
+          <span>@tatap.sekolah</span>
+          <span class="pill pill-lime" style="font-size:10px; padding:3px 9px;">OFFICIAL</span>
+        </div>
+        <div class="ig-header">
+          <div class="ig-profile-row">
+            <div class="ig-avatar">
+              <div class="ig-avatar-inner">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="42" height="42" fill="none">
+                  <g stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"><path d="M14 23V18C14 15.79 15.79 14 18 14H23"/><path d="M41 14H46C48.21 14 50 15.79 50 18V23"/><path d="M14 41V46C14 48.21 15.79 50 18 50H23"/><path d="M41 50H46C48.21 50 50 48.21 50 46V41"/></g>
+                  <rect x="20" y="22" width="24" height="6.2" rx="3.1" fill="#BEF264"/><rect x="29" y="31.5" width="6.2" height="13.5" rx="3.1" fill="#FFFFFF"/>
+                </svg>
+              </div>
+            </div>
+            <div class="ig-stats">
+              <div><strong>30</strong><span>Konten 30D</span></div>
+              <div><strong>400+</strong><span>Target M1</span></div>
+              <div><strong>5</strong><span>Highlights</span></div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <div style="font-weight:800; font-size:13.5px;">TATAP | Absensi Wajah Sekolah &lt; 2 Detik</div>
+            <div style="font-size:12.5px; color:var(--tatap-ink-2); margin-top:4px; line-height:1.45;">
+              Sekali Tatap, Hadir Tercatat. ⚡<br />
+              ✅ Face Rec &lt; 2 dtk &amp; Anti-Bolos JP<br />
+              ✅ WA Magic Link Ortu (Tanpa Aplikasi)<br />
+              ✅ Aset On-Premise · Siap Dapodik &amp; e-Rapor<br />
+              👇 Jadwalkan Live Demo Gratis di Sekolah Anda
+            </div>
+            <div style="margin-top:8px; font-size:12.5px; font-weight:700; color:#166534;">🔗 tatap.id/demo-sekolah</div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+            <button type="button" class="btn btn-dark" style="padding:7px 10px; font-size:12px;" onclick="jumpToSection('#handoff')">Kirim DM: DEMO TATAP</button>
+            <button type="button" class="btn btn-lime" style="padding:7px 10px; font-size:12px;" onclick="jumpToSection('#studio')">Lihat Studio Konten</button>
+          </div>
+        </div>
+
+        <!-- 5 Clickable Story Highlights -->
+        <div class="highlights-row" id="highlightsRow">
+          <button type="button" class="highlight-btn active" data-hl="demo">
+            <div class="highlight-ring"><div class="highlight-circle" style="background:#0F172A; color:#BEF264;">&lt;2s</div></div>
+            <div class="highlight-label">Demo &lt;2 Dtk</div>
+          </button>
+          <button type="button" class="highlight-btn" data-hl="bolos">
+            <div class="highlight-ring"><div class="highlight-circle" style="background:#FEE2E2; color:#991B1B;">JP</div></div>
+            <div class="highlight-label">Anti-Bolos</div>
+          </button>
+          <button type="button" class="highlight-btn" data-hl="wa">
+            <div class="highlight-ring"><div class="highlight-circle" style="background:#DCFCE7; color:#166534;">WA</div></div>
+            <div class="highlight-label">WA Ortu</div>
+          </button>
+          <button type="button" class="highlight-btn" data-hl="dapodik">
+            <div class="highlight-ring"><div class="highlight-circle" style="background:#FEF08A; color:#854D0E;">BOS</div></div>
+            <div class="highlight-label">Dapodik &amp; BOS</div>
+          </button>
+          <button type="button" class="highlight-btn" data-hl="jadwal">
+            <div class="highlight-ring"><div class="highlight-circle" style="background:#BEF264; color:#0F172A;">15m</div></div>
+            <div class="highlight-label">Jadwal Demo</div>
+          </button>
+        </div>
+
+        <!-- 3x3 Visual Feed Grid (With 3 Pinned Posts!) -->
+        <div class="ig-grid">
+          <div class="ig-tile ig-tile-dark" onclick="openStudioPost('reels','h08')">
+            <span class="pin-tag">PIN #1</span>
+            <span class="mono" style="font-size:9px; color:#BEF264; padding-right:44px;">H08 · REELS</span>
+            <div style="font-size:13px; font-weight:800; line-height:1.18;">Uji Stopwatch Face Rec <span style="color:#BEF264;">&lt;2 Dtk</span></div>
+            <span style="font-size:10px; color:#94A3B8;">420ms · LAN Lokal</span>
+          </div>
+          <div class="ig-tile ig-tile-light" onclick="openStudioPost('carousel','h09')">
+            <span class="pin-tag">PIN #2</span>
+            <span class="mono" style="font-size:9px; color:#991B1B; padding-right:44px;">H09 · 6 SLIDE</span>
+            <div style="font-size:12.5px; font-weight:800; line-height:1.18;">Hadir Pagi, Hilang Jam Ke-3?</div>
+            <span class="pill pill-coral" style="font-size:9px; padding:2px 6px; width:fit-content;">BOLOS_JP</span>
+          </div>
+          <div class="ig-tile ig-tile-lime" onclick="openStudioPost('carousel','h11')">
+            <span class="pin-tag">PIN #3</span>
+            <span class="mono" style="font-size:9px; color:#0F172A; padding-right:44px;">H11 · 5 SLIDE</span>
+            <div style="font-size:12.5px; font-weight:800; line-height:1.18;">Sekali Beli vs Langganan SaaS</div>
+            <span style="font-size:10px; font-weight:700;">Mulai Rp 7,5 Jt</span>
+          </div>
+          <div class="ig-tile ig-tile-light" onclick="openStudioPost('wa','h10')">
+            <span class="mono" style="font-size:9.5px; color:#166534;">H10 · SPLIT</span>
+            <div style="font-size:12.5px; font-weight:800; line-height:1.18;">Scan Gerbang → WA Ortu &lt;10 Dtk</div>
+            <span class="pill pill-sage" style="font-size:9px; padding:2px 6px; width:fit-content;">Magic Link</span>
+          </div>
+          <div class="ig-tile ig-tile-dark" onclick="openStudioPost('reels','h12')">
+            <span class="mono" style="font-size:9.5px; color:#FEF08A;">H12 · TEST</span>
+            <div style="font-size:12.5px; font-weight:800; line-height:1.18;">Cabut Kabel Internet! Tetap Jalan?</div>
+            <span style="font-size:10px; color:#BEF264;">Offline-First</span>
+          </div>
+          <div class="ig-tile ig-tile-light" onclick="openStudioPost('multi','h13')">
+            <span class="mono" style="font-size:9.5px; color:#64748B;">H13 · UI</span>
+            <div style="font-size:22px; font-weight:800; letter-spacing:-0.04em;">94.8%</div>
+            <div style="font-size:10.5px; font-weight:700;">Dashboard Kepsek 5 Detik</div>
+          </div>
+          <div class="ig-tile ig-tile-light" onclick="openStudioPost('multi','h15')">
+            <span class="mono" style="font-size:9.5px; color:#854D0E;">H15 · TU</span>
+            <div style="font-size:12.5px; font-weight:800; line-height:1.18;">Impor Dapodik + Batch Foto Rapor</div>
+            <span style="font-size:10px; color:#64748B;">&lt;150ms / foto</span>
+          </div>
+          <div class="ig-tile ig-tile-dark" onclick="openStudioPost('reels','h17')">
+            <span class="mono" style="font-size:9.5px; color:#FCA5A5;">H17 · UJI</span>
+            <div style="font-size:12.5px; font-weight:800; line-height:1.18;">Scan Foto HP &amp; Screenshot QR?</div>
+            <span style="font-size:10px; color:#FCA5A5;">Ditolak Sistem</span>
+          </div>
+          <div class="ig-tile ig-tile-lime" onclick="selectCalendarDay('H20')">
+            <span class="mono" style="font-size:9.5px; color:#0F172A;">H20 · KIT</span>
+            <div style="font-size:12.5px; font-weight:800; line-height:1.18;">Unboxing Demo Kit Portabel</div>
+            <span style="font-size:10px; font-weight:700;">Mini PC + Kiosk</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live Story Highlight Preview & Link-in-Bio Architecture -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="card" id="highlightPreviewCard">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <span class="eyebrow">Link in Bio Landing Hub</span>
+              <h3 style="font-size:18px; font-weight:800;">4 Tautan Konversi Utama (@tatap.sekolah)</h3>
+            </div>
+            <span class="pill pill-dark">1 Pintu WA Business</span>
+          </div>
+          <div style="display:grid; gap:10px; margin-top:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; background:var(--tatap-lime-grad); padding:13px 16px; border-radius:16px;">
+              <div><strong>1. Jadwalkan Live Demo Gratis 15 Menit</strong><div style="font-size:12px;">Online Zoom Live Camera / Kunjungan Demo Kit ke Sekolah</div></div>
+              <span class="pill pill-dark">DEMO TATAP →</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; border:1px solid var(--tatap-border-subtle); padding:12px 16px; border-radius:16px;">
+              <div><strong>2. Unduh One-Pager Perbandingan 3 Kolom</strong><div class="meta">TATAP vs Fingerprint vs SaaS Langganan (PDF &lt; 2 MB)</div></div>
+              <span class="pill pill-muted">BROSUR TATAP</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; border:1px solid var(--tatap-border-subtle); padding:12px 16px; border-radius:16px;">
+              <div><strong>3. Draf Spesifikasi RAB &amp; Jalur SIPLah / Dana BOS</strong><div class="meta">Khusus Sekolah Negeri, Bendahara BOS, &amp; Operator Dapodik</div></div>
+              <span class="pill pill-amber">SIPLAH BOS</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; border:1px solid var(--tatap-border-subtle); padding:12px 16px; border-radius:16px;">
+              <div><strong>4. Konsultasi Bundling Yayasan Multi-Sekolah</strong><div class="meta">Paket Turnkey lintas jenjang &amp; Program Referensi Kepsek</div></div>
+              <span class="pill pill-sage">YAYASAN TATAP</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 2: INTERACTIVE MULTI-FORMAT CONTENT STUDIO
+         ======================================================================= -->
+    <div id="studio" class="section-head">
+      <div>
+        <span class="eyebrow">02 / Interactive Content Studio</span>
+        <h2 class="section-title">Pratinjau Konten Nyata per Format &amp; Kanal</h2>
+      </div>
+      <div class="tab-bar" role="tablist">
+        <button type="button" class="btn btn-ghost active" data-tab="reels" role="tab">Reels / TikTok (9:16)</button>
+        <button type="button" class="btn btn-ghost" data-tab="carousel" role="tab">Carousel Interaktif (4:5)</button>
+        <button type="button" class="btn btn-ghost" data-tab="wa" role="tab">WA Magic Link Ortu</button>
+        <button type="button" class="btn btn-ghost" data-tab="multi" role="tab">LinkedIn · FB Grup · WA Channel</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: REELS / TIKTOK 9:16 STUDIO -->
+    <section id="tab-reels" class="tab-panel active">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid var(--tatap-border-subtle);">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-ghost active" data-reel="h08">H08 · Hero Speed &lt;2 Dtk (PIN #1)</button>
+            <button type="button" class="btn btn-ghost" data-reel="h12">H12 · Uji Cabut Internet (Offline-First)</button>
+            <button type="button" class="btn btn-ghost" data-reel="h17">H17 · Uji Anti-Spoofing &amp; QR 10 Dtk</button>
+          </div>
+          <button type="button" id="safeZoneBtn" class="btn btn-dark">Tampilkan Safe Zone 9:16</button>
+        </div>
+
+        <div class="grid-studio">
+          <!-- Phone Simulator -->
+          <div>
+            <div class="phone-frame" id="reelPhone">
+              <div class="safe-overlay">
+                <div class="safe-top"><span class="safe-tag">TOP UI SAFE 220px</span></div>
+                <div class="safe-right"></div>
+                <div class="safe-bottom"><span class="safe-tag">BOTTOM CAPTION SAFE 420px</span></div>
+              </div>
+
+              <div class="reels-actions-mock" aria-hidden="true">
+                <div><div class="reels-action-dot">♥</div>1.2k</div>
+                <div><div class="reels-action-dot">💬</div>84</div>
+                <div><div class="reels-action-dot">↗</div>310</div>
+              </div>
+
+              <div id="reelVisualContent" style="display:flex; flex-direction:column; justify-content:space-between; height:100%;"></div>
+            </div>
+            <div style="display:flex; justify-content:center; margin-top:12px;">
+              <button type="button" id="reelInteractBtn" class="btn btn-lime">▶ Simulasikan Momen Kunci Video</button>
+            </div>
+          </div>
+
+          <!-- Script, Hook, Caption & Metadata Panel -->
+          <div id="reelMetaPanel" style="display:flex; flex-direction:column; gap:16px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INTERACTIVE CAROUSEL 4:5 PLAYER -->
+    <section id="tab-carousel" class="tab-panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid var(--tatap-border-subtle);">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-ghost active" data-car="h09">H09 · Anti-Bolos Jam Tengah (6 Slide · PIN #2)</button>
+            <button type="button" class="btn btn-ghost" data-car="h11">H11 · Perpetual On-Premise vs SaaS (5 Slide · PIN #3)</button>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="button" id="carPrevBtn" class="btn btn-ghost">← Slide Sebelumnya</button>
+            <span id="carCounter" class="mono" style="font-weight:700; min-width:52px; text-align:center;">01/06</span>
+            <button type="button" id="carNextBtn" class="btn btn-dark">Slide Berikutnya →</button>
+          </div>
+        </div>
+
+        <div class="grid-carousel-studio">
+          <div>
+            <div id="carouselStage" class="carousel-stage"></div>
+            <div id="carouselDots" class="slide-dots"></div>
+          </div>
+          <div id="carouselMetaPanel" style="display:flex; flex-direction:column; gap:16px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: WA MAGIC LINK & PARENT POV -->
+    <section id="tab-wa" class="tab-panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid var(--tatap-border-subtle);">
+          <div>
+            <span class="pill pill-sage">H10 &amp; H19 · TEMPLATE E</span>
+            <h3 style="font-size:19px; font-weight:800; margin-top:6px;">Zero-App Parent Engagement: WhatsApp → Magic Link Tanpa Login</h3>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-lime" id="waSimModeHadir">Mode 1: Bukti Hadir Gerbang (H10)</button>
+            <button type="button" class="btn btn-ghost" id="waSimModeIzin">Mode 2: Ajukan Izin Sakit (H19)</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Left: WhatsApp Chat Screen -->
+          <div>
+            <div class="meta" style="margin-bottom:8px; font-weight:700;">1. Pesan Otomatis di WhatsApp Orang Tua (&lt; 10 Detik)</div>
+            <div class="wa-phone">
+              <div class="wa-header">
+                <div style="width:36px; height:36px; border-radius:50%; background:#BEF264; color:#0F172A; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:12px;">SN</div>
+                <div>
+                  <div style="font-size:13.5px; font-weight:700;">SMA Nusantara — TATAP Info</div>
+                  <div style="font-size:11px; opacity:0.82;">Akun resmi notifikasi kehadiran sekolah</div>
+                </div>
+              </div>
+              <div class="wa-body">
+                <div class="wa-msg">
+                  <strong>[INFO KEHADIRAN GERBANG]</strong><br />
+                  Assalamu'alaikum / Selamat pagi Bapak/Ibu Wali dari <strong>Nadya Putri (XI IPA 2)</strong>.<br /><br />
+                  Ananda tercatat <strong>MASUK GERBANG</strong> pada pukul <strong>06:42 WIB</strong> (Status: <strong>TEPAT WAKTU</strong>).
+                  <div style="margin-top:10px; background:#F4F5F7; border-radius:12px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; border:1px solid rgba(15,23,42,0.08);">
+                    <div>
+                      <div style="font-size:12px; font-weight:700; color:#0F172A;">Lihat Foto Bukti &amp; Portal Izin</div>
+                      <div class="mono" style="font-size:10.5px; color:#166534;">tatap.smanusantara.sch.id/m/8x9k...</div>
+                    </div>
+                    <span class="pill pill-lime" style="font-size:10px;">Buka →</span>
+                  </div>
+                  <div style="text-align:right; font-size:10px; color:#64748B; margin-top:6px;">06:42 ✓✓</div>
+                </div>
+                <div class="wa-msg-out">
+                  Alhamdulillah sudah sampai sekolah dengan selamat 🙏
+                  <div style="text-align:right; font-size:10px; color:#64748B; margin-top:2px;">06:43 ✓✓</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Opened Magic Link Browser Screen -->
+          <div>
+            <div class="meta" style="margin-bottom:8px; font-weight:700;">2. Tampilan Saat Tautan Diklik (Tanpa Instal Aplikasi / Tanpa Password)</div>
+            <div class="magic-phone" id="magicLinkPreview">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LINKEDIN, FACEBOOK GRUP DAPODIK & WA CHANNEL -->
+    <section id="tab-multi" class="tab-panel">
+      <div class="grid-3">
+        <!-- LinkedIn Card (H13) -->
+        <article class="social-post-card">
+          <div class="social-post-head">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:38px; height:38px; border-radius:10px; background:#0F172A; color:#BEF264; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:13px;">T</div>
+              <div>
+                <strong style="font-size:13px; display:block;">TATAP — Smart School Gate</strong>
+                <span class="meta" style="font-size:11px;">LinkedIn · H13 · Wave 1 Yayasan &amp; Kepsek</span>
+              </div>
+            </div>
+            <span class="pill pill-dark" style="font-size:10px;">LinkedIn</span>
+          </div>
+          <div class="social-post-copy">
+            Kepala Sekolah &amp; Pengurus Yayasan tidak seharusnya menunggu rekap akhir bulan untuk tahu kelas mana yang rawan keterlambatan.<br /><br />
+            Dengan <strong>Executive Bento Dashboard</strong> TATAP, persentase hadir siswa vs guru, jurnal belum terisi, &amp; persetujuan QR TTE terbaca dalam <strong>5 detik</strong>.
+          </div>
+          <div class="social-post-media" style="background:var(--tatap-canvas-mesh); border:1px solid var(--tatap-border-subtle); padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+              <div>
+                <div class="meta" style="font-size:11px;">Kehadiran Hari Ini</div>
+                <div style="font-size:34px; font-weight:800; letter-spacing:-0.04em; line-height:1;">94.8%</div>
+              </div>
+              <span class="pill pill-lime" style="font-size:10px;">5 Detik Evaluasi</span>
+            </div>
+            <div class="dot-matrix">
+              <span class="dot-cell hi"></span><span class="dot-cell hi"></span><span class="dot-cell mid"></span><span class="dot-cell hi"></span><span class="dot-cell hi"></span><span class="dot-cell warn"></span>
+              <span class="dot-cell hi"></span><span class="dot-cell hi"></span><span class="dot-cell hi"></span><span class="dot-cell alert"></span><span class="dot-cell hi"></span><span class="dot-cell hi"></span>
+              <span class="dot-cell hi"></span><span class="dot-cell mid"></span><span class="dot-cell hi"></span><span class="dot-cell hi"></span><span class="dot-cell hi"></span><span class="dot-cell hi"></span>
+              <span class="dot-cell warn"></span><span class="dot-cell hi"></span><span class="dot-cell hi"></span><span class="dot-cell mid"></span><span class="dot-cell hi"></span><span class="dot-cell hi"></span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:10.5px; color:var(--tatap-muted); margin-top:10px;">
+              <span>✓ QR TTE Kepala Sekolah</span><span>✓ 100% On-Premise</span>
+            </div>
+          </div>
+          <div class="social-post-foot">
+            <span>CTA: YAYASAN TATAP</span>
+            <button type="button" class="btn btn-ghost" style="padding:4px 10px; font-size:11px;" onclick="copyText('Bapak/Ibu Kepala Sekolah & Pengurus Yayasan tidak perlu menunggu akhir bulan untuk mengevaluasi kedisiplinan. Jadwalkan Live Demo 15 Menit via WA ketik YAYASAN TATAP.')">Salin Copy</button>
+          </div>
+        </article>
+
+        <!-- Facebook Grup Operator Dapodik Card (H15) -->
+        <article class="social-post-card">
+          <div class="social-post-head">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:38px; height:38px; border-radius:10px; background:#FEF08A; color:#854D0E; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:12px;">OPS</div>
+              <div>
+                <strong style="font-size:13px; display:block;">Grup Komunitas Operator Dapodik</strong>
+                <span class="meta" style="font-size:11px;">Facebook · H15 · Wave 2 (Edukasi 80/20)</span>
+              </div>
+            </div>
+            <span class="pill pill-amber" style="font-size:10px;">FB Grup</span>
+          </div>
+          <div class="social-post-copy">
+            Izin berbagi solusi untuk rekan Operator TU yang diminta sekolah memasang absensi wajah tapi khawatir input ulang ribuan siswa:<br /><br />
+            TATAP bekerja sebagai <strong>pendamping Dapodik &amp; e-Rapor</strong>: unggah <strong>Excel Dapodik</strong> + folder <strong>pas foto rapor</strong> (&lt;150ms/foto) — akhir semester tinggal ekspor rekap S/I/A ke e-Rapor.
+          </div>
+          <div class="social-post-media" style="background:#0F172A; color:#FFFFFF; padding:16px;">
+            <span class="pill pill-lime" style="font-size:10px;">ANTI KERJA 2 KALI</span>
+            <div style="font-size:17px; font-weight:800; margin-top:10px; line-height:1.25;">Impor Excel Dapodik + Batch Foto Rapor</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+              <div style="background:rgba(255,255,255,0.08); padding:10px; border-radius:12px;">
+                <div class="mono" style="color:#BEF264; font-weight:700;">&lt; 150ms</div>
+                <div style="font-size:10.5px; color:#CBD5E1;">Ekstrak vektor/foto</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.08); padding:10px; border-radius:12px;">
+                <div class="mono" style="color:#86EFAC; font-weight:700;">1 Klik</div>
+                <div style="font-size:10.5px; color:#CBD5E1;">Ekspor format e-Rapor</div>
+              </div>
+            </div>
+          </div>
+          <div class="social-post-foot">
+            <span>CTA: SIPLAH BOS</span>
+            <button type="button" class="btn btn-ghost" style="padding:4px 10px; font-size:11px;" onclick="copyText('Bagi rekan Operator atau Bapak/Ibu Kepsek yang ingin lihat video demo impor Excel Dapodik & draf spesifikasi RAB BOS/SIPLah, silakan ketik SIPLAH BOS via pesan.')">Salin Copy</button>
+          </div>
+        </article>
+
+        <!-- WhatsApp Channel Forwardable Card (H28) -->
+        <article class="social-post-card">
+          <div class="social-post-head">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:38px; height:38px; border-radius:10px; background:#DCFCE7; color:#166534; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:12px;">WA</div>
+              <div>
+                <strong style="font-size:13px; display:block;">TATAP Official — Sekolah Modern</strong>
+                <span class="meta" style="font-size:11px;">WA Channel · H28 · Forwardable ke MKKS</span>
+              </div>
+            </div>
+            <span class="pill pill-sage" style="font-size:10px;">WA Channel</span>
+          </div>
+          <div class="social-post-copy">
+            📌 <strong>Info untuk Kepala Sekolah, Yayasan &amp; Pengurus MKKS</strong><br /><br />
+            Sistem absensi wajah TATAP bisa diuji langsung di ruang Bapak/Ibu (<strong>Live Demo 15 Menit</strong> dengan Demo Kit Portabel). Tersedia juga <strong>Program Referensi Kepala Sekolah</strong> untuk klaster yayasan/kabupaten.
+          </div>
+          <div class="social-post-media" style="background:var(--tatap-lime-grad); padding:16px; color:#0F172A;">
+            <span class="pill pill-dark" style="font-size:10px;">PROGRAM REFERENSI MKKS</span>
+            <div style="font-size:17px; font-weight:800; margin-top:10px; line-height:1.2;">Beli Putus Mulai Rp 7,5 Jt — Aset Milik Sekolah</div>
+            <div style="font-size:11.5px; margin-top:8px; font-weight:600;">✓ Face Rec &lt;2 dtk · ✓ Anti-Bolos JP · ✓ WA Ortu Tanpa App · ✓ Siap BOS/SIPLah</div>
+          </div>
+          <div class="social-post-foot">
+            <span>CTA: YAYASAN TATAP / DEMO TATAP</span>
+            <button type="button" class="btn btn-ghost" style="padding:4px 10px; font-size:11px;" onclick="copyText('Info sekolah modern: TATAP Smart School Gate (<2 detik, anti-bolos JP, WA Magic Link ortu, beli putus aset sekolah). Jadwalkan Live Demo 15 Menit ke sekolah — ketik DEMO TATAP.')">Salin Copy</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 3: INTERACTIVE 30-DAY CONTENT CALENDAR EXPLORER
+         ======================================================================= -->
+    <div id="calendar" class="section-head">
+      <div>
+        <span class="eyebrow">03 / 30-Day Execution Calendar (H01–H30)</span>
+        <h2 class="section-title">Explorer Kalender Konten 30 Hari</h2>
+      </div>
+      <p class="section-desc">
+        Filter berdasarkan minggu, pilar, kanal, atau cari topik tertentu. Klik baris mana saja untuk membuka <strong>Creative &amp; Script Brief</strong> lengkap di bawah tabel.
+      </p>
+    </div>
+
+    <section class="card">
+      <div class="filter-bar">
+        <div class="filter-group" id="weekFilters">
+          <button type="button" class="btn btn-ghost active" data-week="all">Semua (30)</button>
+          <button type="button" class="btn btn-ghost" data-week="1">M1 Pra-Launch</button>
+          <button type="button" class="btn btn-ghost" data-week="2">M2 Launch</button>
+          <button type="button" class="btn btn-ghost" data-week="3">M3 Wave 2</button>
+          <button type="button" class="btn btn-ghost" data-week="4">M4 Conversion</button>
+        </div>
+        <div class="filter-group">
+          <select id="pillarFilter" class="search-input" style="min-width:190px; cursor:pointer;">
+            <option value="all">Semua 5 Pilar</option>
+            <option value="P1">Pilar 1: Speed &lt;2 Dtk &amp; Offline</option>
+            <option value="P2">Pilar 2: Anti-Bolos JP &amp; BK</option>
+            <option value="P3">Pilar 3: WA Magic Link &amp; UI</option>
+            <option value="P4">Pilar 4: Dapodik &amp; BOS/SIPLah</option>
+            <option value="P5">Pilar 5: Live Demo &amp; Referral</option>
+          </select>
+          <input id="searchInput" class="search-input" type="search" placeholder="Cari topik, hook, kanal..." />
+        </div>
+      </div>
+
+      <div class="cal-table-wrap">
+        <table class="cal-table">
+          <thead>
+            <tr>
+              <th>Hari</th>
+              <th>Kanal</th>
+              <th>Pilar</th>
+              <th>Format</th>
+              <th>Topik &amp; Hook 3 Detik Pertama</th>
+              <th>CTA Keyword</th>
+            </tr>
+          </thead>
+          <tbody id="calBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Selected Day Brief Inspector -->
+      <div class="brief-box" id="briefBox"></div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 4: AUTO-REPLY & SALES HANDOFF SIMULATOR
+         ======================================================================= -->
+    <div id="handoff" class="section-head">
+      <div>
+        <span class="eyebrow">04 / Funnel &amp; Sales SLA Alignment</span>
+        <h2 class="section-title">Simulator Auto-Reply &amp; Tiket Handoff ke Sales</h2>
+      </div>
+      <p class="section-desc">
+        Uji respons standar untuk ke-4 <strong>Keyword Trigger WA/DM</strong> plus uji <strong>Scope Guardrail v1.0</strong> (saat prospek bertanya SPP/LMS). 100% sinkron dengan <span class="mono">SALES_COLLATERAL_AND_HANDOFF_SPEC.md</span>.
+      </p>
+    </div>
+
+    <section class="card">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;">
+        <button type="button" class="btn btn-ghost active" data-kw="DEMO TATAP">Keyword: DEMO TATAP (HOT)</button>
+        <button type="button" class="btn btn-ghost" data-kw="BROSUR TATAP">Keyword: BROSUR TATAP (WARM)</button>
+        <button type="button" class="btn btn-ghost" data-kw="SIPLAH BOS">Keyword: SIPLAH BOS (Negeri)</button>
+        <button type="button" class="btn btn-ghost" data-kw="YAYASAN TATAP">Keyword: YAYASAN TATAP (HOT)</button>
+        <button type="button" class="btn btn-ghost" data-kw="GUARDRAIL SPP">Uji Guardrail: Tanya SPP / LMS</button>
+      </div>
+
+      <div class="grid-2">
+        <div style="background:#F8FAFC; border:1px solid var(--tatap-border-subtle); border-radius:20px; padding:20px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <strong style="font-size:14px;">Balasan Otomatis Admin Sosmed (DM / WA)</strong>
+            <span id="simSlaPill" class="pill pill-coral">HOT · Handoff ≤ 15 Mnt</span>
+          </div>
+          <div id="simReplyText" style="font-size:13.5px; color:var(--tatap-ink-2); white-space:pre-line; background:#FFFFFF; border:1px solid var(--tatap-border-subtle); border-radius:14px; padding:15px;"></div>
+          <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+            <button type="button" class="btn btn-dark" id="copyReplyBtn">Salin Skrip Balasan</button>
+          </div>
+        </div>
+
+        <div style="background:#0F172A; color:#FFFFFF; border-radius:20px; padding:20px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <strong style="font-size:14px;">Format Tiket [LEAD HANDOFF — TATAP] ke Sales</strong>
+            <span class="pill pill-lime">6 Field Wajib MQL</span>
+          </div>
+          <pre id="simTicketPre" class="ticket-pre"></pre>
+          <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span id="simSalesAction" style="font-size:12px; color:#94A3B8;"></span>
+            <button type="button" class="btn btn-lime" id="copyTicketBtn">Salin Format Tiket</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">Disalin</div>
+
+  <script>
+    (function () {
+      /* ---------------- Toast & Copy ---------------- */
+      const toast = document.getElementById('toast');
+      let toastTimer;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1900);
+      }
+      window.copyText = function (txt) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => showToast('Teks berhasil disalin!')).catch(() => showToast('Siap disalin'));
+        } else { showToast('Siap disalin'); }
+      };
+      window.jumpToSection = function (sel) {
+        const el = document.querySelector(sel);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      };
+
+      /* ---------------- Story Highlights Data ---------------- */
+      const HIGHLIGHTS = {
+        demo: {
+          pill: 'HIGHLIGHT 01 · PILAR 1',
+          badgeClass: 'pill-lime',
+          title: 'Demo < 2 Detik — Tanpa Antrean Gerbang Pagi',
+          frames: [
+            { tag: 'Story 1/3', text: 'Rekaman stopwatch nyata: siswa menatap Tablet Kiosk < 2 detik (300–650ms di LAN), layar hijau + suara sapaan menyebut nama & kelas.' },
+            { tag: 'Story 2/3', text: 'Tes cabut kabel internet: Kiosk tetap merekam ke IndexedDB secara offline dan sinkron otomatis saat koneksi normal.' },
+            { tag: 'Story 3/3', text: 'Uji Dynamic QR TOTP (berubah tiap 10 detik) & liveness anti-spoofing menolak foto dari layar HP.' }
+          ],
+          cta: 'Stiker Link WA: DEMO TATAP'
+        },
+        bolos: {
+          pill: 'HIGHLIGHT 02 · PILAR 2',
+          badgeClass: 'pill-coral',
+          title: 'Anti-Bolos Jam Tengah (BOLOS_JP) & Radar BK',
+          frames: [
+            { tag: 'Story 1/3', text: 'Siswa tercatat HADIR_GERBANG jam 06:44, lalu Guru Mapel membuka sesi JP-3 lewat QR/wajah.' },
+            { tag: 'Story 2/3', text: 'Tanpa Gate Pass piket aktif, status siswa langsung berubah merah BOLOS_JP dan muncul di Early Warning Radar Guru BK.' },
+            { tag: 'Story 3/3', text: 'Poin pelanggaran terhitung otomatis & cetak PDF Surat Peringatan / Panggilan Ortu cukup 1 klik.' }
+          ],
+          cta: 'Stiker DM: BROSUR TATAP'
+        },
+        wa: {
+          pill: 'HIGHLIGHT 03 · PILAR 3',
+          badgeClass: 'pill-sage',
+          title: 'Zero-App WA Magic Link Orang Tua',
+          frames: [
+            { tag: 'Story 1/3', text: 'Kurang dari 10 detik setelah scan gerbang, pesan WhatsApp otomatis masuk ke nomor orang tua.' },
+            { tag: 'Story 2/3', text: 'Orang tua klik tautan unik tanpa instal aplikasi & tanpa lupa password untuk melihat foto timestamp kehadiran.' },
+            { tag: 'Story 3/3', text: 'Anak sakit? Foto surat dokter lewat Magic Link → Wali Kelas klik verifikasi sekali → seluruh JP hari itu otomatis terupdate.' }
+          ],
+          cta: 'Stiker Poll: Sekolah Anda Sudah Pakai WA Bukti Foto?'
+        },
+        dapodik: {
+          pill: 'HIGHLIGHT 04 · PILAR 4',
+          badgeClass: 'pill-amber',
+          title: 'Sahabat Operator Dapodik, e-Rapor & BOS/SIPLah',
+          frames: [
+            { tag: 'Story 1/3', text: 'Pendamping (companion system) Dapodik & e-Rapor — bukan LMS pengganti yang bikin kerja dua kali.' },
+            { tag: 'Story 2/3', text: 'Impor Excel Dapodik + Batch Face Enrollment dari folder pas foto rapor (<150ms/foto) + ekspor rekap akhir semester siap e-Rapor.' },
+            { tag: 'Story 3/3', text: 'Model Beli Putus (Perpetual License mulai Rp 7,5 jt), 100% aset server sekolah, & siap jalur pengadaan BOS/SIPLah.' }
+          ],
+          cta: 'Stiker Link WA: SIPLAH BOS'
+        },
+        jadwal: {
+          pill: 'HIGHLIGHT 05 · PILAR 5',
+          badgeClass: 'pill-dark',
+          title: 'Cara Jadwalkan Live Demo Gratis 15 Menit',
+          frames: [
+            { tag: 'Story 1/3', text: 'Pilih 2 opsi tanpa komitmen: Zoom Live Camera 15 Menit atau Kunjungan Demo Kit Portabel (1 Mini PC + 1 Tablet Kiosk) ke ruang Kepsek.' },
+            { tag: 'Story 2/3', text: 'Bapak/Ibu bisa langsung coba scan wajah sendiri & terima pesan WA Magic Link di HP pribadi saat demo.' },
+            { tag: 'Story 3/3', text: 'Tersedia Program Referensi Kepala Sekolah untuk jaringan 1 yayasan atau forum MKKS kabupaten.' }
+          ],
+          cta: 'Stiker Link Booking: DEMO TATAP'
+        }
+      };
+
+      function renderHighlight(key) {
+        const d = HIGHLIGHTS[key];
+        const card = document.getElementById('highlightPreviewCard');
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span class="pill ${d.badgeClass}">${d.pill}</span>
+            <span class="mono" style="color:var(--tatap-muted);">${d.cta}</span>
+          </div>
+          <h3 style="font-size:20px; font-weight:800; letter-spacing:-0.02em; margin:10px 0 14px;">${d.title}</h3>
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px;">
+            ${d.frames.map(f => `
+              <div style="background:#F8FAFC; border:1px solid var(--tatap-border-subtle); border-radius:16px; padding:14px;">
+                <div class="mono" style="font-weight:700; color:#166534; margin-bottom:6px;">${f.tag}</div>
+                <p style="font-size:12.5px; color:var(--tatap-ink-2); line-height:1.45;">${f.text}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+      renderHighlight('demo');
+
+      document.querySelectorAll('.highlight-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.highlight-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderHighlight(btn.dataset.hl);
+        });
+      });
+
+      /* ---------------- Studio Tabs ---------------- */
+      function switchStudioTab(tabName) {
+        document.querySelectorAll('.tab-bar [data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
+      }
+      document.querySelectorAll('.tab-bar [data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchStudioTab(btn.dataset.tab));
+      });
+
+      /* ---------------- TAB 1: REELS SIMULATOR ---------------- */
+      let activeReel = 'h08';
+      let reelSimState = 0;
+
+      const REELS = {
+        h08: {
+          code: 'H08 · PINNED #1 · PILAR 1',
+          title: 'Uji Stopwatch Face Recognition TATAP < 2 Detik',
+          asset: 'AST-01 (Video Vertikal 60fps + Stopwatch)',
+          hook: '"Lihat stopwatch di layar: 10 orang absen wajah tanpa berhenti berjalan!"',
+          script: [
+            '00–03s: Close-up siswa berjalan cepat menuju Tablet Kiosk, stopwatch mulai berputar.',
+            '03–15s: Frame kamera menyala Hijau Glossy (420ms), slide-up profil + suara sapaan lokal ("Selamat pagi, Nadya Putri — XI IPA 2").',
+            '15–30s: 5 siswa berturut-turut lewat tanpa antre, bandingkan cepat dengan antrean fingerprint jari basah.',
+            '30–40s: End-card Lime Glossy: "Sekali Tatap, Hadir Tercatat. Ketik DEMO TATAP untuk uji 15 menit di sekolah Anda."'
+          ],
+          caption: 'Antrean gerbang pagi selesai dalam hitungan hari. ⚡\n\nDengan mesin biometrik lokal Rust + ONNX di server Mini PC sekolah, TATAP mengenali wajah siswa dalam < 2 detik (rata-rata 300–650ms di LAN) tanpa antre, tanpa sentuh, dan langsung kirim notifikasi WA ke orang tua.\n\nMau uji kecepatannya langsung di ruang Kepala Sekolah?\n👇 Ketik DEMO TATAP di komentar atau klik link di bio!\n\n#TATAP #AbsensiSekolah #SmartSchoolGate #KepalaSekolah #SekolahModern',
+          cta: 'DEMO TATAP',
+          btnLabel: '⚡ Simulasikan Scan Wajah Berikutnya',
+          renderPhone: (step) => {
+            const students = [
+              { init: 'NP', name: 'Nadya Putri (Fiktif)', cls: 'XI IPA 2', time: '06:42:08', ms: '420ms' },
+              { init: 'RF', name: 'Raka Fajar (Fiktif)', cls: 'X Merdeka 4', time: '06:42:10', ms: '385ms' },
+              { init: 'AZ', name: 'Aulia Zahra (Fiktif)', cls: 'XII IPS 1', time: '06:42:11', ms: '460ms' }
+            ];
+            const s = students[step % students.length];
+            return `
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:24px;">
+                <span style="font-weight:800; letter-spacing:0.06em; font-size:13px;">TATAP</span>
+                <span class="pill pill-lime" style="font-size:10px; padding:3px 9px;">STOPWATCH REAL</span>
+              </div>
+              <div class="reel-safe-body">
+                <span class="pill pill-sage" style="font-size:10px; margin-bottom:10px;">● FACE REC &lt; 2 DETIK</span>
+                <h3 style="font-size:25px; font-weight:800; line-height:1.12; letter-spacing:-0.03em;">
+                  Antrean Gerbang Pagi <span style="color:#BEF264;">Selesai.</span>
+                </h3>
+                <div class="kiosk-card">
+                  <div style="display:flex; justify-content:space-between; font-size:10px;" class="mono">
+                    <span style="color:#BEF264;">KIOSK GERBANG 01</span>
+                    <span style="color:#86EFAC;">${s.ms} · LAN</span>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:10px; margin-top:10px;">
+                    <div style="width:42px; height:42px; border-radius:12px; background:rgba(190,242,100,0.22); border:1.5px solid #BEF264; display:flex; align-items:center; justify-content:center; font-weight:800; color:#BEF264;">${s.init}</div>
+                    <div>
+                      <div style="font-size:13px; font-weight:700;">${s.name}</div>
+                      <div style="font-size:11px; color:#94A3B8;">${s.cls} · ${s.time} WIB</div>
+                    </div>
+                  </div>
+                  <div class="scan-beam"></div>
+                  <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#DCFCE7;">
+                    <span>✓ Suara Sapaan Aktif</span><span>✓ WA Ortu Terkirim</span>
+                  </div>
+                </div>
+              </div>
+              <div style="margin-bottom:46px; background:rgba(255,255,255,0.09); border:1px solid rgba(255,255,255,0.14); border-radius:14px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:11px;">Ketik <strong>DEMO TATAP</strong> untuk uji 15 mnt</span>
+                <span class="pill pill-lime" style="font-size:10px; padding:3px 8px;">${s.ms}</span>
+              </div>
+            `;
+          }
+        },
+        h12: {
+          code: 'H12 · PILAR 1 · OFFLINE-FIRST',
+          title: 'Tes Ekstrem: Cabut Kabel Internet Saat Jam Masuk Sekolah!',
+          asset: 'AST-02 (Klip Cabut Kabel LAN / Wi-Fi)',
+          hook: '"Internet sekolah mati pas jam 06.50? Lihat apa yang terjadi saat kabel kami cabut!"',
+          script: [
+            '00–03s: Tangan mencabut kabel internet / mematikan Wi-Fi WAN di depan kamera.',
+            '03–16s: Indikator Kiosk beralih ke mode OFFLINE (Amber), namun siswa tetap bisa scan wajah/QR tanpa macet—data masuk ke IndexedDB lokal.',
+            '16–25s: Sambungkan kembali jaringan → antrean otomatis tersinkronisasi ke server tanpa duplikasi.',
+            '25–30s: CTA: "Aset server lokal milik sekolah. Ketik DEMO TATAP untuk uji langsung."'
+          ],
+          caption: 'Internet sekolah sering putus pas jam masuk pagi? Jangan sampai gerbang ikut macet. 🔌\n\nTATAP dirancang Single-Tenant On-Premise & Offline-First: meski koneksi luar terputus, Kiosk tetap mencatat kehadiran di lokal (IndexedDB) dan otomatis sinkron tanpa duplikasi begitu jaringan kembali normal.\n\nSimpan video ini untuk tim IT/Kepala Sekolah Anda, atau ketik DEMO TATAP untuk jadwalkan simulasi 15 menit!\n\n#OfflineFirst #OnPremise #AbsensiWajahSekolah #TATAP',
+          cta: 'DEMO TATAP',
+          btnLabel: '🔌 Toggle Status Kabel Internet (Online → Offline → Sync)',
+          renderPhone: (step) => {
+            const modes = [
+              { pill: 'pill-sage', label: '● JARINGAN NORMAL (LAN)', cardCls: '', title: 'Kabel Internet Terpasang', desc: 'Scan lokal 410ms · Tersimpan langsung ke PostgreSQL sekolah.', foot: 'Mode Standar On-Premise' },
+              { pill: 'pill-amber', label: '⚠ INTERNET DICABUT (OFFLINE)', cardCls: 'state-offline', title: 'Tetap Scan Tanpa Macet!', desc: '3 data presensi aman tersimpan di antrean IndexedDB Kiosk.', foot: '0 Antrean · 0 Data Hilang' },
+              { pill: 'pill-lime', label: '✓ TERSAMBUNG · SYNCED 100%', cardCls: '', title: 'Otomatis Sinkronisasi', desc: '3/3 log IndexedDB terkirim idempoten ke server & WA Ortu meluncur.', foot: 'Self-Healing Kiosk Aktif' }
+            ];
+            const m = modes[step % 3];
+            return `
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:24px;">
+                <span style="font-weight:800; letter-spacing:0.06em; font-size:13px;">TATAP</span>
+                <span class="pill pill-amber" style="font-size:10px; padding:3px 9px;">UJI OFFLINE</span>
+              </div>
+              <div class="reel-safe-body">
+                <span class="pill ${m.pill}" style="font-size:10px; margin-bottom:10px;">${m.label}</span>
+                <h3 style="font-size:24px; font-weight:800; line-height:1.12; letter-spacing:-0.03em;">
+                  Internet Mati? Gerbang <span style="color:#BEF264;">Tetap Jalan.</span>
+                </h3>
+                <div class="kiosk-card ${m.cardCls}">
+                  <div style="font-size:14px; font-weight:800;">${m.title}</div>
+                  <p style="font-size:11.5px; color:#CBD5E1; margin-top:6px;">${m.desc}</p>
+                  <div class="scan-beam"></div>
+                  <div class="mono" style="font-size:10.5px; color:#BEF264;">${m.foot}</div>
+                </div>
+              </div>
+              <div style="margin-bottom:46px; background:rgba(255,255,255,0.09); border:1px solid rgba(255,255,255,0.14); border-radius:14px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:11px;">Klik tombol di bawah untuk uji cabut kabel</span>
+                <span class="pill pill-lime" style="font-size:10px;">${(step%3)+1}/3</span>
+              </div>
+            `;
+          }
+        },
+        h17: {
+          code: 'H17 · PILAR 1 · SECURITY TEST',
+          title: 'Siswa Coba Curang Pakai Foto HP & Screenshot QR?',
+          asset: 'AST-03 (Uji Anti-Spoofing & Dynamic QR TOTP)',
+          hook: '"Bisa nggak titip absen pakai foto di layar HP atau kirim screenshot QR ke teman?"',
+          script: [
+            '00–03s: Coba dekatkan foto wajah dari layar smartphone ke kamera Kiosk.',
+            '03–13s: Layar memunculkan peringatan Soft Coral "DITOLAK — Liveness Check Gagal" (FAR < 0,1%).',
+            '13–24s: Coba pindai screenshot QR Kartu Pelajar Digital berumur > 15 detik → sistem menolak "QR Kedaluwarsa" (rotasi TOTP tiap 10 detik).',
+            '24–30s: CTA: "Ketik DEMO TATAP untuk uji keamanan langsung di sekolah Bapak/Ibu."'
+          ],
+          caption: 'Titip absen pakai foto HP atau kirim screenshot QR ke teman? Sudah tidak mempan. 🛡️\n\nTATAP memproteksi gerbang & kelas dengan:\n1️⃣ Anti-Spoofing Liveness Check (FAR < 0,1%) untuk menolak foto layar HP\n2️⃣ Dynamic QR TOTP yang berubah setiap 10 detik (screenshot langsung kedaluwarsa)\n3️⃣ Geofencing anti-Mock Location\n\nKetik DEMO TATAP untuk uji keamanannya sendiri!\n\n#AntiTitipAbsen #DynamicQR #SmartSchoolGate #TATAP',
+          cta: 'DEMO TATAP',
+          btnLabel: '🛡️ Uji Skenario Curang (Foto HP vs Screenshot QR)',
+          renderPhone: (step) => {
+            const isQr = step % 2 === 1;
+            return `
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:24px;">
+                <span style="font-weight:800; letter-spacing:0.06em; font-size:13px;">TATAP</span>
+                <span class="pill pill-coral" style="font-size:10px; padding:3px 9px;">UJI CURANG</span>
+              </div>
+              <div class="reel-safe-body">
+                <span class="pill pill-coral" style="font-size:10px; margin-bottom:10px;">✕ ${isQr ? 'QR KEDALUWARSA (>10 DTK)' : 'DITOLAK · LIVENESS CHECK'}</span>
+                <h3 style="font-size:23px; font-weight:800; line-height:1.12; letter-spacing:-0.03em;">
+                  ${isQr ? 'Screenshot QR? <span style="color:#FCA5A5;">Otomatis Hangus.</span>' : 'Scan Foto Layar HP? <span style="color:#FCA5A5;">Langsung Ditolak.</span>'}
+                </h3>
+                <div class="kiosk-card state-danger">
+                  <div class="mono" style="font-size:10.5px; color:#FCA5A5;">${isQr ? 'TOTP TOKEN ROTATION: 10 DETIK' : 'ANTI-SPOOFING · FAR < 0.1%'}</div>
+                  <p style="font-size:12px; color:#E2E8F0; margin-top:8px;">
+                    ${isQr ? 'QR Kartu Pelajar Digital berubah otomatis tiap 10 detik. Hasil tangkapan layar yang dikirim via chat otomatis ditolak sistem.' : 'Algoritma liveness mendeteksi permukaan datar layar HP & menolak verifikasi sebelum log kehadiran tercatat.'}
+                  </p>
+                </div>
+              </div>
+              <div style="margin-bottom:46px; background:rgba(255,255,255,0.09); border:1px solid rgba(255,255,255,0.14); border-radius:14px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:11px;">Ketik <strong>DEMO TATAP</strong> untuk uji keamanan</span>
+                <span class="pill pill-coral" style="font-size:10px;">BLOCKED</span>
+              </div>
+            `;
+          }
+        }
+      };
+
+      function renderReel() {
+        const r = REELS[activeReel];
+        document.getElementById('reelVisualContent').innerHTML = r.renderPhone(reelSimState);
+        document.getElementById('reelInteractBtn').textContent = r.btnLabel;
+        document.getElementById('reelMetaPanel').innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span class="pill pill-lime">${r.code}</span>
+            <span class="mono" style="color:var(--tatap-muted);">Aset: ${r.asset}</span>
+          </div>
+          <h3 style="font-size:22px; font-weight:800; letter-spacing:-0.02em;">${r.title}</h3>
+          <div style="background:#0F172A; color:#FFFFFF; border-radius:16px; padding:14px 16px;">
+            <div class="mono" style="color:#BEF264; font-size:11px;">HOOK 3 DETIK PERTAMA</div>
+            <div style="font-size:15px; font-weight:700; margin-top:4px;">${r.hook}</div>
+          </div>
+          <div style="background:#F8FAFC; border:1px solid var(--tatap-border-subtle); border-radius:16px; padding:16px;">
+            <strong style="font-size:13px; display:block; margin-bottom:8px;">Alur Skrip &amp; Shot List</strong>
+            <ul style="padding-left:18px; display:flex; flex-direction:column; gap:6px; font-size:13px; color:var(--tatap-ink-2);">
+              ${r.script.map(s => `<li>${s}</li>`).join('')}
+            </ul>
+          </div>
+          <div style="background:#FFFFFF; border:1px solid var(--tatap-border-subtle); border-radius:16px; padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong style="font-size:13px;">Caption Siap Publish (IG Reels / TikTok / Shorts)</strong>
+              <button type="button" class="btn btn-dark" style="padding:5px 12px; font-size:11.5px;" id="copyReelCaptionBtn">Salin Caption</button>
+            </div>
+            <div style="font-size:12.5px; color:var(--tatap-ink-2); white-space:pre-line; line-height:1.5;">${r.caption}</div>
+          </div>
+        `;
+        document.getElementById('copyReelCaptionBtn').onclick = () => copyText(r.caption);
+      }
+
+      document.querySelectorAll('[data-reel]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-reel]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeReel = btn.dataset.reel;
+          reelSimState = 0;
+          renderReel();
+        });
+      });
+      document.getElementById('reelInteractBtn').addEventListener('click', () => { reelSimState++; renderReel(); });
+      document.getElementById('safeZoneBtn').addEventListener('click', (e) => {
+        const on = document.getElementById('reelPhone').classList.toggle('show-safe');
+        e.target.textContent = on ? 'Sembunyikan Safe Zone 9:16' : 'Tampilkan Safe Zone 9:16';
+        e.target.className = on ? 'btn btn-lime' : 'btn btn-dark';
+      });
+      renderReel();
+
+      /* ---------------- TAB 2: INTERACTIVE CAROUSEL PLAYER ---------------- */
+      let activeCar = 'h09';
+      let activeSlide = 0;
+
+      const CAROUSELS = {
+        h09: {
+          title: 'H09 · Tutup Celah Bolos Jam Tengah (BOLOS_JP)',
+          meta: 'PINNED #2 · Instagram 4:5 & LinkedIn PDF · Pilar 2 · Template B',
+          caption: 'Mesin fingerprint biasa berhenti di gerbang pagi. Siswa bisa saja scan pukul 06.45, lalu menghilang saat pelajaran jam ke-3 dimulai. 🚨\n\nTATAP menghubungkan otomatis log gerbang pagi dengan presensi per Jam Pelajaran (JP) oleh Guru Mapel. Jika siswa tidak ada di kelas tanpa Gate Pass piket, statusnya langsung berubah merah BOLOS_JP dan muncul di Early Warning Radar Guru BK.\n\nGeser sampai akhir untuk melihat alur lengkapnya, lalu DM BROSUR TATAP untuk unduh perbandingan 3 kolom + jadwal Live Demo 15 Menit!',
+          slides: [
+            {
+              theme: '', badge: 'ANTI-BOLOS JP', pillCls: 'pill-coral',
+              heading: 'Absen Gerbang Pagi Hadir, Tapi Jam Ke-3 Hilang di Kelas?',
+              body: 'Celah terbesar mesin absensi gerbang konvensional adalah tidak terhubung dengan ruang kelas.',
+              visual: `<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;"><div style="background:#FFFFFF; padding:14px; border-radius:16px;"><span class="pill pill-sage">06:44 WIB</span><div style="font-weight:800; margin-top:6px;">Hadir Gerbang</div></div><div style="background:#FFFFFF; padding:14px; border-radius:16px; border:1.5px solid #FCA5A5;"><span class="pill pill-coral">09:15 WIB</span><div style="font-weight:800; color:#991B1B; margin-top:6px;">Kursi Kosong?</div></div></div>`,
+              foot: 'Geser untuk lihat alur otomatisnya →'
+            },
+            {
+              theme: '', badge: 'LAPIS 1 · GERBANG', pillCls: 'pill-sage',
+              heading: '06:44 — Siswa Scan Wajah di Gerbang (< 2 Detik)',
+              body: 'Siswa tercatat HADIR_GERBANG di server lokal sekolah dan notifikasi WA Magic Link langsung meluncur ke orang tua.',
+              visual: `<div style="background:#FFFFFF; padding:16px; border-radius:18px; display:flex; justify-content:space-between; align-items:center;"><div><div style="font-weight:800;">Dimas Pratama (Fiktif)</div><div class="meta">XI IPS 1 · 06:44:12 WIB</div></div><span class="pill pill-sage">HADIR_GERBANG</span></div>`,
+              foot: 'Data gerbang tersimpan real-time'
+            },
+            {
+              theme: '', badge: 'LAPIS 2 · KELAS', pillCls: 'pill-dark',
+              heading: '09:15 — Guru Mapel Buka Sesi JP Ke-3',
+              body: 'Guru Mapel memindai QR kelas/wajah untuk membuka sesi JP (sekaligus bukti kinerja mengajar), lalu presensi cepat via Quick-Tap Grid Foto.',
+              visual: `<div style="background:#FFFFFF; padding:16px; border-radius:18px;"><div style="display:flex; justify-content:space-between;"><strong>Matematika · JP 3–4</strong><span class="pill pill-lime">Sesi Aktif</span></div><div class="meta" style="margin-top:6px;">31 Hadir · 1 Tidak di kelas · Jurnal ringkas 2–3 baris siap isi</div></div>`,
+              foot: 'Sinkronisasi otomatis gate_logs × lesson_attendances'
+            },
+            {
+              theme: 'slide-dark', badge: 'DETEKSI OTOMATIS', pillCls: 'pill-coral',
+              heading: 'Tanpa Gate Pass Piket → Status Otomatis BOLOS_JP',
+              body: 'Sistem melakukan cross-check otomatis. Karena Dimas hadir di gerbang namun absen di JP-3 tanpa izin keluar (Gate Pass), statusnya langsung ditandai merah.',
+              visual: `<div style="background:rgba(254,226,226,0.14); border:1px solid rgba(254,226,226,0.35); padding:16px; border-radius:18px;"><div class="mono" style="color:#FCA5A5; font-weight:700;">ALERT: BOLOS_JP TERDETEKSI</div><div style="font-size:12.5px; color:#E2E8F0; margin-top:4px;">Gerbang: 06:44 ✓ · Gate Pass: Tidak Ada ✕ · JP-3: Absen ✕</div></div>`,
+              foot: 'Nol rekap manual buku piket'
+            },
+            {
+              theme: '', badge: 'LAPIS 3 · BK & PIKET', pillCls: 'pill-amber',
+              heading: 'Masuk Early Warning Radar BK & Cetak PDF SP 1 Klik',
+              body: 'Keterlambatan & BOLOS_JP otomatis terkonversi jadi poin tata tertib. Guru BK cukup 1 klik untuk cetak PDF Surat Peringatan / Panggilan Ortu berbukti timestamp.',
+              visual: `<div style="background:#FFFFFF; padding:16px; border-radius:18px; display:flex; justify-content:space-between; align-items:center;"><div><div style="font-weight:800;">Poin Pelanggaran Terukur</div><div class="meta">Log bukti jam kejadian siap cetak PDF</div></div><span class="pill pill-amber">Cetak SP 1–3</span></div>`,
+              foot: 'Objektif, transparan, & siap diaudit'
+            },
+            {
+              theme: 'slide-lime', badge: 'LIVE DEMO 15 MENIT', pillCls: 'pill-dark',
+              heading: 'Tutup Celah Bolos di Sekolah Bapak/Ibu Mulai Semester Ini.',
+              body: 'Uji langsung alur Gerbang → Guru Mapel → Radar BK bersama tim kami (Online atau Demo Kit Portabel).',
+              visual: `<div style="background:#0F172A; color:#FFFFFF; padding:16px; border-radius:18px; text-align:center;"><div style="font-size:12px; color:#BEF264; font-weight:700;">KIRIM DM / KLIK WA DI BIO KETIK:</div><div style="font-size:22px; font-weight:800; letter-spacing:0.04em; margin-top:4px;">BROSUR TATAP</div></div>`,
+              foot: 'Sekali Beli · Server Lokal · Siap Dapodik & e-Rapor'
+            }
+          ]
+        },
+        h11: {
+          title: 'H11 · Sekali Beli Jadi Aset Sekolah vs Langganan Per-Siswa',
+          meta: 'PINNED #3 · Instagram 4:5, FB Page & LinkedIn · Pilar 4 · Template C',
+          caption: 'Sebelum memilih sistem absensi sekolah, coba hitung total biayanya selama 3 tahun. 📊\n\nBanyak aplikasi cloud mengenakan iuran per siswa setiap bulan—semakin banyak siswa, semakin berat tagihan rutinnya, dan data sekolah tersimpan di server vendor.\n\nTATAP hadir dengan model Single-Tenant On-Premise (Beli Putus / Perpetual License mulai Rp 7,5 jt, tersedia Paket Turnkey lengkap Mini PC + Kiosk Stand siap pakai).\n\nKetik BROSUR TATAP atau SIPLAH BOS via DM untuk rincian perbandingan 3 kolom!',
+          slides: [
+            {
+              theme: '', badge: 'PERBANDINGAN BIAYA', pillCls: 'pill-amber',
+              heading: 'Sekali Beli Jadi Aset Sekolah vs Langganan SaaS Bulanan?',
+              body: 'Simulasi sederhana untuk sekolah dengan 1.000 siswa selama 3 tahun penggunaan.',
+              visual: `<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;"><div style="background:#FFFFFF; padding:14px; border-radius:16px;"><span class="pill pill-coral">SaaS Bulanan</span><div style="font-size:18px; font-weight:800; margin-top:8px;">Tagihan Terus</div></div><div style="background:#0F172A; color:#FFFFFF; padding:14px; border-radius:16px;"><span class="pill pill-lime">TATAP</span><div style="font-size:18px; font-weight:800; margin-top:8px; color:#BEF264;">Sekali Beli</div></div></div>`,
+              foot: 'Geser untuk lihat bedanya →'
+            },
+            {
+              theme: '', badge: 'MODEL LAMA (SAAS)', pillCls: 'pill-coral',
+              heading: 'Jebakan Iuran Per-Siswa & Ketergantungan Cloud',
+              body: 'Jika tarif Rp 3.000/siswa/bulan × 1.000 siswa = Rp 36 jt/tahun (Rp 108 jt dalam 3 tahun)—dan akses terhenti jika tidak perpanjang.',
+              visual: `<div style="background:#FFFFFF; padding:16px; border-radius:18px; border:1.5px solid #FCA5A5;"><div class="meta">Risiko Operasional:</div><div style="font-size:13px; margin-top:6px; font-weight:600; color:#991B1B;">✕ Biaya membengkak tiap tambah siswa<br/>✕ Internet mati → gerbang macet<br/>✕ Foto wajah siswa di cloud pihak ketiga</div></div>`,
+              foot: 'Bandingkan dengan aset milik sekolah'
+            },
+            {
+              theme: 'slide-dark', badge: 'MODEL TATAP', pillCls: 'pill-lime',
+              heading: 'Perpetual License: 100% Aset di Server Lokal Sekolah',
+              body: 'Lisensi Software mulai Rp 7,5–15 jt (atau Paket Turnkey Mini PC + Kiosk Stand Rp 15–28 jt). Mulai tahun ke-2 hanya AMC & kuota WA Rp 2,5–4,5 jt/tahun.',
+              visual: `<div style="background:rgba(190,242,100,0.12); border:1px solid rgba(190,242,100,0.35); padding:16px; border-radius:18px;"><div style="font-size:28px; font-weight:800; color:#BEF264; font-variant-numeric:tabular-nums;">Rp 7,5 Jt</div><div style="font-size:12px; color:#E2E8F0; margin-top:2px;">Beli putus · Kapasitas 1 Mini PC hingga 2.500 siswa · Offline-First</div></div>`,
+              foot: 'Hemat signifikan dalam jangka 3–5 tahun'
+            },
+            {
+              theme: '', badge: 'SIAP DAPODIK & BOS', pillCls: 'pill-sage',
+              heading: 'Pendamping Dapodik & e-Rapor + Jalur SIPLah / Dana BOS',
+              body: 'Bukan LMS tandingan. Impor Excel Dapodik, Batch Foto Rapor, ekspor rekap akhir semester ke e-Rapor, dan tersedia dukungan pengadaan SIPLah/BOS.',
+              visual: `<div style="background:#FFFFFF; padding:16px; border-radius:18px;"><div style="display:flex; gap:6px; flex-wrap:wrap;"><span class="pill pill-sage">Impor Dapodik</span><span class="pill pill-lime">Ekspor e-Rapor</span><span class="pill pill-amber">Jalur SIPLah/BOS</span><span class="pill pill-dark">Auto-Backup</span></div></div>`,
+              foot: 'Transparan untuk RAPBS, Komite, & Yayasan'
+            },
+            {
+              theme: 'slide-lime', badge: 'MINTA SIMULASI PAKET', pillCls: 'pill-dark',
+              heading: 'Dapatkan Simulasi Paket Sesuai Jumlah Siswa Sekolah Anda',
+              body: 'Gratis One-Pager Perbandingan 3 Kolom + jadwal Live Demo 15 Menit bersama tim TATAP.',
+              visual: `<div style="background:#0F172A; color:#FFFFFF; padding:16px; border-radius:18px; text-align:center;"><div style="font-size:11.5px; color:#BEF264; font-weight:700;">KETIK KATA KUNCI VIA DM / WA:</div><div style="font-size:20px; font-weight:800; margin-top:4px;">BROSUR TATAP / SIPLAH BOS</div></div>`,
+              foot: 'Sekali Tatap, Hadir Tercatat.'
+            }
+          ]
+        }
+      };
+
+      function renderCarousel() {
+        const c = CAROUSELS[activeCar];
+        const s = c.slides[activeSlide];
+        const stage = document.getElementById('carouselStage');
+        stage.className = 'carousel-stage ' + (s.theme || '');
+        const total = c.slides.length;
+        const numStr = String(activeSlide + 1).padStart(2, '0') + '/' + String(total).padStart(2, '0');
+        document.getElementById('carCounter').textContent = numStr;
+
+        stage.innerHTML = `
+          <div class="carousel-nav-pill">
+            <span style="letter-spacing:0.06em;">TATAP</span>
+            <span class="pill ${s.pillCls}" style="font-size:10px; padding:3px 9px;">${s.badge}</span>
+            <span class="mono">${numStr}</span>
+          </div>
+          <div style="margin:auto 0;">
+            <h3 style="font-size:25px; font-weight:800; letter-spacing:-0.03em; line-height:1.15;">${s.heading}</h3>
+            <p style="font-size:13.5px; margin-top:10px; opacity:0.86;">${s.body}</p>
+            <div style="margin-top:16px;">${s.visual}</div>
+          </div>
+          <div style="font-size:11.5px; font-weight:700; opacity:0.76; display:flex; justify-content:space-between;">
+            <span>${s.foot}</span><span>@tatap.sekolah</span>
+          </div>
+        `;
+
+        document.getElementById('carouselDots').innerHTML = c.slides.map((_, i) =>
+          `<button type="button" class="slide-dot ${i === activeSlide ? 'active' : ''}" aria-label="Slide ${i+1}" onclick="goCarSlide(${i})"></button>`
+        ).join('');
+
+        document.getElementById('carouselMetaPanel').innerHTML = `
+          <span class="pill pill-dark" style="width:fit-content;">${c.meta}</span>
+          <h3 style="font-size:21px; font-weight:800; letter-spacing:-0.02em;">${c.title}</h3>
+          <div style="background:#F8FAFC; border:1px solid var(--tatap-border-subtle); border-radius:16px; padding:16px;">
+            <strong style="font-size:13px; display:block; margin-bottom:8px;">Daftar Slide (Klik untuk Lompat)</strong>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              ${c.slides.map((sl, idx) => `
+                <button type="button" onclick="goCarSlide(${idx})" style="text-align:left; border:1px solid ${idx===activeSlide?'#0F172A':'rgba(15,23,42,0.08)'}; background:${idx===activeSlide?'#0F172A':'#FFFFFF'}; color:${idx===activeSlide?'#FFFFFF':'#334155'}; padding:8px 12px; border-radius:12px; cursor:pointer; font-family:var(--tatap-font); font-size:12.5px; font-weight:600;">
+                  <span class="mono" style="margin-right:8px; color:${idx===activeSlide?'#BEF264':'#64748B'};">0${idx+1}</span>${sl.heading}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div style="background:#FFFFFF; border:1px solid var(--tatap-border-subtle); border-radius:16px; padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong style="font-size:13px;">Caption Carousel Siap Post</strong>
+              <button type="button" class="btn btn-dark" style="padding:5px 12px; font-size:11.5px;" id="copyCarCaptionBtn">Salin Caption</button>
+            </div>
+            <div style="font-size:12.5px; color:var(--tatap-ink-2); white-space:pre-line;">${c.caption}</div>
+          </div>
+        `;
+        document.getElementById('copyCarCaptionBtn').onclick = () => copyText(c.caption);
+      }
+      window.goCarSlide = function (idx) { activeSlide = idx; renderCarousel(); };
+
+      document.querySelectorAll('[data-car]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-car]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeCar = btn.dataset.car;
+          activeSlide = 0;
+          renderCarousel();
+        });
+      });
+      document.getElementById('carPrevBtn').onclick = () => {
+        const len = CAROUSELS[activeCar].slides.length;
+        activeSlide = (activeSlide - 1 + len) % len;
+        renderCarousel();
+      };
+      document.getElementById('carNextBtn').onclick = () => {
+        const len = CAROUSELS[activeCar].slides.length;
+        activeSlide = (activeSlide + 1) % len;
+        renderCarousel();
+      };
+      renderCarousel();
+
+      /* ---------------- TAB 3: WA MAGIC LINK VIEW ---------------- */
+      function renderMagicLink(mode) {
+        const box = document.getElementById('magicLinkPreview');
+        if (mode === 'hadir') {
+          box.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.88); padding:8px 14px; border-radius:999px; margin-bottom:14px;">
+              <strong style="font-size:12px;">SMA Nusantara · Magic Link</strong>
+              <span class="pill pill-sage" style="font-size:10px;">Zero-App Verified</span>
+            </div>
+            <div style="background:#FFFFFF; border-radius:20px; padding:16px; border:1px solid var(--tatap-border-subtle);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div><strong style="font-size:15px;">Nadya Putri (Fiktif)</strong><div class="meta">XI IPA 2 · NISN 00812XXXX</div></div>
+                <span class="pill pill-sage">TEPAT WAKTU</span>
+              </div>
+              <div style="margin:14px 0; height:128px; border-radius:16px; background:linear-gradient(135deg,#0F172A,#1E293B); color:#FFFFFF; padding:14px; display:flex; flex-direction:column; justify-content:space-between;">
+                <div style="display:flex; justify-content:space-between;" class="mono"><span style="color:#BEF264;">BUKTI FOTO GERBANG</span><span>06:42:08 WIB</span></div>
+                <div style="text-align:center; font-size:12px; color:#94A3B8;">[ Frame Foto Timestamp Kiosk — Privasi Siswa Terjaga ]</div>
+                <div style="display:flex; justify-content:space-between; font-size:11px; color:#DCFCE7;"><span>✓ Kiosk Gerbang Utama</span><span>✓ Verifikasi Wajah 420ms</span></div>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div style="background:#F8FAFC; padding:10px; border-radius:12px;"><div class="meta" style="font-size:11px;">Jam Masuk</div><strong>06:42 WIB</strong></div>
+                <div style="background:#F8FAFC; padding:10px; border-radius:12px;"><div class="meta" style="font-size:11px;">Jam Pulang</div><strong style="color:#64748B;">Menunggu</strong></div>
+              </div>
+              <button type="button" class="btn btn-lime" style="width:100%; margin-top:12px;" onclick="setWaMode('izin')">Ajukan Izin / Sakit Besok →</button>
+            </div>
+          `;
+        } else {
+          box.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.88); padding:8px 14px; border-radius:999px; margin-bottom:14px;">
+              <strong style="font-size:12px;">Ajukan Izin / Sakit (H19)</strong>
+              <span class="pill pill-amber" style="font-size:10px;">Langsung ke Wali Kelas</span>
+            </div>
+            <div style="background:#FFFFFF; border-radius:20px; padding:16px; border:1px solid var(--tatap-border-subtle); display:flex; flex-direction:column; gap:10px;">
+              <div><div class="meta" style="font-size:11px;">Nama Siswa</div><strong>Nadya Putri — XI IPA 2</strong></div>
+              <div style="display:flex; gap:8px;"><span class="pill pill-amber">● Sakit</span><span class="pill pill-muted">Izin Keluarga</span></div>
+              <div style="background:#F8FAFC; border:1.5px dashed #94A3B8; border-radius:14px; padding:14px; text-align:center;">
+                <strong style="font-size:12.5px;">📎 surat-dokter-klinik.jpg (Terlampir)</strong>
+                <div class="meta" style="font-size:11px; margin-top:2px;">Dapat dipratinjau Wali Kelas sebelum pukul 07:30 WIB</div>
+              </div>
+              <div style="background:#DCFCE7; color:#166534; padding:10px 12px; border-radius:12px; font-size:12px; font-weight:600;">
+                ✓ Setelah Wali Kelas klik "Setujui", status kehadiran seluruh JP hari itu otomatis diperbarui!
+              </div>
+              <button type="button" class="btn btn-dark" style="width:100%;" onclick="setWaMode('hadir')">← Kembali ke Bukti Foto Hadir</button>
+            </div>
+          `;
+        }
+      }
+      window.setWaMode = function (mode) {
+        document.getElementById('waSimModeHadir').className = mode === 'hadir' ? 'btn btn-lime' : 'btn btn-ghost';
+        document.getElementById('waSimModeIzin').className = mode === 'izin' ? 'btn btn-lime' : 'btn btn-ghost';
+        renderMagicLink(mode);
+      };
+      document.getElementById('waSimModeHadir').onclick = () => setWaMode('hadir');
+      document.getElementById('waSimModeIzin').onclick = () => setWaMode('izin');
+      renderMagicLink('hadir');
+
+      /* ---------------- Helper for IG Grid Tiles ---------------- */
+      window.openStudioPost = function (tab, key) {
+        switchStudioTab(tab);
+        if (tab === 'reels' && REELS[key]) {
+          activeReel = key; reelSimState = 0;
+          document.querySelectorAll('[data-reel]').forEach(b => b.classList.toggle('active', b.dataset.reel === key));
+          renderReel();
+        } else if (tab === 'carousel' && CAROUSELS[key]) {
+          activeCar = key; activeSlide = 0;
+          document.querySelectorAll('[data-car]').forEach(b => b.classList.toggle('active', b.dataset.car === key));
+          renderCarousel();
+        } else if (tab === 'wa') {
+          setWaMode('hadir');
+        }
+        jumpToSection('#studio');
+      };
+
+      /* ---------------- SECTION 3: 30-DAY CALENDAR DATA ---------------- */
+      const CALENDAR = [
+        { day:'H01', w:1, ch:'IG Reels, TikTok, YT Shorts', p:'P1', fmt:'Video 25 dtk', title:'Drama Antrean Gerbang Jam 06.55 WIB', hook:'"Jam 06.55, antrean fingerprint masih 40 meter—bel sudah bunyi!"', brief:'Buka dengan antrean pagi & jari basah gagal scan → cut cepat ke teaser Kiosk TATAP hijau < 2 detik. Template A + AST-01.', tpl:'Template A · AST-01', cta:'Diskusi Komentar' },
+        { day:'H02', w:1, ch:'IG Carousel 4:5, LinkedIn', p:'P3', fmt:'Carousel 6 Slide', title:'Kenalan dengan TATAP: Standar Baru Gerbang Sekolah Modern', hook:'"Kenapa sistem absensi sekolah masih terlihat seperti software 2005?"', brief:'Perkenalkan visi TATAP (Sekali Tatap, Hadir Tercatat), estetika Glossy Bento Swiss, & 4 pilar nilai tanpa janji LMS. Template B + AST-05.', tpl:'Template B · AST-05', cta:'Save & Follow' },
+        { day:'H03', w:1, ch:'IG Reels, TikTok, FB Page', p:'P2', fmt:'POV Video 30 dtk', title:'Hadir di Gerbang Pagi, Hilang di Jam Ke-3', hook:'"Absen pagi tercatat hadir—tapi kok di kelas jam ke-3 kursinya kosong?"', brief:'Soroti celah mesin absen gerbang biasa yang tak terhubung kelas, lalu tease deteksi otomatis BOLOS_JP. Template A + AST-04.', tpl:'Template A · AST-04', cta:'Tag Waka / BK' },
+        { day:'H04', w:1, ch:'FB Grup Dapodik, IG 1:1', p:'P4', fmt:'Comparison Card', title:'Kenapa Operator TU & Guru Menolak Aplikasi Baru?', hook:'"Bukan anti-teknologi—guru & operator cuma lelah input data 2 kali."', brief:'Posisikan TATAP sebagai pendamping Dapodik & e-Rapor: impor Excel Dapodik & ekspor rekap akhir semester. Template C + AST-07.', tpl:'Template C · AST-07', cta:'Diskusi Komunitas' },
+        { day:'H05', w:1, ch:'IG Reels, TikTok, WA Channel', p:'P3', fmt:'Mockup 30 dtk', title:'POV Orang Tua: Anak Sudah Sampai Sekolah Belum Ya?', hook:'"Sebagai orang tua, satu pesan WhatsApp ini jauh lebih menenangkan."', brief:'Rasa cemas orang tua pagi hari → ping! WA otomatis masuk berisi foto timestamp lewat Magic Link tanpa aplikasi. Template E + AST-06.', tpl:'Template E · AST-06', cta:'Share ke Yayasan/PPDB' },
+        { day:'H06', w:1, ch:'IG 1:1, LinkedIn', p:'P1', fmt:'KPI Spotlight', title:'Di Balik Angka < 2 Detik (300–650ms di LAN)', hook:'Angka Swiss raksasa < 2 dtk di kartu #0F172A + Lime Glossy.', brief:'Jelaskan pemrosesan biometrik lokal di Mini PC (Rust + ONNX + pgvector) tanpa bergantung server cloud luar. Template D.', tpl:'Template D', cta:'Pantau Launch Senin' },
+        { day:'H07', w:1, ch:'IG Story, WA Channel, FB Page', p:'P5', fmt:'Poll & Countdown', title:'H-1 Launch TATAP: Prioritas Sekolah Bapak/Ibu Apa?', hook:'"Besok resmi meluncur! Kami buka 5 slot Early Live Demo Gratis."', brief:'4 frame Story: Countdown, Poll masalah utama, ringkasan Perpetual License, & stiker DM DEMO TATAP.', tpl:'Story Bento', cta:'DEMO TATAP' },
+
+        { day:'H08', w:2, ch:'PIN #1 · IG, TT, YT, FB, WA', p:'P1', fmt:'Hero Demo 40 dtk', title:'RESMI LAUNCH: Uji Stopwatch Face Rec < 2 Detik', hook:'"Lihat stopwatch di layar: 10 orang absen wajah tanpa berhenti berjalan!"', brief:'Demonstrasi nyata walk-through Kiosk gerbang, frame hijau + suara sapaan + stopwatch real-time (<2 dtk; 420ms LAN). Template A + AST-01.', tpl:'Template A · AST-01', cta:'DEMO TATAP' },
+        { day:'H09', w:2, ch:'PIN #2 · IG 4:5, LinkedIn', p:'P2', fmt:'Carousel 6 Slide', title:'Tutup Celah Bolos Jam Tengah Otomatis (BOLOS_JP)', hook:'"Mesin absen biasa berhenti di gerbang. TATAP mengawal sampai jam terakhir."', brief:'6 slide alur lengkap: HADIR_GERBANG → Presensi JP Guru Mapel → BOLOS_JP tanpa Gate Pass → Radar BK & cetak PDF SP. Template B + AST-04.', tpl:'Template B · AST-04', cta:'BROSUR TATAP' },
+        { day:'H10', w:2, ch:'IG Reels, TikTok, YT Shorts', p:'P3', fmt:'Split-Screen 35 dtk', title:'Scan di Gerbang → 8 Detik WA Masuk ke HP Orang Tua', hook:'"Tanpa instal aplikasi, tanpa lupa password—foto anak tiba langsung masuk WA!"', brief:'Layar terbagi 2: kiri scan Kiosk, kanan HP orang tua menerima WA < 10 detik lalu klik Magic Link melihat foto timestamp. Template A+E + AST-06.', tpl:'Template A & E · AST-06', cta:'DEMO TATAP' },
+        { day:'H11', w:2, ch:'PIN #3 · IG 4:5, FB, LinkedIn', p:'P4', fmt:'Comparison 5 Slide', title:'Sekali Beli Jadi Aset Sekolah vs Langganan Per-Siswa', hook:'"Hitung biaya 3 tahun: 1.000 siswa bayar langganan bulanan atau punya server sendiri?"', brief:'Bandingkan iuran SaaS bulanan vs TATAP Perpetual On-Premise mulai Rp 7,5 jt + Turnkey siap pakai & AMC ringan tahun ke-2. Template C.', tpl:'Template C', cta:'BROSUR TATAP / SIPLAH BOS' },
+        { day:'H12', w:2, ch:'IG, TikTok, YT Shorts, FB', p:'P1', fmt:'Eksperimen 30 dtk', title:'Tes Ekstrem: Cabut Kabel Internet Saat Jam Masuk!', hook:'"Internet sekolah mati pas jam 06.50? Lihat saat kabel kami cabut!"', brief:'Cabut kabel internet → Kiosk tetap merekam ke IndexedDB secara offline → sambung lagi & sinkron otomatis 100%. Template A + AST-02.', tpl:'Template A · AST-02', cta:'DEMO TATAP' },
+        { day:'H13', w:2, ch:'IG 4:5, LinkedIn', p:'P3', fmt:'UI Showcase 5 Slide', title:'Executive Dashboard Kepala Sekolah: Evaluasi 5 Detik', hook:'"Kepala Sekolah tidak perlu tunggu akhir bulan untuk tahu kelas yang rawan."', brief:'Bedah layar Glossy Bento Swiss: angka KPI raksasa, Dot-Matrix Chart 30 hari, rasio Siswa vs Guru, & approval QR TTE dari HP. Template B + AST-05.', tpl:'Template B · AST-05', cta:'YAYASAN TATAP' },
+        { day:'H14', w:2, ch:'IG Reels, WA Channel, FB', p:'P5', fmt:'Offer Video 25 dtk', title:'Slot Live Demo Gratis 15 Menit Dibuka (Online / Demo Kit)', hook:'"Jangan beli sistem absensi dari brosur—coba scan wajah Bapak/Ibu sendiri!"', brief:'Tawarkan 2 opsi: Zoom Live Camera 15 Menit atau kunjungan Demo Kit Portabel langsung ke ruang Kepsek. Template A+B + AST-08.', tpl:'Template A & B · AST-08', cta:'DEMO TATAP' },
+
+        { day:'H15', w:3, ch:'YT 2,5 mnt, IG, FB Grup Dapodik', p:'P4', fmt:'Tutorial 45 dtk + YT', title:'Impor Excel Dapodik & Batch Face Enrollment Foto Rapor', hook:'"Operator TU tidak perlu foto ulang 1.000 siswa satu per satu!"', brief:'Unggah Excel Dapodik (cek duplikasi NISN) → Batch Face Enrollment dari folder pas foto rapor (<150ms/foto) / rekam 3 detik. Template A + AST-07.', tpl:'Template A · AST-07', cta:'SIPLAH BOS' },
+        { day:'H16', w:3, ch:'IG Reels, TikTok, YT Shorts', p:'P2', fmt:'Screen Demo 30 dtk', title:'Izin Keluar Pakai QR Gate Pass & Cetak SP 1 Klik', hook:'"Siswa izin keluar jam belajar? 1 QR Gate Pass, Satpam & Piket sinkron."', brief:'Demo Guru Piket terbitkan QR Gate Pass dipindai Satpam + Guru BK cetak PDF Surat Panggilan Ortu 1 klik dari Radar BK. Template A + AST-04.', tpl:'Template A · AST-04', cta:'DEMO TATAP' },
+        { day:'H17', w:3, ch:'IG Reels, TikTok, FB Page', p:'P1', fmt:'Security Test 30 dtk', title:'Uji Coba Curang: Foto Layar HP & Screenshot QR', hook:'"Bisa nggak titip absen pakai foto HP atau screenshot QR teman?"', brief:'Uji foto HP (ditolak liveness FAR < 0,1%) & screenshot QR > 15 detik (ditolak QR Kedaluwarsa, rotasi TOTP 10 detik). Template A + AST-03.', tpl:'Template A · AST-03', cta:'DEMO TATAP' },
+        { day:'H18', w:3, ch:'IG 4:5, LinkedIn, FB MKKS', p:'P4', fmt:'Carousel 5 Slide', title:'Kalender Shift Dinamis & Penugasan Guru Pengganti (Inval)', hook:'"Banyak sistem absen error pas Ramadan atau saat guru mapel berhalangan."', brief:'Soroti US-16 & US-17: override jam Senin upacara / Jumat cepat / Ramadan tanpa rusak roster + akses sementara Guru Inval. Template B + AST-07.', tpl:'Template B · AST-07', cta:'SIPLAH BOS' },
+        { day:'H19', w:3, ch:'IG 4:5, WA Channel', p:'P3', fmt:'Carousel 5 Slide', title:'Kirim Surat Sakit dari WA, Wali Kelas Verifikasi 1 Klik', hook:'"Tidak ada lagi surat izin kertas hilang di tas atau menumpuk di meja guru."', brief:'Ortu foto surat dokter di Magic Link → Wali Kelas klik setujui sebelum 07.30 → seluruh JP hari itu otomatis terupdate. Template E+B + AST-06.', tpl:'Template E & B · AST-06', cta:'BROSUR TATAP' },
+        { day:'H20', w:3, ch:'IG Reels, TikTok, YT Shorts', p:'P5', fmt:'Unboxing 35 dtk', title:'Unboxing Demo Kit Portabel TATAP ke Ruang Kepsek', hook:'"Cuma sebesar kotak ini, sanggup melayani 2.500 siswa tanpa antre!"', brief:'Tunjukkan 1 Mini PC N100 + 1 Tablet Kiosk Stand + Webcam Wide-Angle yang siap dibawa untuk demo langsung & sama persis dengan paket Turnkey. AST-08.', tpl:'Template A · AST-08', cta:'DEMO TATAP' },
+        { day:'H21', w:3, ch:'FB Grup Dapodik, WA Channel', p:'P4', fmt:'Infografis 1:1', title:'Akhir Semester Anti Lembur: Rekap Siap Salin ke e-Rapor', hook:'Badge Lime 1 KLIK EKSPOR e-RAPOR + angka 0 input ganda.', brief:'Wali Kelas & Operator unduh rekap Sakit/Izin/Alpha format Excel e-Rapor Kemendikbud tanpa kerja dua kali. Template D+B + AST-07.', tpl:'Template D & B · AST-07', cta:'SIPLAH BOS' },
+
+        { day:'H22', w:4, ch:'IG 1:1, LinkedIn, FB Page', p:'P1', fmt:'KPI Spotlight', title:'1 Mini PC Lokal = Kapasitas Hingga 2.500 Siswa', hook:'Angka Swiss 2.500 + badge 100% ON-PREMISE · AUTO-BACKUP.', brief:'Jaminan privasi foto wajah siswa di server sekolah sendiri + auto-backup terjadwal pukul 23.00 ke Google Drive sekolah. Template D + AST-08.', tpl:'Template D · AST-08', cta:'DEMO TATAP' },
+        { day:'H23', w:4, ch:'IG 4:5, FB Grup Guru/MKKS', p:'P2', fmt:'Carousel 5 Slide', title:'Jurnal Mengajar Digital Ringkas (2–3 Baris Bukti Kinerja)', hook:'"Guru masuk kelas untuk mengajar—bukan habis waktu isi formulir LMS rumit."', brief:'Buka sesi JP via QR/wajah, absen Quick-Tap, isi 2–3 baris topik ajar sebagai bukti fisik kinerja & dukungan sertifikasi. Template B + AST-04.', tpl:'Template B · AST-04', cta:'BROSUR TATAP' },
+        { day:'H24', w:4, ch:'IG Reels, TikTok, LinkedIn', p:'P3', fmt:'Brand Video 30 dtk', title:'Strategi Citra PPDB: Kesan Pertama Orang Tua di Gerbang', hook:'"Saat orang tua survei PPDB, hal pertama yang dilihat adalah gerbang sekolah Anda."', brief:'Kiosk wajah modern + Glossy Bento Swiss + WA Magic Link = bukti nyata sekolah modern yang peduli keselamatan siswa. Template A+E.', tpl:'Template A & E · AST-01/05', cta:'YAYASAN TATAP' },
+        { day:'H25', w:4, ch:'IG 4:5, FB Page, LinkedIn', p:'P4', fmt:'FAQ Carousel 6 Slide', title:'FAQ Jujur Pengadaan BOS/SIPLah & Batasan Scope v1.0', hook:'"Sering ditanya: Bisa input nilai rapor atau bayar SPP sekalian nggak?"', brief:'Jawab transparan: siap BOS/SIPLah, sengaja tanpa modul Nilai/LMS agar tak bentrok e-Rapor, integrasi SPP sebagai Enterprise Custom Add-on, AMC jelas.', tpl:'Template B & C', cta:'SIPLAH BOS' },
+        { day:'H26', w:4, ch:'IG Reels, TikTok, YT Shorts', p:'P1', fmt:'Process Video 30 dtk', title:'Terima Beres: Setup Server & Kiosk Kurang dari 30 Menit', hook:'"Pasang biometrik sekolah butuh berminggu-minggu? Di TATAP cukup 30 menit."', brief:'4 langkah bernomor Swiss: colok Mini PC Docker → Setup Wizard White-Label (Logo & NPSN) → Impor Dapodik → Kiosk aktif. Template A + AST-08.', tpl:'Template A · AST-08', cta:'DEMO TATAP' },
+        { day:'H27', w:4, ch:'IG 1:1, FB Page', p:'P2', fmt:'Carousel 4 Slide', title:'Early Warning Wali Kelas & Poin Tata Tertib Otomatis', hook:'"Jangan tunggu siswa alpha 10 hari baru orang tua dihubungi."', brief:'Peringatan dini otomatis ke Wali Kelas saat siswa alpha 2 hari berturut-turut + poin tata tertib terukur & objektif. Template B+D.', tpl:'Template B & D', cta:'BROSUR TATAP' },
+        { day:'H28', w:4, ch:'IG 4:5, WA Channel, LinkedIn', p:'P5', fmt:'Offer Carousel 4 Slide', title:'Program Referensi Kepala Sekolah & Yayasan Multi-Sekolah', hook:'"Punya jaringan sekolah dalam satu Yayasan atau forum MKKS Kabupaten?"', brief:'Perkenalkan diskon/insentif resmi Program Referensi Kepala Sekolah & skema implementasi bertahap untuk Yayasan Multi-Sekolah. Template B.', tpl:'Template B', cta:'YAYASAN TATAP' },
+        { day:'H29', w:4, ch:'IG Reels, TikTok, FB Page', p:'P2', fmt:'Day-in-Life 35 dtk', title:'06.00–15.00 WIB: Cara 8 Role Sekolah Terhubung di TATAP', hook:'"Satu sistem, 8 peran di sekolah bekerja serempak tanpa tunggu rekap kertas."', brief:'Alur kronologis dari Satpam Kiosk → WA Ortu → Wali Kelas → Guru Mapel (BOLOS_JP) → Piket/BK → Kepsek TTE → Operator TU. Template A.', tpl:'Template A · AST-01..06', cta:'DEMO TATAP' },
+        { day:'H30', w:4, ch:'IG, LinkedIn, FB, WA Channel', p:'P5', fmt:'Recap Video 30 dtk', title:'Siap Transformasi Gerbang Sekolah Bulan Depan?', hook:'"4 alasan sekolah modern beralih ke TATAP—dan cara mencobanya gratis minggu ini."', brief:'Rangkuman 4 keunggulan (<2 dtk, Anti-Bolos JP, WA Magic Link, Aset On-Premise siap Dapodik) + ajakan final booking Live Demo 15 Menit.', tpl:'Template A & B', cta:'DEMO TATAP' }
+      ];
+
+      const PILLAR_BADGE = {
+        P1: { cls: 'pill-lime', label: 'P1 · Speed & Offline' },
+        P2: { cls: 'pill-coral', label: 'P2 · Anti-Bolos & BK' },
+        P3: { cls: 'pill-sage', label: 'P3 · WA & Bento UI' },
+        P4: { cls: 'pill-amber', label: 'P4 · Dapodik & BOS' },
+        P5: { cls: 'pill-dark', label: 'P5 · Demo & Referral' }
+      };
+
+      let weekFilter = 'all';
+      let pillarFilter = 'all';
+      let searchQuery = '';
+      let selectedDay = 'H08';
+
+      function renderBrief() {
+        const item = CALENDAR.find(c => c.day === selectedDay) || CALENDAR[0];
+        const pb = PILLAR_BADGE[item.p];
+        document.getElementById('briefBox').innerHTML = `
+          <div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <span class="pill pill-lime">${item.day} · MINGGU ${item.w}</span>
+              <span class="pill ${pb.cls}">${pb.label}</span>
+              <span class="mono" style="color:#94A3B8;">${item.tpl}</span>
+            </div>
+            <h3 style="font-size:20px; font-weight:800; margin-top:10px;">${item.title}</h3>
+            <div style="margin-top:10px; background:rgba(255,255,255,0.07); border-radius:14px; padding:12px 14px;">
+              <div class="mono" style="color:#BEF264; font-size:10.5px;">HOOK 3 DETIK PERTAMA</div>
+              <div style="font-size:14px; font-weight:700; margin-top:3px;">${item.hook}</div>
+            </div>
+            <p style="font-size:13px; color:#CBD5E1; margin-top:12px;">${item.brief}</p>
+          </div>
+          <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:10px;">
+            <div><span class="mono" style="color:#94A3B8;">KANAL DISTRIBUSI</span><div style="font-weight:700; margin-top:2px;">${item.ch}</div></div>
+            <div><span class="mono" style="color:#94A3B8;">FORMAT KONTEN</span><div style="font-weight:700; margin-top:2px;">${item.fmt}</div></div>
+            <div><span class="mono" style="color:#94A3B8;">CTA KEYWORD TARGET</span><div style="margin-top:4px;"><span class="pill pill-lime">${item.cta}</span></div></div>
+            <button type="button" class="btn btn-lime" style="margin-top:4px;" onclick="copyText('[${item.day}] ${item.title} | Hook: ${item.hook.replace(/'/g, '')} | CTA: ${item.cta}')">Salin Brief Produksi</button>
+          </div>
+        `;
+      }
+
+      function renderCalendar() {
+        const rows = CALENDAR.filter(c => {
+          if (weekFilter !== 'all' && String(c.w) !== weekFilter) return false;
+          if (pillarFilter !== 'all' && c.p !== pillarFilter) return false;
+          if (searchQuery) {
+            const hay = (c.day + ' ' + c.ch + ' ' + c.title + ' ' + c.hook + ' ' + c.brief + ' ' + c.cta).toLowerCase();
+            if (!hay.includes(searchQuery)) return false;
+          }
+          return true;
+        });
+
+        const tbody = document.getElementById('calBody');
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:28px; color:#64748B;">Tidak ada slot yang cocok dengan filter pencarian.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map(c => {
+          const pb = PILLAR_BADGE[c.p];
+          return `
+            <tr class="${c.day === selectedDay ? 'selected' : ''}" onclick="selectCalendarDay('${c.day}')">
+              <td><strong class="mono" style="font-size:12.5px;">${c.day}</strong><div class="meta" style="font-size:11px;">M${c.w}</div></td>
+              <td style="font-size:12px; max-width:165px;">${c.ch}</td>
+              <td><span class="pill ${pb.cls}" style="font-size:10.5px;">${pb.label}</span></td>
+              <td style="font-size:12px; white-space:nowrap;">${c.fmt}</td>
+              <td>
+                <div style="font-weight:700; color:#0F172A;">${c.title}</div>
+                <div class="meta" style="font-size:12px; margin-top:2px;">${c.hook}</div>
+              </td>
+              <td><span class="mono" style="font-weight:700; color:#166534;">${c.cta}</span></td>
+            </tr>
+          `;
+        }).join('');
+        renderBrief();
+      }
+
+      window.selectCalendarDay = function (dayCode) {
+        selectedDay = dayCode;
+        renderCalendar();
+        document.getElementById('briefBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
+
+      document.querySelectorAll('#weekFilters [data-week]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#weekFilters [data-week]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          weekFilter = btn.dataset.week;
+          renderCalendar();
+        });
+      });
+      document.getElementById('pillarFilter').addEventListener('change', (e) => { pillarFilter = e.target.value; renderCalendar(); });
+      document.getElementById('searchInput').addEventListener('input', (e) => { searchQuery = e.target.value.trim().toLowerCase(); renderCalendar(); });
+      renderCalendar();
+
+      /* ---------------- SECTION 4: HANDOFF SIMULATOR ---------------- */
+      const HANDOFFS = {
+        'DEMO TATAP': {
+          sla: 'HOT (P1) · Handoff ≤ 15 Mnt',
+          slaCls: 'pill-coral',
+          reply: `Halo Bapak/Ibu! Terima kasih sudah menghubungi TATAP — Smart School Gate (< 2 detik, Anti-Bolos JP, WA Magic Link Ortu, Aset On-Premise).\n\nAgar tim solusi sekolah kami dapat menyiapkan jadwal Live Demo Gratis 15 Menit (Demo Kit Portabel ke sekolah / Zoom Live Camera), boleh dibantu 6 info singkat berikut?\n1. Nama Sekolah / Yayasan & Jenjang:\n2. Kota / Kabupaten:\n3. Estimasi jumlah siswa:\n4. Nama, Jabatan (Kepsek/Yayasan/Waka/TU), & No. WA aktif:\n5. Jalur anggaran (Mandiri Swasta/Yayasan atau BOS/SIPLah):\n6. Preferensi hari/jam Demo 15 Menit:`,
+          ticket: `[LEAD HANDOFF — TATAP]\nPrioritas  : HOT (P1)\nSumber     : Instagram Reels H08 (Keyword: DEMO TATAP)\nSekolah    : SMPIT Al-Falah Bekasi (SMP / SIT)\nLokasi     : Kota Bekasi, Jawa Barat\nJml Siswa  : 700–1.500 (840 siswa)\nPIC        : Ust. Ahmad Fauzi — Kepala Sekolah (0812-XXXX-XXXX)\nAnggaran   : Mandiri Swasta / Yayasan\nCatatan    : Butuh atasi antrean gerbang & WA bukti hadir ortu jelang PPDB; minta Demo Kit Rabu 09:30 WIB.`,
+          salesAction: 'SLA Sales: Follow-up ≤ 30 menit · Kunci Live Demo 15 Menit ≤ 48 jam (Track A).'
+        },
+        'BROSUR TATAP': {
+          sla: 'WARM (P2) · Handoff ≤ 1 Jam',
+          slaCls: 'pill-amber',
+          reply: `Halo Bapak/Ibu! Berikut One-Pager Perbandingan 3 Kolom (TATAP vs Fingerprint vs SaaS Langganan).\n\nSebagai gambaran singkat, TATAP memakai model Beli Putus (Perpetual License) mulai Rp 7,5 jt — tanpa biaya langganan per-siswa bulanan. Tersedia juga Paket Turnkey siap pakai (Mini PC + Kiosk Stand).\n\nBoleh dibantu Nama Sekolah, Kota, Estimasi Jumlah Siswa, & Jabatan Bapak/Ibu agar kami kirimkan simulasi paket paling pas?`,
+          ticket: `[LEAD HANDOFF — TATAP]\nPrioritas  : WARM (P2)\nSumber     : Instagram Carousel H09 (Keyword: BROSUR TATAP)\nSekolah    : SMA Harapan Bangsa Bandung (SMA Swasta)\nLokasi     : Kota Bandung, Jawa Barat\nJml Siswa  : 300–700 (520 siswa)\nPIC        : Ibu Rina — Waka Kesiswaan (0813-XXXX-XXXX)\nAnggaran   : Mandiri Swasta / Yayasan\nCatatan    : Tertarik fitur BOLOS_JP & Radar BK; minta bahan perbandingan untuk rapat pimpinan Jumat.`,
+          salesAction: 'SLA Sales: Follow-up ≤ 2 jam kerja · Kirim One-Pager + bantu jadwalkan demo bersama Kepsek.'
+        },
+        'SIPLAH BOS': {
+          sla: 'HOT/WARM · Track B Negeri/BOS',
+          slaCls: 'pill-amber',
+          reply: `Selamat pagi/siang Bapak/Ibu! TATAP adalah sistem pendamping resmi bagi Dapodik & e-Rapor Kemendikbud — Operator cukup impor Excel Dapodik & ekspor rekap akhir semester siap salin ke e-Rapor.\n\nPengadaan dapat difasilitasi melalui jalur Dana BOS / SIPLah / Komite (item Lisensi Perpetual & Hardware dipisah rapi untuk kebutuhan RAB).\n\nMohon infokan Nama Sekolah, Kota/Kabupaten, Estimasi Siswa, & Jabatan PIC (Kepsek/Bendahara BOS/Operator) agar tim kami kirimkan draf spesifikasi teknis RAB.`,
+          ticket: `[LEAD HANDOFF — TATAP]\nPrioritas  : HOT (P1)\nSumber     : FB Grup Operator Dapodik H15 (Keyword: SIPLAH BOS)\nSekolah    : SMAN 2 Sleman (SMA Negeri)\nLokasi     : Kab. Sleman, DI Yogyakarta\nJml Siswa  : 700–1.500 (1.080 siswa)\nPIC        : Pak Budi Santoso — Bendahara BOS & Operator (0815-XXXX-XXXX)\nAnggaran   : Dana BOS / SIPLah / Komite Negeri\nCatatan    : Minta draf spesifikasi RAB Track B & demo 15 menit impor Excel Dapodik + e-Rapor.`,
+          salesAction: 'SLA Sales: Kirim Proposal Track B (BOS/SIPLah) + jadwalkan Demo 15 Menit bersama Kepsek.'
+        },
+        'YAYASAN TATAP': {
+          sla: 'HOT (P1) · Handoff ≤ 15 Mnt',
+          slaCls: 'pill-coral',
+          reply: `Halo Bapak/Ibu Pengurus Yayasan! Terima kasih telah menghubungi TATAP.\n\nUntuk Yayasan Pendidikan Multi-Sekolah (SD/SMP/SMA/SMK), TATAP mendukung arsitektur Single-Tenant On-Premise white-label per unit sekolah, paket Turnkey bundling lintas jenjang, serta Program Referensi antar-unit.\n\nBoleh dibantu Nama Yayasan, jumlah unit sekolah & total siswa, Kota, serta jadwal nyaman untuk sesi Executive Demo 15 Menit bersama Ketua Yayasan/Kepala Sekolah?`,
+          ticket: `[LEAD HANDOFF — TATAP]\nPrioritas  : HOT (P1)\nSumber     : LinkedIn H13 (Keyword: YAYASAN TATAP)\nSekolah    : Yayasan Pendidikan Cendekia (Yayasan Multi-Jenjang: 3 Unit)\nLokasi     : Tangerang Selatan, Banten\nJml Siswa  : > 1.500 (1.850 siswa lintas SMP-SMA-SMK)\nPIC        : Ir. Hendra Wijaya — Direktur Pendidikan Yayasan (0811-XXXX-XXXX)\nAnggaran   : Mandiri Swasta / Yayasan\nCatatan    : Ingin upgrade citra PPDB + Executive Dashboard; minta penawaran bundling Turnkey 3 unit.`,
+          salesAction: 'SLA Sales: Respons ≤ 30 mnt · Proposal Track A Multi-Sekolah + jadwal kunjungan Demo Kit.'
+        },
+        'GUARDRAIL SPP': {
+          sla: 'SCOPE GUARDRAIL v1.0 AKTIF',
+          slaCls: 'pill-dark',
+          reply: `Terima kasih pertanyaannya, Bapak/Ibu!\n\nUntuk versi utama v1.0 saat ini, TATAP memfokuskan sistem secara tajam pada Gerbang Pintar (< 2 detik), Validasi Kehadiran per Jam Pelajaran (Anti-Bolos), Jurnal Mengajar Ringkas, Poin BK, dan Notifikasi WA Orang Tua — sebagai pendamping Dapodik & e-Rapor agar guru tidak terbebani input nilai ganda dan sekolah bisa go-live dalam 30 menit.\n\nKhusus kebutuhan integrasi pembayaran SPP yayasan, kami tetap mencatatnya sebagai Enterprise Custom Add-on dengan penawaran biaya & jadwal terpisah setelah sistem absensi inti berjalan stabil.\n\nBoleh kita jadwalkan Live Demo 15 Menit untuk sistem kehadiran intinya terlebih dahulu?`,
+          ticket: `[LEAD HANDOFF — TATAP]\nPrioritas  : HOT (P1)\nSumber     : Instagram DM H25 (FAQ Scope)\nSekolah    : Yayasan Bina Insani Surabaya (SIT Multi-Jenjang)\nLokasi     : Kota Surabaya, Jawa Timur\nJml Siswa  : 700–1.500 (960 siswa)\nPIC        : Ibu Dewi — Ketua Yayasan (0812-XXXX-XXXX)\nAnggaran   : Mandiri Swasta / Yayasan\nCatatan    : [FLAG: CUSTOM-ADDON-SPP] Menanyakan integrasi tagihan SPP yayasan; sudah dijelaskan sebagai Enterprise Custom Add-on terpisah. Eskalasi info ke Product Owner.`,
+          salesAction: 'Guardrail Terjaga: Tanpa janji LMS/SPP bawaan · Catat [FLAG: CUSTOM-ADDON-SPP] untuk Product Owner.'
+        }
+      };
+
+      function renderHandoff(kw) {
+        const h = HANDOFFS[kw];
+        const pill = document.getElementById('simSlaPill');
+        pill.textContent = h.sla;
+        pill.className = 'pill ' + h.slaCls;
+        document.getElementById('simReplyText').textContent = h.reply;
+        document.getElementById('simTicketPre').textContent = h.ticket;
+        document.getElementById('simSalesAction').textContent = h.salesAction;
+        document.getElementById('copyReplyBtn').onclick = () => copyText(h.reply);
+        document.getElementById('copyTicketBtn').onclick = () => copyText(h.ticket);
+      }
+
+      document.querySelectorAll('[data-kw]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-kw]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderHandoff(btn.dataset.kw);
+        });
+      });
+      renderHandoff('DEMO TATAP');
+
+      /* Top nav active state */
+      document.querySelectorAll('.nav-links a').forEach(a => {
+        a.addEventListener('click', () => {
+          document.querySelectorAll('.nav-links a').forEach(x => x.classList.remove('active'));
+          a.classList.add('active');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

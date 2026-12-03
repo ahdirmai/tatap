@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TATAP Prototype | Mobile Guru dan Siswa</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/surfaces.css">
+</head>
+<body>
+<div class="proto">
+  <span class="proto-dot" aria-hidden="true"></span>
+  <strong>TATAP Prototype</strong>
+  <nav aria-label="Navigasi prototype">
+    <a href="index.html">Hub</a>
+    <a href="kiosk.html">Kiosk</a>
+    <a href="desktop.html">Desktop</a>
+    <a href="mobile.html" aria-current="page">Mobile</a>
+    <a href="parent.html">Orang Tua</a>
+    <a href="print.html">Cetak</a>
+  </nav>
+  <span class="spacer"></span>
+  <label class="sr-only" for="mRole">Role prototype</label>
+  <select id="mRole" aria-label="Pilih role">
+    <option value="guru">Guru</option>
+    <option value="siswa">Siswa</option>
+  </select>
+  <label class="sr-only" for="mScreen">Layar prototype</label>
+  <select id="mScreen" aria-label="Pilih layar">
+    <optgroup label="Guru">
+      <option value="M1">M1 Jadwal</option>
+      <option value="M2">M2 Presensi</option>
+      <option value="M3">M3 Jurnal</option>
+    </optgroup>
+    <optgroup label="Siswa">
+      <option value="S1">S1 Kartu</option>
+      <option value="S2">S2 GPS</option>
+      <option value="S3">S3 Izin</option>
+      <option value="S4">S4 Riwayat</option>
+    </optgroup>
+  </select>
+  <label class="switch" style="color:#cbd5e1">
+    <input type="checkbox" id="mOffline">
+    <span class="track" aria-hidden="true"><i></i></span>
+    Offline
+  </label>
+</div>
+
+<main class="phone-stage">
+  <div class="phone">
+    <div class="screen" id="mView"></div>
+    <nav class="bottom-nav" id="mNav" aria-label="Navigasi aplikasi"></nav>
+  </div>
+  <p class="phone-note">Frame 390×844. Di layar ponsel, frame hilang dan aplikasi memenuhi viewport. Data contoh, tanpa koneksi kamera atau server.</p>
+</main>
+
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/mobile.js"></script>
+</body>
+</html>
