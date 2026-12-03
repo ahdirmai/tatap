@@ -45,7 +45,9 @@ for image in $(docker compose config --images | sort -u); do
 done
 echo "OK: runtime images match host architecture ($expected)"
 
-curl -kfsS --resolve "tatap.sekolah.internal:443:127.0.0.1" https://tatap.sekolah.internal/health
+https_port="${CADDY_HTTPS_PORT:-443}"
+curl -kfsS --resolve "tatap.sekolah.internal:${https_port}:127.0.0.1" \
+  "https://tatap.sekolah.internal:${https_port}/health"
 echo
 
 published="$(docker compose config --format json \

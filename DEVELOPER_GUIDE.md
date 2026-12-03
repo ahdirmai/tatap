@@ -95,6 +95,7 @@ composer install
 cp .env.example .env
 php artisan key:generate
 # Compose requires a non-empty DB_PASSWORD in .env
+# PLAT-02 compose additionally requires BIOMETRIC_SERVICE_TOKEN (non-empty)
 ```
 
 Backend tests and checks (run from the repository root):
