@@ -100,7 +100,7 @@
 | SEC-08 | Revoke/rotate kredensial device saat kiosk aktif | Token/secret lama langsung 401; tidak ada inference/tulisan; kiosk masuk state unpaired/pairing; audit tercatat | [ ] |
 | QR-04 | Penerbitan TOTP QR oleh server (S1/K6) | Payload berisi step, bukan secret; 0 kemunculan secret di response, header, log, localStorage, IndexedDB, service worker, atau URL; hanya pemilik/`kiosk.operate` yang dapat meminta | [ ] |
 | RBAC-01 | Read-only T4 (F-03): `master.view` tanpa `master.manage` membuka workspace dan menyaring data sesuai scope | Tidak ada tombol/aksi tambah-edit-impor-bulk-review; POST/PATCH/DELETE langsung → 403; data di luar scope tidak terender maupun terkirim | [ ] |
-| RBAC-02 | Read-only T7 (F-05): `inval.view` tanpa `inval.manage` | Daftar JP/inval terbaca; tugaskan/cabut via UI tidak ada dan via request langsung → 403; konflik 11 F-05 vs 03 §2.1 direkonsiliasi sebelum lulus | [ ] |
+| RBAC-02 | Read-only T7 (F-05): `inval.view` tanpa `inval.manage` | Daftar JP/inval terbaca; tugaskan/cabut via UI tidak ada dan via request langsung → 403 | [ ] |
 | RBAC-03 | Read-only G1 (F-13): `gate.monitor` tanpa `attendance.correct.today` | Feed/hitungan/daftar terlambat terbaca; "Catat alasan"/"tandai ditindak" tidak ada dan POST langsung → 403; state loading/empty/error/denied teruji | [ ] |
 | RBAC-04 | Denial server-side di semua route baru: tanpa sesi, peran salah, IDOR row-scope (guru kelas lain, siswa lain, anak lain) | 401/403 konsisten; tidak membocorkan keberadaan record; UI hiding saja tidak dihitung lulus | [ ] |
 | AUD-01 | **(Blocked — SPEC-03)** Audit percobaan kiosk ditolak: `NO_MATCH`, `AMBIGUOUS`, `SPOOF_SUSPECT`, QR kedaluwarsa/replay | Tidak diuji/diklaim sampai schema menerima rejected attempt tanpa melanggar `gate_events.user_id NOT NULL`; target bila dibuka: device, waktu, hasil, dan alasan tercatat tanpa PII/biometrik | [ ] |
@@ -161,7 +161,7 @@
 | PRIV-02 | Cabut consent | Embedding & sampel terhapus; WA berhenti | [ ] |
 | PRIV-03 | Purge capture > 30 hari | File hilang; `capture_path = NULL` | [ ] |
 | PRIV-04 | Batas retensi 03 §6: capture 30 hari, embedding (consent dicabut / lulus+1 tahun), audit 2 tahun, outbox 90 hari, webhook 30 hari, backup 90 hari, presensi 5 tahun ajaran | Job berjalan tepat sebelum/pada/sesudah batas; tidak ada penghapusan lebih awal; presensi diarsipkan bukan dihapus; payload sensitif outbox/webhook dibersihkan, status tetap; audit tidak ikut terhapus sebelum 2 tahun | [ ] |
-| PRIV-05 | **(Blocked — SPEC-03)** DSR export: subjek/wali berwenang meminta ekspor data anak | Tidak diuji/diklaim sebelum SPEC-03 menetapkan persistence dan route DSR; setelah itu: verifikasi identitas, audit, scope satu anak, unduhan terlindungi, tanpa data anak lain; SLA pemrosesan mengikuti keputusan PO | [ ] |
+| PRIV-05 | **(Blocked — SPEC-03)** DSR export: subjek/wali berwenang meminta ekspor data anak | Tidak diuji/diklaim sebelum SPEC-03 menetapkan persistence dan route DSR; setelah itu: verifikasi identitas, audit, scope satu anak, unduhan terlindungi, tanpa data anak lain; **tidak ada SLA pemrosesan yang dijanjikan** sampai PO menetapkannya | [ ] |
 | PRIV-06 | **(Blocked — legal review)** DSR delete: permintaan hapus vs retensi presensi/audit | Permintaan hanya boleh dicatat/diakui; **tidak ada penghapusan data dan tidak ada klaim "data dihapus"** sampai keputusan legal menetapkan scope, pengecualian retensi, dan bukti audit | [ ] |
 | BACKUP-01 | Restore ke host bersih | Row count kunci cocok; app sehat | [ ] |
 | BACKUP-02 | File backup di storage | Terenkripsi; tidak dapat dibaca tanpa key | [ ] |
@@ -196,7 +196,7 @@
 | PRINT-01 | Lima template cetak A4/80mm/CR80 (Gate Pass, surat/SP, dokumen ber-QR, laporan, kartu) | Ukuran kertas benar, tidak terpotong, header/sekolah dan warna aksen konsisten, QR dapat dipindai, hanya field yang diizinkan yang tercetak; hasil sama pada cetak ulang | [ ] |
 | PRINT-02 | QR pada dokumen cetak dibuka di `/verify/{code}` publik | Kode valid hanya menampilkan jenis/keaslian dokumen tanpa PII; kode salah/kedaluwarsa ditolak generik; cetak ulang memakai kode yang sama; bukan klaim TTE legal | [ ] |
 | KIOSK-01 | TTS K3/K4/duplikat: dengarkan dan periksa teks TTS | Ucapan tidak memuat nama siswa, NISN, kelas, atau identitas lain; hanya status/arah/waktu yang netral | [ ] |
-| KIOSK-02 | Kartu hasil kiosk: periksa teks tampil, ARIA, TTS, dan payload yang dirender | NISN tidak muncul di mana pun pada hasil kiosk; hanya identitas minimum yang diperlukan tampil; 03 §4.3 yang masih mencontohkan `identity_number` direkonsiliasi sebelum lulus | [ ] |
+| KIOSK-02 | Kartu hasil kiosk: periksa teks tampil, ARIA, TTS, dan payload yang dirender | NISN tidak muncul di mana pun pada hasil kiosk; hanya identitas minimum yang diperlukan tampil | [ ] |
 
 ### 3.9 Kontrak Terbuka yang Memblokir Uji
 
@@ -209,8 +209,6 @@ ID berikut tetap `[ ]` dan **tidak boleh** dijalankan sebagai lulus, diklaim, at
 | WA-06 | SPEC-04: trigger fallback dan status terminal outbox belum ditetapkan | 03/02 menetapkan trigger, status, dan idempotensi |
 | PRIV-05 | SPEC-03: persistence dan route DSR export belum ditetapkan | 03 memuat kontrak DSR; PO menetapkan SLA |
 | PRIV-06 | Keputusan legal: hapus data vs retensi presensi 5 tahun ajaran/audit 2 tahun | Keputusan legal tertulis; sampai itu, hanya pencatatan permintaan, tanpa klaim penghapusan |
-| RBAC-02 | Konflik 11 F-05 (`GM` = M) vs 03 §2.1 (`inval.manage` = OT/GP) | 03 §2.1 tetap kanonik; 11 direkonsiliasi sebelum lulus |
-| KIOSK-01/02 | 03 §4.3 masih mengirim `identity_number` dan `tts_message` bernama/kelas, bertentangan dengan keputusan pengguna | 03 diperbarui: TTS tanpa identitas, hasil kiosk tanpa NISN |
 
 Catatan scope: GPS/F-25/S2 adalah post-GA (09 §3) dan tidak memiliki ID uji GA di dokumen ini. Prototype adalah simulasi dan bukan bukti QA.
 
