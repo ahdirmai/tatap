@@ -33,7 +33,7 @@
 | `guru_piket` | Monitor Gerbang, Gate Pass, Koreksi/Konflik, Inval (kelola), Data Master (lihat) | G1–G3, T4 (baca), T7 (kelola), K9 |
 | `guru_bk` | Radar Kedisiplinan, Surat Peringatan, Data Master (lihat) | B1, T4 (baca) |
 | `satpam` | Kiosk, Monitor Gerbang (baca), validasi Gate Pass | K1–K9, G1 (baca), G2 |
-| `siswa` | Kartu Digital, GPS (post-GA), Izin, Riwayat | S1–S4 |
+| `siswa` | Kartu Digital, Izin, Riwayat | S1, S3–S4; S2 post-GA (tidak di nav v1.0) |
 | `orang_tua` | Magic Link + Consent | O1–O4 |
 
 **UI-ADR-011 (revised):** peran bersifat **many-to-many** (`user_roles`). Wali kelas yang juga mengajar memegang `wali_kelas` + `guru_mapel`; menu adalah **union** izin, bukan pewarisan implisit. Tidak ada peran kesembilan/kesepuluh tambahan di luar 02 §0.1.
@@ -68,7 +68,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | T1 | **Login & aktivasi lisensi.** Gerbang masuk staf; status lisensi jelas. | Kartu tengah 440px, logo sekolah, field identitas + password, tombol lime. Varian aktivasi: fingerprint 2-dari-3 read-only, unggah file lisensi, tombol "Aktifkan". | Data: `users` staf, `school_settings` lisensi. Aksi: login, aktivasi, salin fingerprint. | default, loading, kredensial salah, akun nonaktif, lisensi mismatch (grace/read-only), aktivasi berhasil/gagal |
 | T2 | **Setup wizard.** Konfigurasi awal sekolah. | Stepper 6 langkah: Lisensi → Identitas Sekolah → Zona waktu & jam gerbang → Impor Dapodik (boleh skip) → Rekam Wajah (boleh skip) → Selesai. | Data: `school_settings`, logo, warna aksen, `gate_open_time`, `late_after_time`, `dismissal_time`, geofence. Aksi: simpan per langkah, kembali, skip, selesai. | per langkah valid/invalid, upload logo gagal, koordinat di luar Indonesia, import gagal (boleh skip) |
-| T3 | **Impor Dapodik.** Membuat siswa/guru/rombel/jadwal massal. | Dropzone `.xlsx/.csv`, unduh template, preview 10 baris, ringkasan validasi, progress, hasil per baris. | Data: baris parsed, duplikat NISN/NIP, relasi rombel. Aksi: unggah, petakan kolom, impor, unduh baris gagal, retry. **T3 adalah satu-satunya wizard impor, dibuka dari T4** (`/master/impor` dengan konteks entitas, §3.2.1 G); bukan menu tersendiri dan bukan layar ke-40. | kosong, parsing, mapping, error validasi, importing N/M, sukses sebagian, gagal total |
+| T3 | **Impor Dapodik.** Membuat siswa/guru/rombel/jadwal massal. | Dropzone `.xlsx/.csv`, unduh template, preview 10 baris, ringkasan validasi, progress, hasil per baris. | Data: baris parsed, duplikat NISN/NIP, relasi rombel. Aksi: unggah, petakan kolom, impor, unduh baris gagal, retry. **T3 adalah satu-satunya wizard impor, dibuka dari T4** (`/app/master/impor` dengan konteks entitas, §3.2.1 G); bukan menu tersendiri dan bukan layar ke-40. | kosong, parsing, mapping, error validasi, importing N/M, sukses sebagian, gagal total |
 | T4 | **Data master.** Workspace 3 area untuk 2.500 siswa / 100+ guru / 60 rombel; detail di §3.2.1. | Rail 9 entitas; tabel virtual siswa; card grid guru/rombel/mapel; papan jadwal mingguan dengan toggle daftar; drawer detail 480 px, command palette Cmd/Ctrl+K, data health chips, saved view, bulk action bar; impor 4 langkah dan promosi di sub-route; review potensi duplikat di dalam T4. | Data: `users`, `user_roles`, `student_profiles`, `student_guardians`, `classrooms`, `subjects`, `subject_schedules`, `academic_years`, `semesters`, `academic_calendar`, `violation_types`, `consents`, `face_embeddings`, `devices`, `wa_templates`, `document_requests`, `notifications_outbox`, `audit_logs`. Aksi: tambah/edit, inline edit 3 field, nonaktifkan, bulk assign/ekspor, enrollment hanya `enrollment.manage`, review potensi duplikat, promote. | loading, empty, no-result, saving, konflik NISN/NIP, read-only (`master.view`), import validasi/gagal, review/promote preview, undo 10 dtk |
 | T5 | **Batch face enrollment.** Mendaftarkan wajah massal. | Dua mode: unggah folder atau rekam webcam 3 detik. Grid hasil per foto dengan skor kualitas dan alasan gagal. | Data: file + `quality_score`; embedding 128-d; consent wajib; cek duplikat wajah. Aksi: unggah, mulai proses, tinjau review queue, rekam ulang, retry. | idle, uploading, processing N/M, sukses, blur, no-face, multi-face, duplikat, consent hilang, gagal simpan |
 | T6 | **Kalender & shift jam.** Override jadwal harian. | Kalender bulanan, tipe hari (normal, upacara, Jumat, Ramadan, libur, ujian), editor jendela waktu: masuk, batas terlambat, pulang. | Data: `academic_calendar`. Aksi: tambah/edit/hapus override, terapkan ke rentang tanggal, konflik warning. | normal, hari libur, override aktif, konflik dengan roster, simpan gagal |
@@ -81,7 +81,7 @@
 
 ### 3.2.1 Data Master Workspace (T4)
 
-T4 adalah **satu layar dengan tiga area**, bukan kumpulan modal. Target: operator TU dapat menemukan, mengedit, mengimpor, dan membersihkan data **2.500 siswa / 100+ guru / 60 rombel** dalam ≤ 3 interaksi per tugas tanpa kehilangan konteks. Sub-route `/master/impor` dan `/master/promosi` adalah bagian T4, bukan layar baru. Review potensi duplikat adalah **state di dalam T4**, bukan route baru. Semua entitas/field berasal dari 03 v1.1; tidak ada tabel baru.
+T4 adalah **satu layar dengan tiga area**, bukan kumpulan modal. Target: operator TU dapat menemukan, mengedit, mengimpor, dan membersihkan data **2.500 siswa / 100+ guru / 60 rombel** dalam ≤ 3 interaksi per tugas tanpa kehilangan konteks. Sub-route `/app/master/impor` dan `/app/master/promosi` adalah bagian T4, bukan layar baru. Review potensi duplikat adalah **state di dalam T4**, bukan route baru. Semua entitas/field berasal dari 03 v1.1; tidak ada tabel baru.
 
 Permission: `master.manage` + `master.import` untuk `operator_tu`; `master.view` untuk `kepala_sekolah`, `wali_kelas`, `guru_mapel`, `guru_piket`, `guru_bk` (03 §2.1). `super_admin` **tidak** memegang `master.view`; rail Data Master tidak tampil untuk peran itu. Consent mengikuti `consent.manage`/`consent.view`; enrollment dan biometrik (`face_embeddings`, `model_version`, cakupan enrollment) mengikuti `enrollment.manage`/`enrollment.view`; dokumen `document.view`; audit `audit.view`; perangkat `device.manage`/`device.view`; template/outbox T10 `notification.manage`. `master.view` saja **tidak** menampilkan status consent atau enrollment/biometrik: chip, filter, kolom, dan tab terkait disembunyikan, bukan disamarkan.
 
@@ -107,11 +107,11 @@ Permission: `master.manage` + `master.import` untuk `operator_tu`; `master.view`
 
 #### B. URL State yang Dapat Dibagikan
 
-Contoh: `/master/siswa?view=tanpa-wajah&q=budi&page=2`.
+Contoh: `/app/master/siswa?view=tanpa-wajah&q=budi&page=2`.
 
 | Parameter | Contoh | Aturan |
 | :--- | :--- | :--- |
-| path entitas | `/master/siswa` | Rail memetakan ke path; bukan query. |
+| path entitas | `/app/master/siswa` | Rail memetakan ke path; bukan query. |
 | `view` | `tanpa-wajah` (Belum enrollment) | ID quick filter/saved view; menimpa filter lain. |
 | `q` | `budi` | Pencarian teks; debounce 250 ms. |
 | `page` | `2` | 1-based; reset ke 1 saat `q`, filter, atau sort berubah. |
@@ -183,7 +183,7 @@ Mode edit memakai **dirty guard**: menutup drawer, `Esc`, atau navigasi saat ada
 
 #### G. Import Wizard 4 Langkah
 
-Route terpisah `/master/impor` menjalankan alur kanonik **T3** dengan konteks entitas dari T4; bukan modal dan bukan layar baru.
+Route terpisah `/app/master/impor` menjalankan alur kanonik **T3** dengan konteks entitas dari T4; bukan modal dan bukan layar baru.
 
 | Langkah | Isi | Gate |
 | :--- | :--- | :--- |
@@ -215,7 +215,7 @@ State `review=duplikat&ids=<uuid>,<uuid>` di dalam T4, bukan route baru. Dibuka 
 
 #### I. Bulk Promote (Kenaikan Kelas)
 
-Route `/master/promosi` (AC-02.3), hanya untuk `master.import`/`master.manage`:
+Route `/app/master/promosi` (AC-02.3), hanya untuk `master.import`/`master.manage`:
 1. Pilih tahun ajaran asal dan tujuan (tahun tujuan harus ada di `academic_years`).
 2. Petakan setiap `classrooms` asal ke rombel tujuan (buat baru atau pilih yang ada); preview jumlah siswa per rombel.
 3. Daftar konflik: siswa tanpa rombel, siswa nonaktif, nama rombel tujuan duplikat, rombel tujuan belum dibuat.
@@ -295,7 +295,7 @@ Pintasan huruf tidak aktif saat fokus berada di input, textarea, atau editor sel
 | ID | Layar & tujuan | Layout / komponen | Data & aksi | State wajib |
 | :--- | :--- | :--- | :--- | :--- |
 | P1 | **Executive dashboard.** Evaluasi kedisiplinan dalam 5 detik. | Hero sapaan + 3 KPI 64px (Hadir, Terlambat, Alpha), dot-matrix 30 hari, segmented siswa vs guru, live gate, daftar guru belum mengisi jurnal, filter tanggal/tingkat. | Data: `attendance_days`, tren, status jurnal. Aksi: filter, drill-down, cetak laporan. | loading skeleton, data tertunda, hari libur, error, akses ditolak |
-| P2 | **Persetujuan & QR verifikasi.** Menyetujui surat/dispensasi dari HP. | Inbox pending, detail dengan preview PDF, catatan, tombol Setujui/Tolak, hasil terbit dengan QR verifikasi 22×22 mm. Mobile-first. | Data: `document_requests`/`leave_requests`, lampiran, riwayat. Aksi: setujui, tolak (catatan wajib), unduh PDF. **Bukan TTE legal.** | pending, memuat lampiran, lampiran rusak, approving, disetujui, ditolak, kedaluwarsa |
+| P2 | **Persetujuan & QR verifikasi.** Menyetujui surat/dispensasi dari HP. | Inbox pending, detail dengan preview PDF, catatan, tombol Setujui/Tolak, hasil terbit dengan QR verifikasi 22×22 mm. Mobile-first. | Data: `document_requests`, lampiran, riwayat. Aksi: setujui, tolak (catatan wajib), unduh PDF mengikuti `document.decide`/`document.view` (03 §2.1); persetujuan izin ada di W1 (`leave.approve`). **Bukan TTE legal.** | pending, memuat lampiran, lampiran rusak, approving, disetujui, ditolak, kedaluwarsa |
 
 ---
 
@@ -303,7 +303,7 @@ Pintasan huruf tidak aktif saat fokus berada di input, textarea, atau editor sel
 
 | ID | Layar & tujuan | Layout / komponen | Data & aksi | State wajib |
 | :--- | :--- | :--- | :--- | :--- |
-| G1 | **Monitor gerbang & keterlambatan.** | Live feed 5 event terakhir, hitungan per status, daftar terlambat dengan tombol "Catat alasan", filter kelas/waktu, badge data tertunda. | Data: `gate_events`, `attendance_days`, siswa/kelas, `late_reason`. Aksi: catat alasan (5–120 karakter), tandai ditindak — hanya `guru_piket`; peran `gate.monitor` lain (termasuk `satpam`) read-only. | loading, empty, data tertunda, offline, alasan tersimpan, gagal simpan, read-only |
+| G1 | **Monitor gerbang & keterlambatan.** | Live feed 5 event terakhir, hitungan per status, daftar terlambat dengan tombol "Catat alasan", filter kelas/waktu, badge data tertunda. | Data: `gate_events`, `attendance_days`, siswa/kelas, `late_reason`. Aksi: catat alasan (5–120 karakter) dan tandai ditindak mengikuti izin koreksi hari ini (`attendance.correct.today`, 03 §2.1); `gate.monitor` saja bersifat read-only, termasuk `satpam`. | loading, empty, data tertunda, offline, alasan tersimpan, gagal simpan, read-only |
 | G2 | **Terbitkan Gate Pass.** | Pencarian siswa, alasan, valid until (default akhir jam sekolah), preview slip 80mm, daftar pass aktif. | Data: siswa, `gate_passes`, `gate_pass_logs`. Aksi: terbitkan, cetak/unduh, cabut, tandai kembali. | form, validasi waktu, tercetak, aktif, kedaluwarsa, dicabut, gagal |
 | G3 | **Koreksi presensi & review konflik.** | Tabel event/status dengan filter tanggal; drawer koreksi: status baru, alasan wajib, lampiran, preview dampak (JP + notifikasi); antrean `PROVISIONAL`/`CONFLICT`. | Data: `attendance_days`, `gate_events`, `leave_requests`, `attendance_corrections`, audit. Aksi: terima/koreksi/tolak, kirim notifikasi; >7 hari hanya `kepala_sekolah`. | kosong, konflik clock skew, correcting, tersimpan, ditolak (peran), audit terlihat |
 | B1 | **Radar kedisiplinan & SP.** | Filter ambang poin/alpha, daftar siswa berisiko, timeline bukti (gerbang, JP, gate pass), ledger poin, preview SP1–3, catatan kasus. | Data: `violations`, `attendance_days`, `lesson_attendances`, `gate_passes`, `leave_requests`. Aksi: buka kasus, tambah catatan, pilih level SP, terbitkan PDF, tandai selesai. | loading, empty, ambang tercapai, bukti tidak lengkap, generating PDF, terbit, gagal |
@@ -423,7 +423,7 @@ Semua kebutuhan desain sudah tercakup. Tidak ada tabel/field baru yang perlu dib
 | Kalender & override | T6 | `academic_calendar` |
 | Guru pengganti (inval) | T7, M1 | `schedule_substitutions` |
 | Ledger poin | B1 | `violations`, `violation_types` |
-| Riwayat keputusan izin | W1, P2 | `leave_requests.decided_at`, `decision_note` |
+| Riwayat keputusan izin | W1 | `leave_requests.decided_at`, `decision_note` |
 | Surat tugas/dispensasi | P2 | `document_requests` |
 | Riwayat validasi gate pass | K9, G2 | `gate_pass_logs` |
 | Registry & status kiosk | K1, K8, T10 | `devices` |
