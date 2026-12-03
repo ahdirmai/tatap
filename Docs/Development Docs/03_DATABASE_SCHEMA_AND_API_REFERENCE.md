@@ -47,6 +47,7 @@ CREATE TABLE school_settings (
     license_fingerprint VARCHAR(128),
     license_expires_at TIMESTAMPTZ,
     license_grace_days INT NOT NULL DEFAULT 14,
+    license_last_seen_at TIMESTAMPTZ,             -- jam server terakhir; penjaga rollback monotonic lisensi (02 ADR-009, toleransi 24 jam)
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -509,6 +510,8 @@ CREATE INDEX audit_logs_entity_idx ON audit_logs (entity_type, entity_id, create
 - Exact scan: `ORDER BY embedding <=> $1`; index HNSW **tidak** dibuat di v1.0 (lihat ADR-005).
 - Overlap JP yang tidak berbagi `jp_start` (mis. JP 1–2 vs 2–3) divalidasi di aplikasi; unique constraint hanya mencegah bentrok slot awal.
 - `devices.secret_encrypted` menyimpan ciphertext at rest agar server dapat menghitung `HMAC-SHA256` (lihat 02 ADR-007); dilarang menyimpan plaintext atau menggunakan hash satu arah sebagai kunci HMAC (pola konsisten dengan `users.totp_secret_encrypted`).
+- Status lisensi tidak disimpan sebagai enum/duplikasi tabel: masa berlaku = `license_expires_at` + `license_grace_days`, mode read-only diturunkan dari hasil verifikasi Ed25519 dan waktu server. `license_last_seen_at` hanya penjaga rollback monotonic (toleransi 24 jam, 02 ADR-009); clock mundur tidak boleh memperpanjang grace/validitas.
+- Saved view Data Master adalah preferensi lokal per pengguna + state URL (maks. 10, tanpa tabel baru; 10 §3.2.1/§4). Data Health dihitung server-side dari kueri, bukan tabel tersimpan.
 
 ### 2.1 Permission Kanonik
 
@@ -672,7 +675,6 @@ Satu sumber kebenaran untuk pemetaan fitur → peran. Matriks akses per fitur ad
   "user": {
     "id": "8f14e45f-ea71-4b2c-9a11-001122334455",
     "name": "Budi Santoso",
-    "identity_number": "0078123456",
     "role": "siswa",
     "classroom": "XI IPA 2"
   },
@@ -682,9 +684,10 @@ Satu sumber kebenaran untuk pemetaan fitur → peran. Matriks akses per fitur ad
     "recorded_at": "2026-12-03T06:47:12+07:00"
   },
   "match": {"similarity": 0.712, "margin": 0.184, "threshold": 0.450},
-  "tts_message": "Selamat pagi, Budi Santoso, kelas sebelas IPA dua."
+  "tts_message": "Presensi tercatat. Terima kasih."
 }
 ```
+> Kiosk adalah layar publik: respons `verify-face` **tidak** mengembalikan `identity_number`/NISN dan `tts_message` bersifat generik tanpa nama, kelas, atau identitas lain. Nama/kelas pada kartu visual tetap mengikuti 10 K3; NISN tidak pernah dirender di kiosk.
 **Keputusan:**
 - `MATCH`: top-1 ≥ threshold **dan** margin ≥ 0,060 (nilai awal placeholder dari `school_settings` sampai kalibrasi Sprint 0, lihat `02 §0`) → catat.
 - `AMBIGUOUS`: top-1 ≥ threshold tetapi margin < 0,060 → tidak catat; minta konfirmasi petugas/QR; respons **tidak** boleh mengembalikan objek `user` atau identitas kandidat mana pun (`04 §5.2`, `08 UX-02`).

@@ -162,7 +162,7 @@ Satu guru dapat memegang lebih dari satu peran (mis. `wali_kelas` + `guru_mapel`
 ### ADR-009: Lisensi Fingerprint Offline (Ed25519, Grace, Read-Only)
 **Status:** Accepted
 **Konteks:** Sekolah on-prem bisa tanpa internet; hard-brick saat UUID berubah (BIOS update/restore) berisiko menghentikan operasional.
-**Keputusan:** File lisensi ditandatangani Ed25519, diverifikasi offline. Fingerprint = 2-dari-3 (`product_uuid`, `machine-id`, serial disk). Mismatch → grace 14 hari → mode read-only (absensi tetap jalan, konfigurasi terkunci), **bukan** blokir total. Clock rollback dideteksi via `last_seen_at` monotonic (toleransi 24 jam).
+**Keputusan:** File lisensi ditandatangani Ed25519, diverifikasi offline. Fingerprint = 2-dari-3 (`product_uuid`, `machine-id`, serial disk). Mismatch → grace 14 hari → mode read-only (absensi tetap jalan, konfigurasi terkunci), **bukan** blokir total. Clock rollback dideteksi via `school_settings.license_last_seen_at` monotonic (toleransi 24 jam).
 **Konsekuensi:** Tidak butuh license server pusat; dukungan remote memakai tunnel time-limited + audit.
 
 ### ADR-010: Kebijakan Lisensi Model Biometrik
