@@ -113,7 +113,7 @@
 | T3 single import wizard from T4 | Lead/FE | 12 §4 | CLOSED | ROUTE-01, DM-03 |
 | Server-issued TOTP QR | BE/FE | 03 §4.5a | CLOSED | QR-04 |
 | Teacher face/QR check-in | BE/FE | 03 §4.6a | CLOSED | SESSION-01 |
-| Child-scoped Magic Link session | BE/FE | 03 §2.2, §4.2; 10 §3.7 | CLOSED | ML-01..03 |
+| Child-scoped Magic Link session | BE/FE | 03 §2.2, §4.2; 10 §3.7 | CLOSED | ML-01..03 | `POST /api/v1/portal/session`; lifetime = source Magic Link expiry or logout |
 | Public verification path | Lead | 03 §4.2; 12 | CLOSED | PRINT-02 |
 
 ### SPEC-03 — Schema & secrets
@@ -121,7 +121,8 @@
 | Item | Owner | Canonical | State | QA ID | Note |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Device HMAC key at rest | Lead/BE | 03 §2.2, `devices.secret_encrypted` | CLOSED | SEC-06..08 | Ciphertext APP_KEY; one-time display; rotate/revoke |
-| Parent identity/login | Lead/BE | 03 §2.2 | CLOSED | AUTH-01, ML-01..03 | Phone identity, no password; Magic Link only |
+| Parent identity/login | Lead/BE | 03 §2.2 | CLOSED | AUTH-01, ML-01..03 | Phone identity, no password; Magic Link only; portal session ends at source token expiry or logout |
+| Staff/student web session + password hashing | Lead/BE | 03 §2.2, §4.1 | CLOSED | AUTH-01, SEC-02 | Laravel `sessions`: idle 120 min + absolute 12 h server-enforced; Argon2id password (`password_hash`); expiry → 401, non-leak 401/403 |
 | Rejected face/QR attempts | Lead/BE | 03 §2, `gate_scan_attempts` | CLOSED | AUD-01, PRIV-04 | No user_id/crop/PII |
 | Document verification namespace | Lead/BE | 03 §2.2 | CLOSED | PRINT-02, DOC-01 | Prefix `SP-` / `DOC-`; no new table |
 | License grace/monotonic state | Lead/BE | 03 §2.2, school_settings | CLOSED | LICENSE-01/02 | `license_grace_started_at` + monotonic last-seen |
