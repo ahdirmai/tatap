@@ -146,7 +146,7 @@ async function signedFetch(
     method,
     headers,
     body: payload === undefined ? undefined : rawBody,
-    credentials: 'omit',
+    credentials: 'same-origin',
     cache: 'no-store',
   })
 }
@@ -181,7 +181,7 @@ export async function pairDevice(pairingCode: string): Promise<PairedKiosk> {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ pairing_code: pairingCode.trim() }),
-    credentials: 'omit',
+    credentials: 'same-origin',
     cache: 'no-store',
   })
   const body = await readBody(response)
