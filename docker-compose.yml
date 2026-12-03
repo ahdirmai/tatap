@@ -1,18 +1,39 @@
 name: tatap
 
-# PLAT-01 local bootstrap topology. No published ports: every service is reachable
-# only from the `internal` network. Caddy ingress and worker/scheduler are PLAT-02.
+# PLAT-02 runtime: only Caddy publishes a host port (05 §2/§3.3). App, worker,
+# scheduler, biometric, PostgreSQL, and Valkey live only on the `internal` network.
 services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "${CADDY_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      # `internal` reaches app:8000; `edge` is the only non-internal bridge so the
+      # host/LAN can reach the published 443 (an internal-only network cannot publish).
+      - internal
+      - edge
+    security_opt:
+      - no-new-privileges:true
+
   app:
-    build:
+    build: &app-build
       context: .
       dockerfile: Dockerfile
-    image: tatap-app:local
+    image: &app-image tatap-app:${TATAP_APP_VERSION:-local}
     restart: unless-stopped
     env_file: .env
-    environment:
+    environment: &app-environment
       APP_ENV: local
       APP_DEBUG: "true"
+      APP_VERSION: ${APP_VERSION:-1.0.0}
       DB_CONNECTION: pgsql
       DB_HOST: db
       DB_PORT: "5432"
@@ -21,6 +42,10 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
       REDIS_HOST: valkey
       REDIS_PORT: "6379"
+      BIOMETRIC_URL: http://biometric:9001
+      BIOMETRIC_SERVICE_TOKEN: ${BIOMETRIC_SERVICE_TOKEN:?set BIOMETRIC_SERVICE_TOKEN in .env}
+    volumes:
+      - ./storage:/app/storage
     expose:
       - "8000"
     healthcheck:
@@ -36,16 +61,62 @@ services:
         condition: service_healthy
     networks:
       - internal
+    security_opt:
+      - no-new-privileges:true
+
+  worker:
+    build: *app-build
+    image: *app-image
+    restart: unless-stopped
+    command: ["php", "artisan", "queue:work", "--queue=high,default", "--tries=3", "--timeout=90"]
+    env_file: .env
+    environment: *app-environment
+    volumes:
+      - ./storage:/app/storage
+    # The FrankenPHP base image healthchecks its HTTP port; queue workers do not serve HTTP.
+    healthcheck:
+      disable: true
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - internal
+    security_opt:
+      - no-new-privileges:true
+
+  scheduler:
+    build: *app-build
+    image: *app-image
+    restart: unless-stopped
+    command: ["php", "artisan", "schedule:work"]
+    env_file: .env
+    environment: *app-environment
+    volumes:
+      - ./storage:/app/storage
+    # The FrankenPHP base image healthchecks its HTTP port; the scheduler does not serve HTTP.
+    healthcheck:
+      disable: true
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - internal
+    security_opt:
+      - no-new-privileges:true
 
   biometric:
     build:
       context: ./services/biometric
       dockerfile: Dockerfile
-    image: tatap-biometric:local
+    image: tatap-biometric:${TATAP_APP_VERSION:-local}
     restart: unless-stopped
     environment:
       BIOMETRIC_PORT: "9001"
+      FACE_MODEL_VERSION: ${FACE_MODEL_VERSION:-sface-2021dec}
+      BIOMETRIC_SERVICE_TOKEN: ${BIOMETRIC_SERVICE_TOKEN:?set BIOMETRIC_SERVICE_TOKEN in .env}
       RUST_LOG: info
+    volumes:
+      - ./models:/app/models:ro
     expose:
       - "9001"
     healthcheck:
@@ -56,6 +127,8 @@ services:
       start_period: 10s
     networks:
       - internal
+    security_opt:
+      - no-new-privileges:true
 
   db:
     image: pgvector/pgvector:pg16
@@ -73,6 +146,8 @@ services:
       retries: 10
     networks:
       - internal
+    security_opt:
+      - no-new-privileges:true
 
   valkey:
     image: valkey/valkey:8-alpine
@@ -87,12 +162,18 @@ services:
       retries: 5
     networks:
       - internal
+    security_opt:
+      - no-new-privileges:true
 
 volumes:
   pgdata:
   valkeydata:
+  caddydata:
+  caddyconfig:
 
 networks:
   internal:
     driver: bridge
     internal: true
+  edge:
+    driver: bridge

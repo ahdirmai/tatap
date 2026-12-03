@@ -14,9 +14,13 @@ COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-autoloader --no-scripts --no-interaction --prefer-dist
 
 COPY . .
+# Bind mounts from 05 §3.3 and cached views/logs need these dirs; keep the image standalone-runnable.
+RUN mkdir -p storage/app/private storage/framework/cache storage/framework/sessions storage/framework/views storage/logs storage/license bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
 RUN composer dump-autoload --optimize --no-dev --no-interaction
 
 EXPOSE 8000
 
-# PLAT-02 owns the release image/entrypoint (migrations, storage perms, release tag).
+# Migrations are an explicit release step (05 §3.7: `docker compose run --rm app php artisan migrate --force`),
+# not an entrypoint side effect, so workers never race schema changes.
 CMD ["php", "artisan", "octane:start", "--server=frankenphp", "--host=0.0.0.0", "--port=8000", "--workers=auto"]

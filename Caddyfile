@@ -1,0 +1,32 @@
+# PLAT-02 browser ingress (05 §3.4). Only Caddy is reachable from the LAN.
+https://tatap.sekolah.internal {
+    tls internal
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "same-origin"
+        Cross-Origin-Opener-Policy "same-origin"
+        Cross-Origin-Embedder-Policy "require-corp"
+        Cross-Origin-Resource-Policy "same-origin"
+        Permissions-Policy "camera=(self), microphone=(), geolocation=(self)"
+    }
+
+    reverse_proxy app:8000
+}
+
+https://portal.sekolah.domain.id {
+    tls internal
+    encode zstd gzip
+    @kiosk path /kiosk* /api/v1/kiosk*
+    respond @kiosk 404
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "same-origin"
+    }
+    reverse_proxy app:8000
+}

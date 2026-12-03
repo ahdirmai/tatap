@@ -1,9 +1,10 @@
 # TATAP Developer Guide — Source Map and Toolchain
 
-Status: **PLAT-01 backend bootstrap only.** This branch establishes the source
-layout, pinned backend toolchain, internal-only Compose topology, and a health
-smoke test. It does **not** implement domain routes, schema, permissions, auth,
-or the biometric model pipeline.
+Status: **PLAT-02 runtime boundaries.** On top of the PLAT-01 bootstrap this
+branch adds Caddy ingress, worker/scheduler services, `/health/ready`, the
+authenticated internal biometric boundary, and the staged license readiness
+rule. It does **not** implement domain routes, schema, permissions, auth, or the
+biometric model pipeline; SPEC-03 schema and BIO-01 inference remain blocked.
 
 ## Repository
 
@@ -27,11 +28,14 @@ or the biometric model pipeline.
 | `routes/console.php` | Console routes/jobs | BE |
 | `database/migrations/` | Laravel default framework migrations only (users/cache/jobs). Canonical schema is PLAT-03 | BE |
 | `public/index.php` | Web entrypoint | BE |
-| `tests/Feature/HealthTest.php` | Backend health smoke test | BE |
-| `services/biometric/` | Rust/Axum biometric service crate (`Cargo.toml`, `Cargo.lock`, `src/main.rs`). `/health` only; inference routes belong to BIO tasks | BE |
-| `Dockerfile` | Application image skeleton (FrankenPHP + Octane) | BE/DevOps |
-| `services/biometric/Dockerfile` | Biometric image skeleton | BE/DevOps |
-| `docker-compose.yml` | Local internal-only topology: app, biometric, PostgreSQL 16 + pgvector, Valkey 8. No host ports | BE/DevOps |
+| `tests/Feature/HealthTest.php`, `tests/Feature/ReadinessTest.php` | Liveness and readiness contracts (03 §4.7) | BE |
+| `app/Support/Health/Readiness.php`, `app/Http/Controllers/{Health,Readiness}Controller.php`, `config/health.php` | Probe implementation: DB, Valkey, biometric model, disk, license | BE |
+| `services/biometric/` | Rust/Axum biometric service crate (`Cargo.toml`, `Cargo.lock`, `src/main.rs`). `/health` + authenticated `/v1/embed` boundary; inference belongs to BIO-01 | BE |
+| `Dockerfile` | Application image (FrankenPHP + Octane + redis ext) | BE/DevOps |
+| `services/biometric/Dockerfile` | Biometric image | BE/DevOps |
+| `docker-compose.yml` | Runtime topology: caddy, app, worker, scheduler, biometric, PostgreSQL 16 + pgvector, Valkey 8. Only Caddy publishes a host port | BE/DevOps |
+| `Caddyfile` | TLS-internal LAN ingress and public portal host (05 §3.4); kiosk paths rejected on the portal | BE/DevOps |
+| `models/`, `storage/license/` | Model mount point (BIO-01) and license artifact location (PLAT-06) | BE |
 | `.env.example` | Environment **names** only; real values never enter Git | BE |
 | `resources/js/app.tsx`, `resources/js/layouts/AppShell.tsx`, `resources/js/components/ui/` | Inertia/React entry, shell layout, primitives, colocated `*.test.tsx`. Present on `feat/PLAT-01-FE-Shell`, absent on this branch | FE |
 | `resources/css/app.css`, `resources/fonts/plus-jakarta-sans-var.woff2`, `resources/views/app.blade.php` | Tailwind 4 entry, self-hosted font, Inertia root blade. Present on `feat/PLAT-01-FE-Shell` | FE |
@@ -59,9 +63,64 @@ becomes active when a page route is approved:
 | Mounting | `createRoot(el).render(<App {...props} />)` |
 | Status | No Inertia page component exists before SPEC-02; do not render `AppShell` as a page |
 
-`GET /` therefore stays unregistered (404) and service liveness is `/health`.
-PLAT-02 replaces it with the documented `/health` + `/health/ready` contract and
-Caddy ingress.
+`GET /` therefore stays unregistered (404). Liveness is `/health`; dependency
+readiness is `/health/ready` (PLAT-02). Inertia mounting stays inactive until
+SPEC-02 approves the page/route map.
+
+## Runtime and probe contract (PLAT-02)
+
+```text
+LAN ──> caddy :443 (tls internal) ──> app :8000
+                                     ├─ worker   (queue:work high,default)
+                                     ├─ scheduler(schedule:work)
+                                     └─ biometric :9001 (internal only)
+                                        db :5432, valkey :6379 (internal only)
+```
+
+| Piece | Contract |
+| :--- | :--- |
+| Published ports | Only `caddy` publishes; `${CADDY_HTTPS_PORT:-443}` → `443`. Everything else is `expose`-only on the `internal: true` network |
+| `GET /health` | 200 `{"status":"ok","version":"1.0.0"}`; version from `APP_VERSION` |
+| `GET /health/ready` | 200 `{"status":"ok","components":{"db":"ok","valkey":"ok","biometric":"ok","disk":"ok","license":"present"},"failed":[]}`; otherwise 503 with `"failed":["biometric",…]` |
+| Readiness checks | DB `select 1`; Valkey `PING`; biometric `/health` with `model.loaded=true` (2 s timeout); storage volume ≥ `HEALTH_DISK_MIN_FREE_PERCENT` (default 15% free, 05 §6); license artifact readable at `LICENSE_PATH` |
+| License ceiling | Per Lead ruling, PLAT-02 reports only `present`. Ed25519 VALID/GRACE/READ_ONLY and missing/invalid handling are PLAT-06 |
+| Internal biometric auth | `Authorization: Bearer $BIOMETRIC_SERVICE_TOKEN`, constant-time compare, 401 before any work. The token is required to start the service and never appears in logs |
+| `POST /v1/embed` | 401 without a valid token; 503 `{"error":"model_unavailable"}` until BIO-01 loads ONNX inference. No embedding is fabricated |
+| Biometric state | The service holds no DB or session state (ADR-002) and is never proxied by Caddy |
+
+Compose runner commands (`.env` needs non-empty `DB_PASSWORD` and
+`BIOMETRIC_SERVICE_TOKEN`):
+
+```bash
+docker compose config --quiet
+docker compose build
+docker compose up -d --wait db valkey
+docker compose run --rm app php artisan migrate --force        # framework tables only until PLAT-03
+docker compose up -d --wait
+docker compose exec app curl -fsS http://127.0.0.1:8000/health        # {"status":"ok","version":"1.0.0"}
+docker compose exec app curl -fsS http://biometric:9001/health       # status/model payload
+docker compose exec biometric sh -c 'curl -sS -o /dev/null -w "%{http_code}" -X POST -H "Authorization: Bearer $BIOMETRIC_SERVICE_TOKEN" http://127.0.0.1:9001/v1/embed'  # 503 model_unavailable
+docker compose exec app curl -fsS http://127.0.0.1:8000/health/ready # 503 until models + license, with failed list
+curl -kfsS --resolve tatap.sekolah.internal:443:127.0.0.1 https://tatap.sekolah.internal/health
+docker compose down -v
+```
+
+The internal CA is generated by Caddy; install it on kiosk tablets from
+`docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt ./root.crt`
+(full kiosk procedure: 05 §3.4).
+
+Known ceilings on this branch (no completion claim):
+
+- Readiness stays 503 with `biometric` failed until BIO-01 sets `model.loaded`,
+  and with `license` failed until a license artifact is uploaded (PLAT-06).
+  `/health` remains the Compose healthcheck per 05 §3.3 so `--wait` is not
+  deadlocked by not-yet-implemented dependencies.
+- `/v1/embed` returns `model_unavailable`; request parsing, inference, and the
+  QR fallback path belong to BIO-01/BIO-09. No attendance write exists yet.
+- Images build for the host architecture only; linux/amd64 proof requires CI.
+- Caddy's `portal.sekolah.domain.id` block is the documented example hostname;
+  Cloudflare Tunnel is deployment-specific (SPEC-07) and not part of this stack.
+
 
 ## Pinned toolchain
 
@@ -78,6 +137,8 @@ Caddy ingress.
 | Biometric base image | `rust:1.99.0-alpine3.22` / `alpine:3.22` | `services/biometric/Dockerfile` |
 | PostgreSQL | `pgvector/pgvector:pg16` | `docker-compose.yml` |
 | Valkey | `valkey/valkey:8-alpine` | `docker-compose.yml` |
+| Caddy | `caddy:2-alpine`, TLS internal, publishes `${CADDY_HTTPS_PORT:-443}` | `docker-compose.yml` |
+| App/biometric image tags | `tatap-app:${TATAP_APP_VERSION:-local}`, `tatap-biometric:${TATAP_APP_VERSION:-local}`; release sets the immutable tag | `docker-compose.yml` |
 | Node | 22.22.2 (`.nvmrc`, `package.json` `engines.node >=22.22.2`; strict-engine floor) | FE slice |
 | Vite / laravel-vite-plugin | 7.3.8 / 2.1.0 | FE `package-lock.json` |
 | React / Inertia | 19.3.1 / `@inertiajs/react` 2.3.29 | FE `package-lock.json` |
@@ -125,77 +186,22 @@ CI: `.github/workflows/frontend.yml` runs the same four checks on
 `feat/PLAT-01-FE-Shell` `699f47e` (exit 0; 7/7 tests), but that is not a
 substitute for the first green CI pipeline; no remote/runner exists yet.
 
-Compose topology and health smoke (always use a unique project name; this branch
-verified with `tatap-plat01-be`):
+Compose and runtime smoke (use an isolated project name to avoid cross-branch volumes/images):
 
 ```bash
-export COMPOSE_PROJECT_NAME=tatap-plat01-be   # or -p tatap-plat01-be per command
-docker compose config --quiet
-docker compose up -d --build --wait
-docker compose exec app curl -fsS http://127.0.0.1:8000/health          # {"status":"ok"}
-docker compose exec app curl -fsS http://127.0.0.1:8000/health/ready    # 200, components ok
-docker compose exec app curl -fsS http://biometric:9001/health          # {"status":"ok","service":"biometric"}
-docker compose stop biometric
-docker compose exec app curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/health/ready  # 503
-docker compose down -v
+./scripts/verify-local.sh
+DB_PASSWORD=<local-only> CADDY_HTTPS_PORT=8443 ./scripts/compose-smoke.sh
 ```
 
-`/health/ready` reports `database`, `valkey`, and `biometric`; it returns 503
-with `"status":"degraded"` and the failed component when a dependency is down.
-Biometric is checked only when `BIOMETRIC_URL` is set. Disk and license
-components are not implemented yet (PLAT-06/PLAT-09).
+The Compose topology has Caddy on `internal` + `edge`; only Caddy publishes `${CADDY_HTTPS_PORT:-443}`. App, worker, scheduler, biometric, PostgreSQL, and Valkey remain private. Caddy uses internal TLS. The smoke script builds images, waits for DB/Valkey, migrates framework tables, waits for all services, probes Caddy `/health`, and checks that only Caddy publishes and images match the host architecture.
 
-No service publishes a host port; the App HTTP port is reachable only inside the
-`internal` Docker network. There is no Caddy/TLS ingress in this local topology;
-PLAT-02 adds Caddy, worker, scheduler, and release images.
+Readiness checks DB, Valkey PING, biometric `/health` with `model.loaded=true`, storage free space >=15%, and readable license-artifact presence. It returns 200 only when every component is healthy, otherwise 503 plus failed component names. License cryptographic verification is PLAT-06. `/v1/embed` requires the internal bearer token and returns `model_unavailable` until BIO-01 supplies a licensed model.
 
-Docker networking constraint (verified locally 2026-12-03): a container that
-publishes a host port while attached only to an `internal: true` network is
-unreachable from the host (curl gets no connection). Caddy must therefore join
-`internal` (to reach `app:8000`) plus a non-internal `edge` bridge that carries
-the published 443. App, biometric, PostgreSQL, and Valkey stay internal-only.
+DevOps reproducibility tools: `.gitleaks.toml`, `scripts/scan-secrets.sh`, `scripts/verify-local.sh`, `scripts/compose-smoke.sh`, and backend CI workflow. CI asserts `Linux/x86_64`, builds linux/amd64, scans secrets, runs Compose smoke, and verifies runtime image architecture. The workflow is defined but has not run because no remote/runner exists.
 
-Reproducibility scripts:
+Observed local evidence from feat/PLAT-02-devops-repro on macOS arm64: verify-local exited 0; PHP 8 tests/22 assertions, Rust 4 tests, fmt/clippy and gitleaks passed. Compose smoke on feat/PLAT-02-runtime-boundaries @ 5a99502 exited 0 on linux/arm64: seven services healthy, Caddy TLS liveness passed, only Caddy published a port, readiness returned expected 503 for unloaded biometric model, low disk, and missing license, `/v1/embed` returned 401 without auth and 503 model_unavailable with auth, and portal `/kiosk/*` returned 404. These results are local arm64 evidence only, not linux/amd64 release evidence.
 
-```bash
-./scripts/verify-local.sh     # PHP tests, Rust fmt/clippy/test, Compose config, gitleaks
-./scripts/scan-secrets.sh     # pinned gitleaks v8.30.1 via Docker
-./scripts/compose-smoke.sh    # PLAT-02 topology: build, migrate, Caddy liveness, port/arch checks
-```
-
-`compose-smoke.sh` expects the PLAT-02 compose/Caddyfile and is not runnable on
-this PLAT-01-derived branch until that lands. Secrets never enter Git: `.env` is
-ignored and mode 600; CI runs gitleaks on every push/PR.
-
-Architecture evidence boundary: release gates (G-STACK, QA-01, DO-02) require
-`linux/amd64`. The developer host here is macOS arm64, so a local Compose run is
-developer feedback only. `.github/workflows/backend.yml` asserts
-`Linux/x86_64`, builds both images on `ubuntu-latest`, and verifies each runtime
-image's `Os/Architecture` matches the amd64 host. A workflow definition is not a
-green pipeline; no remote/runner exists yet.
-
-## DevOps reproducibility status (`feat/PLAT-02-devops-repro`)
-
-- [x] Secret scanning policy (`.gitleaks.toml`, pinned gitleaks v8.30.1) and `scripts/scan-secrets.sh`.
-- [x] `scripts/verify-local.sh` for PHP/Rust/Compose/secret checks with a host-arch warning.
-- [x] `scripts/compose-smoke.sh`: build, migrate, Caddy liveness, only-Caddy-published-port assertion, host-arch image assertion.
-- [x] Backend CI asserts `Linux/x86_64`, adds secret scan, and adds a compose-smoke job for linux/amd64 evidence.
-- [ ] Caddy/worker/scheduler Compose hardening and `/health/ready`: owned by `feat/PLAT-02-runtime-boundaries` (BackendPlatform), not duplicated here.
-- [ ] First green CI pipeline and real linux/amd64 image/compose evidence: no remote runner exists.
-
-Verified locally 2026-12-03 (macOS arm64, Docker 29.5.3 `linux/arm64`) against
-`feat/PLAT-02-runtime-boundaries` @ `5a99502` in a temporary worktree:
-
-```text
-scripts/verify-local.sh                  exit 0; PHP 8 tests/22 assertions, Rust 4 tests, fmt/clippy, gitleaks 0 leaks
-scripts/compose-smoke.sh (port 8443)     exit 0; 7 services healthy, images linux/arm64, Caddy liveness ok,
-                                         only caddy publishes, readiness 503 [biometric,disk,license], embed 401/503
-gitleaks history (normal clone)          44 commits scanned, 0 leaks
-```
-
-Host :443 is owned by Laravel Herd on this Mac, so local smoke used
-`CADDY_HTTPS_PORT=8443`; CI uses 443. These are arm64/local results only, not
-G-STACK/G-TLS/DO-02/DO-03 release evidence.
+Host :443 is owned by Laravel Herd on this Mac, so local smoke used `CADDY_HTTPS_PORT=8443`; CI uses 443. Isolate each worktree with its own `COMPOSE_PROJECT_NAME` and image tag to prevent volume/image collisions.
 
 ## PLAT-01 status
 
@@ -233,10 +239,50 @@ Not done / owned elsewhere (no completion claim):
 
 - [ ] First green CI pipeline and linux/amd64 proof: the workflows are defined but no remote or runner exists yet.
 - [ ] Playwright E2E harness (QA-00; frontend unit tests exist on the FE slice).
-- [ ] Release app/biometric images, Caddy ingress, worker/scheduler, migrations
-  on startup, internal service token, and readiness components for disk/license
-  (PLAT-02/06/09).
+- [ ] `/v1/embed` inference and the QR fallback/no-partial-write path (BIO-01/BIO-09).
 - [ ] Canonical schema, roles, permissions, and domain routes (PLAT-03/04 and
   domain tasks). The default Laravel migrations are framework scaffolding, not
   the TATAP schema.
 - [ ] Branch integration: FE source stays on `feat/PLAT-01-FE-Shell`; nothing is merged to `main`.
+
+## PLAT-02 status
+
+Implemented on `feat/PLAT-02-runtime-boundaries` (2026-12-03):
+
+- [x] Caddy ingress (TLS internal) publishing only `${CADDY_HTTPS_PORT:-443}`; app/worker/scheduler/biometric/db/valkey are `expose`-only. Caddy joins `internal` (app) and `edge` (published port); the other services stay on `internal: true`.
+- [x] `worker` (`queue:work high,default --tries=3 --timeout=90`) and `scheduler` (`schedule:work`) from the app image, sharing the `./storage` bind mount.
+- [x] `/health` liveness with release version and `/health/ready` dependency readiness (DB, Valkey, biometric model, disk, license) returning 503 with component names.
+- [x] Internal biometric boundary: `Authorization: Bearer $BIOMETRIC_SERVICE_TOKEN` (required at startup, constant-time compare, 401 before any work); `/v1/embed` fails closed with 503 `model_unavailable` until BIO-01.
+- [x] Migrations verified against pgvector PostgreSQL 16 (`php artisan migrate --force`); migrations stay an explicit release step (05 §3.7), not an entrypoint side effect.
+- [x] Storage runtime dirs tracked/created so the bind mount, worker, scheduler, Blade, logs, and `bootstrap/cache` work; app image installs the `redis` extension.
+- [x] Routes are controller-based, so `php artisan route:cache` works (verified).
+
+Verified on this branch (2026-12-03, macOS arm64 — **not** linux/amd64):
+
+```text
+php artisan test                         PASS 8 tests, 22 assertions
+php artisan route:list --path=health     GET|HEAD health, health/ready
+php artisan route:cache                  PASS
+cargo test --manifest-path ...           PASS 4 tests
+cargo fmt --check / clippy -D warnings   PASS
+docker compose config --quiet            OK (only caddy publishes 443)
+docker compose build                     tatap-app:beplat02, tatap-biometric:beplat02 (linux/arm64)
+docker compose up -d --wait              7 services running/healthy
+GET /health via Caddy TLS                {"status":"ok","version":"1.0.0"}
+GET /health/ready                        HTTP 503, failed ["biometric","disk","license"]
+POST /v1/embed without token             HTTP 401 {"error":"unauthorized"}
+POST /v1/embed with token                HTTP 503 {"error":"model_unavailable"}
+portal host /kiosk/*                     HTTP 404
+```
+
+Readiness is intentionally 503 in this environment: the biometric model is not
+loaded (BIO-01), no license artifact is uploaded (PLAT-06), and the Docker
+volume has <15% free space. The 200 path is covered by
+`tests/Feature/ReadinessTest.php` with faked dependencies; the biometric outage
+case (connection failure, only `biometric` failed) is covered there too.
+
+Local note: if a host service already owns `:443` (e.g. Laravel Herd on macOS),
+run the smoke with `CADDY_HTTPS_PORT=8443` and
+`curl -k --resolve tatap.sekolah.internal:8443:127.0.0.1`. When several
+worktrees share one Docker daemon, set `COMPOSE_PROJECT_NAME` and
+`TATAP_APP_VERSION` per branch to avoid volume/image collisions.
