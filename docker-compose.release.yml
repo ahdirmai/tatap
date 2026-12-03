@@ -1,0 +1,19 @@
+# Release overlay: pin images by digest, never mutable tags (05 §5.3).
+# Usage:
+#   TATAP_APP_IMAGE=registry.vendor.id/tatap-app@sha256:<digest> \
+#   TATAP_BIOMETRIC_IMAGE=registry.vendor.id/tatap-biometric@sha256:<digest> \
+#   docker compose -f docker-compose.yml -f docker-compose.release.yml pull
+#   ... -f docker-compose.release.yml up -d
+services:
+  app:
+    image: ${TATAP_APP_IMAGE:?set TATAP_APP_IMAGE to a digest-pinned image}
+    pull_policy: always
+  worker:
+    image: ${TATAP_APP_IMAGE:?}
+    pull_policy: always
+  scheduler:
+    image: ${TATAP_APP_IMAGE:?}
+    pull_policy: always
+  biometric:
+    image: ${TATAP_BIOMETRIC_IMAGE:?set TATAP_BIOMETRIC_IMAGE to a digest-pinned image}
+    pull_policy: always
