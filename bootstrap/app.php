@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
@@ -25,16 +26,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 }
 
                 try {
-                    $redis = config('database.redis.default');
-                    $address = sprintf('tcp://%s:%s', $redis['host'], $redis['port']);
-                    $socket = stream_socket_client($address, $errorCode, $errorMessage, 1);
-                    if ($socket === false) {
-                        throw new RuntimeException('Valkey connection failed');
-                    }
-                    fwrite($socket, "*1\r\n$4\r\nPING\r\n");
-                    $reply = fgets($socket);
-                    fclose($socket);
-                    $components['valkey'] = trim((string) $reply) === '+PONG' ? 'ok' : 'failed';
+                    Cache::store('readiness')->put('readiness', 'ok', 5);
+                    $components['valkey'] = Cache::store('readiness')->get('readiness') === 'ok'
+                        ? 'ok'
+                        : 'failed';
                 } catch (Throwable) {
                     $components['valkey'] = 'failed';
                 }
@@ -44,7 +39,8 @@ return Application::configure(basePath: dirname(__DIR__))
                     $components['biometric'] = 'ok';
                 } else {
                     try {
-                        $response = Http::timeout(2)->get(rtrim($biometricUrl, '/').'/health');
+                        $response = Http::timeout((int) config('tatap.biometric.timeout', 2))
+                            ->get(rtrim($biometricUrl, '/').'/health');
                         $components['biometric'] = $response->successful() ? 'ok' : 'failed';
                     } catch (Throwable) {
                         $components['biometric'] = 'failed';

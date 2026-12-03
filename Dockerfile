@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 FROM dunglas/frankenphp:1.14.1-php8.4.28-bookworm
 
-RUN install-php-extensions bcmath intl opcache pcntl pdo_pgsql zip \
+RUN install-php-extensions bcmath intl opcache pcntl pdo_pgsql redis zip \
     && apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
