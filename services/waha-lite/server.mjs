@@ -126,9 +126,12 @@ async function start() {
     });
 
     sock.ev.on('messages.update', async (updates) => {
+      const ACK_NAMES = { 0: 'FAILED', 1: 'PENDING', 2: 'SERVER_ACK', 3: 'DELIVERED', 4: 'READ', 5: 'PLAYED' };
       for (const item of updates) {
-        const ackName = item.update?.status;
-        if (!item.key?.id || ackName === undefined) continue;
+        const rawStatus = item.update?.status;
+        const ackName =
+          typeof rawStatus === 'number' ? ACK_NAMES[rawStatus] ?? null : rawStatus;
+        if (!item.key?.id || ackName === undefined || ackName === null) continue;
         await notify({
           event: 'message.ack',
           event_id: `${item.key.id}:${ackName}`,
