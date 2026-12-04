@@ -308,7 +308,9 @@ export function StateView({
             </span>
           ) : null}
           {state.paired ? (
-            <span className="kiosk-chip kiosk-chip-neutral">Mesin belum diperiksa</span>
+            <span className="kiosk-chip kiosk-chip-neutral">
+              {cameraReady ? 'Kamera siap' : 'Kamera nonaktif'}
+            </span>
           ) : (
             <span className="kiosk-chip kiosk-chip-warning">Belum dipasangkan</span>
           )}
@@ -364,6 +366,13 @@ export function StateView({
             <div className="kiosk-stage-copy" aria-live="polite">
               <StageHint state={state} />
               {!state.paired && pairing ? <PairingForm {...pairing} /> : null}
+            </div>
+          ) : null}
+          {state.phase === 'PROCESSING' && state.result === null ? (
+            <div className="kiosk-processing" role="status" aria-live="assertive">
+              <span className="kiosk-spinner" aria-hidden="true" />
+              <p className="text-2xl font-bold text-white">Memindai wajah…</p>
+              <p className="mt-1 text-sm text-slate-200">Mencocokkan dengan data sekolah</p>
             </div>
           ) : null}
           {state.result ? <ResultCard result={state.result} /> : null}

@@ -73,6 +73,14 @@ const browserSpeech = (text: string): void => {
   }
 }
 
+const PROCESSING_MIN_VISIBLE_MS = 750
+const waitForMinimumProcessing = async (startedAt: number): Promise<void> => {
+  const remaining = PROCESSING_MIN_VISIBLE_MS - (performance.now() - startedAt)
+  if (remaining > 0) {
+    await new Promise((resolve) => window.setTimeout(resolve, remaining))
+  }
+}
+
 const queueStatsAction = (stats: QueueStats) =>
   ({ type: 'queue_stats', count: stats.total, expiredCount: stats.expired, limit: QUEUE_LIMIT }) as const
 
@@ -336,6 +344,7 @@ export function KioskApp({ queue, paired, transport, speak = browserSpeech }: Ki
     const video = videoRef.current
     if (!stateRef.current.paired || video === null || !cameraReady) return
     dispatch({ type: 'camera', phase: 'PROCESSING' })
+    const startedAt = performance.now()
 
     let crop: string
     try {
@@ -356,6 +365,7 @@ export function KioskApp({ queue, paired, transport, speak = browserSpeech }: Ki
     const clientTimestamp = new Date().toISOString()
 
     if (stateRef.current.offline || transportRef.current === undefined) {
+      await waitForMinimumProcessing(startedAt)
       await enqueueProvisional(crop, direction, clientTimestamp)
       return
     }
@@ -368,9 +378,11 @@ export function KioskApp({ queue, paired, transport, speak = browserSpeech }: Ki
         clientTimestamp,
       })
       const result = toPublicResult(response, direction)
+      await waitForMinimumProcessing(startedAt)
       dispatch({ type: 'result', result })
       speak(ttsForResult(result) ?? '')
     } catch (error) {
+      await waitForMinimumProcessing(startedAt)
       if (error instanceof KioskHttpError) {
         if (error.status === 401 || error.status === 403) {
           forgetCredentials()
