@@ -41,9 +41,9 @@
 
 **Deliverable:** Versioned model inventory with source, license, checksum, expected input/output dimensions, and release gate.
 
-- [ ] Verify YuNet MIT and SFace Apache-2.0 notices for the exact distributed weights. Record source URLs, checksums, and required notices.
-- [ ] Pin `face_detection_yunet_2023mar.onnx`, `face_recognition_sface_2021dec.onnx`, and the approved PAD artifact. Do not use InsightFace non-commercial weights.
-- [ ] Define `model_version = sface-2021dec` and a compatible manifest for detection, recognition, and PAD. Reject mixed/incompatible embedding versions.
+- [x] Verify YuNet MIT and SFace Apache-2.0 notices for the exact distributed weights. Record source URLs, checksums, and required notices.
+- [x] Pin `face_detection_yunet_2023mar.onnx`, `face_recognition_sface_2021dec.onnx`, and the approved PAD artifact. Do not use InsightFace non-commercial weights.
+- [x] Define `model_version = sface-2021dec` and a compatible manifest for detection, recognition, and PAD. Reject mixed/incompatible embedding versions.
 - [ ] Verify model load on the target linux/amd64 image and N100 reference host. Missing, invalid, or unsupported weights make `/health/ready` return 503.
 - [ ] Keep source, license, and checksum in the release inventory; do not check private or unlicensed model assets into source control.
 
@@ -62,7 +62,7 @@
 **Deliverable:** Internal Axum service with `/v1/embed` and `/health`.
 
 - [ ] Start the service on the private Docker network only; require the service token on inference requests.
-- [ ] Accept the specified crop format, validate content type, dimensions, byte size, and decode errors before inference.
+- [x] Accept the specified crop format, validate content type, dimensions, byte size, and decode errors before inference.
 - [ ] Return a stable response containing embedding[128], quality score, spoof score, model version, and landmarks; do not return file paths or sensitive stack traces.
 - [ ] Do not connect the Rust service to PostgreSQL/Valkey and do not store session or request payloads.
 - [ ] Set bounded request timeout and concurrency from the reference config; expose safe model health and version only.
@@ -82,9 +82,9 @@
 **Deliverable:** Decode, detection, alignment, embedding, quality, and PAD pipeline with explicit error outcomes.
 
 - [ ] Decode JPEG 256x256 crop, run YuNet detection, and return no-face/multi-face outcomes without producing a match.
-- [ ] Use YuNet's 5 landmarks to align to SFace's 112x112 input. Do not trust a client-supplied alignment or embedding.
-- [ ] Compute a 128-d embedding and quality score for the exact `model_version`.
-- [ ] Run server-side PAD before Laravel may record a successful match. Missing PAD or invalid PAD output is a safe failure, not a bypass.
+- [x] Use YuNet's 5 landmarks to align to SFace's 112x112 input. Do not trust a client-supplied alignment or embedding.
+- [x] Compute a 128-d embedding and quality score for the exact `model_version`.
+- [x] Run server-side PAD before Laravel may record a successful match. Missing PAD or invalid PAD output is a safe failure, not a bypass.
 - [ ] Return typed outcomes for decode error, no face, multi-face, low quality, spoof suspect, and service unavailable.
 - [ ] Keep inference CPU threads and semaphore within the values in 05 §8.
 
@@ -102,13 +102,13 @@
 
 **Deliverable:** Laravel-owned exact top-2 match, decision mapping, idempotency, and state transition.
 
-- [ ] Compare only active embeddings with the request's current `model_version`; group by user and retain the best embedding per user; return top two candidates only to the backend decision logic.
-- [ ] Use exact cosine search (`ORDER BY embedding <=> $1`) for the current 2,500-student gallery. Do not add HNSW.
-- [ ] Read calibrated threshold/margin from the approved settings contract. Start with 0.450/0.060 only as placeholders; do not treat them as benchmark results.
-- [ ] Decide `MATCH` only when top-1 meets threshold and top-1 minus top-2 meets margin. If top-1 meets threshold but margin is below 0.060, return `AMBIGUOUS`, do not write attendance, and request staff/QR confirmation.
-- [ ] Map below-threshold to `NO_MATCH`; PAD failure to `SPOOF_SUSPECT`; duplicate `client_event_id` to the prior event result without a second write.
-- [ ] In one transaction write `gate_events` and update `attendance_days` only for accepted results. Rejected/ambiguous outcomes must follow the approved gate-rejection audit schema from PLAT-00.
-- [ ] Return the public kiosk response only for a valid match; never expose candidate names for ambiguous/no-match/spoof.
+- [x] Compare only active embeddings with the request's current `model_version`; group by user and retain the best embedding per user; return top two candidates only to the backend decision logic.
+- [x] Use exact cosine search (`ORDER BY embedding <=> $1`) for the current 2,500-student gallery. Do not add HNSW.
+- [x] Read calibrated threshold/margin from the approved settings contract. Start with 0.450/0.060 only as placeholders; do not treat them as benchmark results.
+- [x] Decide `MATCH` only when top-1 meets threshold and top-1 minus top-2 meets margin. If top-1 meets threshold but margin is below 0.060, return `AMBIGUOUS`, do not write attendance, and request staff/QR confirmation.
+- [x] Map below-threshold to `NO_MATCH`; PAD failure to `SPOOF_SUSPECT`; duplicate `client_event_id` to the prior event result without a second write.
+- [x] In one transaction write `gate_events` and update `attendance_days` only for accepted results. Rejected/ambiguous outcomes must follow the approved gate-rejection audit schema from PLAT-00.
+- [x] Return the public kiosk response only for a valid match; never expose candidate names for ambiguous/no-match/spoof.
 
 **Acceptance:** ACC-01 meets FAR <=0.1% at FRR <=5% on the 2,500-identity gallery, or the CEO/PO records the approved claim/license decision. PERF-01 latency targets pass on N100.
 
@@ -125,10 +125,10 @@
 **Deliverable:** `/kiosk/config`, `/kiosk/verify-face`, `/kiosk/verify-qr`, `/kiosk/sync-batch`, and `/kiosk/passes/validate` behind device token + HMAC.
 
 - [ ] Validate device active state, token, device ID, timestamp window, HMAC-SHA256 over raw body, and rate limits before parsing sensitive input or calling the model.
-- [ ] Keep kiosk endpoints independent of Laravel session/CSRF. Keep non-kiosk web routes on session + CSRF.
+- [x] Keep kiosk endpoints independent of Laravel session/CSRF. Keep non-kiosk web routes on session + CSRF.
 - [ ] Enforce 10 rps/device, verify-face 5 rps/device, 429 with `Retry-After`, and stable error envelope/request ID.
 - [ ] `sync-batch` accepts FACE events only, max 100 items and 8 MB total; returns per-item ACCEPTED/DUPLICATE/CONFLICT with reason.
-- [ ] Verify pass tokens by hash and checkpoint; reject expired/used/out-of-order requests according to AC-12.1–12.3.
+- [x] Verify pass tokens by hash and checkpoint; reject expired/used/out-of-order requests according to AC-12.1–12.3.
 - [ ] Add request IDs and audit correlation without logging face crop, embedding, TOTP secret, or HMAC secret.
 
 **Acceptance:** SEC-01 rejects missing token, bad signature, stale timestamp, inactive device, and wrong device ID before inference. SEC-05 proves kiosk API is not reachable through the public tunnel.
@@ -145,8 +145,8 @@
 
 **Deliverable:** Student card receives only a short-lived current QR payload. TOTP secret remains server-side.
 
-- [ ] Implement the approved authenticated QR issuance route; return the current `user_uuid`, OTP, step, server time, and payload expiry without returning TOTP secret.
-- [ ] Use 10-second TOTP steps, zero-step tolerance, reject older than 12 seconds, and atomically reserve replay key in Valkey for 20 seconds.
+- [x] Implement the approved authenticated QR issuance route; return the current `user_uuid`, OTP, step, server time, and payload expiry without returning TOTP secret.
+- [x] Use 10-second TOTP steps, zero-step tolerance, reject older than 12 seconds, and atomically reserve replay key in Valkey for 20 seconds.
 - [ ] Return `QR_EXPIRED` for stale payload and `QR_REPLAY` for reused step. Deny when replay cache is unavailable.
 - [ ] Keep kiosk offline QR verification disabled. Online QR path uses the same server rules as the student card.
 - [ ] Document clock behavior and UI countdown source using server time.
@@ -166,10 +166,10 @@
 **Deliverable:** Separate `/kiosk` entry and bundle with camera, face capture, QR fallback, and honest result states.
 
 - [ ] Serve kiosk at HTTPS in secure context with its own bundle and service worker. It must not depend on the Inertia session.
-- [ ] Implement camera capture with a stable face bounding box, client liveness cue for UX, 256x256 crop with margin, JPEG <=40 KB, UUID `client_event_id`, and client timestamp.
-- [ ] Follow the screen state machine K1-K7: ready, searching, too far/near, multi-face, liveness warning, processing, match, no-match, ambiguous, spoof, duplicate, error, QR fallback, direction IN/OUT.
+- [x] Implement camera capture with a stable face bounding box, client liveness cue for UX, 256x256 crop with margin, JPEG <=40 KB, UUID `client_event_id`, and client timestamp.
+- [x] Follow the screen state machine K1-K7: ready, searching, too far/near, multi-face, liveness warning, processing, match, no-match, ambiguous, spoof, duplicate, error, QR fallback, direction IN/OUT.
 - [ ] Keep kiosk full screen/landscape, no page scroll, 64px touch targets, obvious IN/OUT direction, operator fallback, visible error codes, reduced motion support, and local TTS with non-blocking audio fallback.
-- [ ] Never show a candidate identity for ambiguous, spoof, or no-match. On offline, show only provisional status and queue number, not name/class/photo.
+- [x] Never show a candidate identity for ambiguous, spoof, or no-match. On offline, show only provisional status and queue number, not name/class/photo.
 - [ ] Provide hardware/HTTPS/engine diagnostic panel read-only to authorized operators.
 
 **Acceptance:** UX-01 kiosk training <=1 minute with 0 critical errors; UX-02 hides identity for AMBIGUOUS/SPOOF; A11Y-01 passes; camera works only on HTTPS.
@@ -208,10 +208,10 @@
 
 **Deliverable:** Bounded IndexedDB queue for kiosk FACE events only, with server-authoritative matching after reconnection.
 
-- [ ] Queue only crop bytes, direction, `client_event_id`, and client timestamp; do not cache student list, embeddings, QR secrets, names, classes, or final status.
+- [x] Queue only crop bytes, direction, `client_event_id`, and client timestamp; do not cache student list, embeddings, QR secrets, names, classes, or final status.
 - [ ] Enforce maximum 500 items and 24-hour TTL; show queue-full behavior and expired-event handling. Add OFFLINE-04 to 08 for cap/TTL before release.
 - [ ] When offline, accept capture and show `OFFLINE_QUEUED`/provisional with queue number. Disable QR. Do not perform local matching or announce a student name.
-- [ ] When online, send ordered batches <=100 events and <=8 MB; handle ACCEPTED, DUPLICATE, CONFLICT, timeout, partial success, and retry without changing event IDs.
+- [x] When online, send ordered batches <=100 events and <=8 MB; handle ACCEPTED, DUPLICATE, CONFLICT, timeout, partial success, and retry without changing event IDs.
 - [ ] Delete crop after successful sync; on rejected/expired event, follow the approved retention and review behavior. Prevent deletion before the server acknowledges final result.
 - [ ] Encrypt kiosk device storage at OS level and require tablet PIN/full-disk encryption per ADR-006; document operator recovery if a device is lost.
 - [ ] Prove the PWA service worker cannot read kiosk IndexedDB and does not create its own offline attendance queue.
@@ -267,8 +267,8 @@
 - [ ] BIO-01 model provenance/licenses and checksums are approved.
 - [ ] BIO-02/03 service contract works and fails safely without weights/PAD.
 - [ ] BIO-04 exact match and state writes pass accuracy/performance gates.
-- [ ] BIO-05 device auth is verified before inference.
-- [ ] BIO-06 QR issuance never exposes TOTP secret and replay is rejected.
+- [x] BIO-05 device auth is verified before inference.
+- [x] BIO-06 QR issuance never exposes TOTP secret and replay is rejected.
 - [ ] BIO-07 K1-K7 work with camera/QR/error/accessibility states.
 - [ ] BIO-08 PERF/ACC/PAD reports are measured on the reference host.
 - [ ] BIO-09 offline queue cap, TTL, and reconciliation pass; no offline local match.

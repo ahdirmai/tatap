@@ -74,10 +74,10 @@ All tasks inherit `00_MASTER_ROADMAP.md` §Global Constraints. Platform-specific
 **Source boundaries:** If no source repo exists, use Laravel conventional locations for the app, routes, migrations, and tests; `resources/js/` for the Inertia app; a separate `services/biometric/` Rust crate; and root-level Compose/deployment files consistent with 05. If an existing repository is supplied, document and use its actual layout instead of creating parallel folders.
 
 - [ ] Record the repository URL/root, source paths, owners, protected branches, local setup, and test commands in the repository's developer guide.
-- [ ] Pin PHP/Laravel, Rust, Node-compatible frontend toolchain, Composer/npm lockfiles, Rust dependencies, and container base images. Derive Node version from the selected Vite 7 package constraints; do not guess.
+- [x] Pin PHP/Laravel, Rust, Node-compatible frontend toolchain, Composer/npm lockfiles, Rust dependencies, and container base images. Derive Node version from the selected Vite 7 package constraints; do not guess.
 - [ ] Establish commands for Laravel tests, Rust tests, frontend build/typecheck, and Playwright E2E. Add them to CI and document exact invocation.
-- [ ] Configure CI for the required `linux/amd64` runtime even when developers use arm64. Run formatting/lint/type checks and unit tests without requiring production credentials.
-- [ ] Add `.env.example` with names only, secret scanning, and a rule that secrets never enter source control or built images.
+- [x] Configure CI for the required `linux/amd64` runtime even when developers use arm64. Run formatting/lint/type checks and unit tests without requiring production credentials.
+- [x] Add `.env.example` with names only, secret scanning, and a rule that secrets never enter source control or built images.
 - [ ] Create a dependency map so feature work can be assigned without overlapping migrations or API contracts.
 
 **Acceptance:** A clean clone builds the Laravel app, Rust service, and frontend; CI runs the same commands; the documented tree matches the actual repository. No production service is publicly exposed by the local Compose stack.
@@ -98,9 +98,9 @@ All tasks inherit `00_MASTER_ROADMAP.md` §Global Constraints. Platform-specific
 - [ ] Add PostgreSQL 16 + pgvector 0.8 and Valkey 8 with persistent volumes and health checks.
 - [ ] Add application worker and scheduler services using the application image; pin all image tags for release builds.
 - [ ] Add the internal service token for Laravel-to-biometric requests. Biometric exposes only `/v1/embed` and `/health` internally; it does not write to PostgreSQL or keep session state.
-- [ ] Keep PostgreSQL, Valkey, app, biometric, and WAHA ports unbound to host/LAN. Caddy is the only browser ingress.
-- [ ] Implement `/health` liveness and `/health/ready` dependency checks. Return 503 plus failed component identifiers when DB, Valkey, biometric model, disk, or license is unhealthy.
-- [ ] Add timeout/error handling so a biometric outage produces the documented QR fallback and never a partial attendance write.
+- [x] Keep PostgreSQL, Valkey, app, biometric, and WAHA ports unbound to host/LAN. Caddy is the only browser ingress.
+- [x] Implement `/health` liveness and `/health/ready` dependency checks. Return 503 plus failed component identifiers when DB, Valkey, biometric model, disk, or license is unhealthy.
+- [x] Add timeout/error handling so a biometric outage produces the documented QR fallback and never a partial attendance write.
 
 **Acceptance:** Compose starts from clean volumes, migrations can run, internal health checks pass, and a deliberately stopped biometric service makes readiness return 503 while attendance writes fail safely.
 
@@ -116,10 +116,10 @@ All tasks inherit `00_MASTER_ROADMAP.md` §Global Constraints. Platform-specific
 
 **Deliverable:** Versioned PostgreSQL migrations matching approved 03 schema, including `vector(128)`, foreign keys, uniqueness, indexes, and retention-required fields.
 
-- [ ] Translate 03 §2 table order into migrations; preserve the required `gate_passes` before `gate_events` order.
-- [ ] Create the pgvector column with raw SQL and test the installed extension/version on the target PostgreSQL image.
-- [ ] Seed the 10 canonical roles and role permissions exactly from 03 §2.1. Keep permission assignments in one source of truth.
-- [ ] Add database constraints for `identity_number`, session `(schedule_id, session_date)`, active consent, device pairing, outbox dedupe, and provider webhook idempotency.
+- [x] Translate 03 §2 table order into migrations; preserve the required `gate_passes` before `gate_events` order.
+- [x] Create the pgvector column with raw SQL and test the installed extension/version on the target PostgreSQL image.
+- [x] Seed the 10 canonical roles and role permissions exactly from 03 §2.1. Keep permission assignments in one source of truth.
+- [x] Add database constraints for `identity_number`, session `(schedule_id, session_date)`, active consent, device pairing, outbox dedupe, and provider webhook idempotency.
 - [ ] Add only schema changes approved by PLAT-00. For every new import/review/license/DSR table or field, update 03 and its migration in the same task.
 - [ ] Add expand/migrate/contract instructions for future schema changes; do not drop data in the same release that stops writing it.
 - [ ] Test fresh install and upgrade from the previous release schema. Test migration rollback where safe and document irreversible migrations.
@@ -138,11 +138,11 @@ All tasks inherit `00_MASTER_ROADMAP.md` §Global Constraints. Platform-specific
 
 **Deliverable:** Session-based app authentication and permission policies for all 10 roles, including safe multi-role union and record-level scope.
 
-- [ ] Implement login/logout and session lifecycle using the approved identity contract from PLAT-00. Keep session cookie, CSRF, password hashing, rate limits, and inactive-account rejection server-side.
-- [ ] Resolve parent user identity and Magic Link-only access without creating an undocumented password login.
-- [ ] Resolve `master.view` vs `master.manage` and role/screen gaps from PLAT-00. Enforce decisions in server policy and navigation data.
-- [ ] Implement permission checks by canonical name from 03 §2.1. Do not infer permission from role labels in frontend code.
-- [ ] Apply row-level filters from 11 §3: teacher schedules/classes, homeroom roster, student self, guardian token-scoped child, and vendor support window.
+- [x] Implement login/logout and session lifecycle using the approved identity contract from PLAT-00. Keep session cookie, CSRF, password hashing, rate limits, and inactive-account rejection server-side.
+- [x] Resolve parent user identity and Magic Link-only access without creating an undocumented password login.
+- [x] Resolve `master.view` vs `master.manage` and role/screen gaps from PLAT-00. Enforce decisions in server policy and navigation data.
+- [x] Implement permission checks by canonical name from 03 §2.1. Do not infer permission from role labels in frontend code.
+- [x] Apply row-level filters from 11 §3: teacher schedules/classes, homeroom roster, student self, guardian token-scoped child, and vendor support window.
 - [ ] Enforce CSRF on web/Inertia mutations, output escaping, validation at API boundaries, upload MIME/signature checks, and rate limits from 03 §4.1.
 - [ ] Return a stable 401/403 contract without leaking whether a protected record exists.
 
@@ -160,10 +160,10 @@ All tasks inherit `00_MASTER_ROADMAP.md` §Global Constraints. Platform-specific
 
 **Deliverable:** Six-step setup wizard and persistent school settings used by the attendance state machine.
 
-- [ ] Store one school record per installation; enforce unique NPSN and validate required fields.
+- [x] Store one school record per installation; enforce unique NPSN and validate required fields.
 - [ ] Implement setup steps for license, school identity, timezone/gate hours, optional import, optional face enrollment, and completion. Save each step without losing prior inputs.
-- [ ] Validate `Asia/Jakarta` default and store event timestamps as `timestamptz`; use school-local date only for attendance calculations.
-- [ ] Validate gate-open, late-after, dismissal, geofence coordinates, school name, logo, and accent color using 01/03 constraints.
+- [x] Validate `Asia/Jakarta` default and store event timestamps as `timestamptz`; use school-local date only for attendance calculations.
+- [x] Validate gate-open, late-after, dismissal, geofence coordinates, school name, logo, and accent color using 01/03 constraints.
 - [ ] Feed saved gate hours and school timezone to kiosk config and daily state jobs.
 - [ ] Add an explicit setup QA test to 08 during PLAT-00 follow-up, then test invalid/duplicate NPSN, upload failure, skip-import/enrollment, and successful completion.
 
@@ -181,10 +181,10 @@ All tasks inherit `00_MASTER_ROADMAP.md` §Global Constraints. Platform-specific
 
 **Deliverable:** Offline Ed25519 verification, 2-of-3 hardware fingerprint, 14-day grace, monotonic rollback protection, and read-only fallback.
 
-- [ ] Define the signed license payload and canonical Ed25519 verification behavior. The private signing key never ships in the school image.
+- [x] Define the signed license payload and canonical Ed25519 verification behavior. The private signing key never ships in the school image.
 - [ ] Build fingerprint from the approved 2-of-3 components (`product_uuid`, `machine-id`, disk serial); document missing/duplicated component behavior on VPS.
-- [ ] Persist last-seen and grace state according to the schema decision in PLAT-00. Reject clock rollback beyond the 24-hour tolerance without extending validity.
-- [ ] On mismatch/expiry, show the 14-day grace state and then read-only mode. Keep kiosk attendance reads/writes available only as explicitly allowed by 01 AC-04.2; lock configuration and other write actions.
+- [x] Persist last-seen and grace state according to the schema decision in PLAT-00. Reject clock rollback beyond the 24-hour tolerance without extending validity.
+- [x] On mismatch/expiry, show the 14-day grace state and then read-only mode. Keep kiosk attendance reads/writes available only as explicitly allowed by 01 AC-04.2; lock configuration and other write actions.
 - [ ] Add operator/vendor activation, copy fingerprint, replacement-host reissue, and restore-after-hardware-change SOP.
 - [ ] Record license events in audit logs without storing private key or full sensitive token payloads.
 
@@ -202,12 +202,12 @@ All tasks inherit `00_MASTER_ROADMAP.md` §Global Constraints. Platform-specific
 
 **Deliverable:** Auditable consent and data lifecycle services used by enrollment, WA notifications, corrections, and parent data requests.
 
-- [ ] Implement a single audit writer with actor, action, entity, before/after JSON, IP/user-agent where available, and timestamp. Store non-field reasons such as duplicate deactivation in the existing JSON contract approved in PLAT-00.
-- [ ] Model consent subject and grantor: student is subject; guardian or authorized operator is grantor. Record grant/revoke time and type.
-- [ ] On BIOMETRIC revoke, transactionally deactivate/delete active face embeddings and samples according to 03 §6; block future enrollment.
+- [x] Implement a single audit writer with actor, action, entity, before/after JSON, IP/user-agent where available, and timestamp. Store non-field reasons such as duplicate deactivation in the existing JSON contract approved in PLAT-00.
+- [x] Model consent subject and grantor: student is subject; guardian or authorized operator is grantor. Record grant/revoke time and type.
+- [x] On BIOMETRIC revoke, transactionally deactivate/delete active face embeddings and samples according to 03 §6; block future enrollment.
 - [ ] On WA_NOTIFICATION revoke, suppress new notifications and cancel/mark pending outbox work according to the resolved outbox contract.
 - [ ] Implement retention jobs for capture photos (30 days), embedding lifecycle, audit (2 years), outbox (90 days), webhook payloads (30 days), attendance archive (5 academic years), and backups (90 days). Document the mechanism for graduation/consent events.
-- [ ] Implement the US-20 data-subject request path: `EXPORT` recorded in `data_subject_requests`, verified against the child session, audited, no processing SLA; `DELETE` recorded/acknowledged only, with no deletion of attendance/audit until legal sign-off (03 §2/§6, 13 D-01).
+- [x] Implement the US-20 data-subject request path: `EXPORT` recorded in `data_subject_requests`, verified against the child session, audited, no processing SLA; `DELETE` recorded/acknowledged only, with no deletion of attendance/audit until legal sign-off (03 §2/§6, 13 D-01).
 - [ ] Never log face crops, embeddings, Magic Link tokens, TOTP secrets, device keys, or WA access keys.
 
 **Acceptance:** PRIV-01..03 and CORR-01/02 pass. Consent revocation affects embeddings and WA as specified; retention jobs preserve auditability while removing expired sensitive payloads.
@@ -224,11 +224,11 @@ All tasks inherit `00_MASTER_ROADMAP.md` §Global Constraints. Platform-specific
 
 **Deliverable:** One-time pairing and private device credentials that authenticate kiosk API calls without a browser session.
 
-- [ ] Generate a random one-time pairing code, store only its hash, enforce 10-minute TTL and single use in Valkey, and atomically exchange it for device ID/token/secret.
-- [ ] Store a recoverable HMAC key only encrypted at rest using the PLAT-00-approved method. Display it once to the paired kiosk; never return it again from admin APIs.
-- [ ] Verify `Authorization: Bearer`, device ID, timestamp, HMAC-SHA256 over `timestamp + "." + raw_body`, and ±60-second tolerance before parsing or running inference.
+- [x] Generate a random one-time pairing code, store only its hash, enforce 10-minute TTL and single use in Valkey, and atomically exchange it for device ID/token/secret.
+- [x] Store a recoverable HMAC key only encrypted at rest using the PLAT-00-approved method. Display it once to the paired kiosk; never return it again from admin APIs.
+- [x] Verify `Authorization: Bearer`, device ID, timestamp, HMAC-SHA256 over `timestamp + "." + raw_body`, and ±60-second tolerance before parsing or running inference.
 - [ ] Rate-limit each device to 10 rps and face verify to 5 rps/device; return 429 with `Retry-After`.
-- [ ] Revoke and rotate device credentials; reject the old token immediately and keep an audit record. Add SEC-06 pairing-expiry/reuse/revocation coverage to 08 before release.
+- [x] Revoke and rotate device credentials; reject the old token immediately and keep an audit record. Add SEC-06 pairing-expiry/reuse/revocation coverage to 08 before release.
 - [ ] Keep biometric and pairing endpoints inaccessible through Cloudflare Tunnel; expose only internal network services and Caddy browser ingress.
 
 **Acceptance:** SEC-01 and SEC-05 pass; invalid auth produces no inference or writes; replayed pairing codes fail; rotation invalidates old credentials.
@@ -245,8 +245,8 @@ All tasks inherit `00_MASTER_ROADMAP.md` §Global Constraints. Platform-specific
 
 **Deliverable:** Accurate readiness/health contracts, role-gated operations surfaces, and alert signals for the on-prem installation.
 
-- [ ] Implement `/health` liveness and `/health/ready` dependency status, including DB, Valkey, biometric model, disk, and license.
-- [ ] Make readiness return 503 with failed component names when a mandatory component is down. Do not disclose secrets or PII in health payloads.
+- [x] Implement `/health` liveness and `/health/ready` dependency status, including DB, Valkey, biometric model, disk, and license.
+- [x] Make readiness return 503 with failed component names when a mandatory component is down. Do not disclose secrets or PII in health payloads.
 - [ ] Implement application JSON logs with 14-day rotation, correlation/request IDs, redaction of sensitive data, and queue status metrics.
 - [ ] Implement T9 audit filters/export using `audit.view`; T10 summary using `dashboard.operational`; gate enrollment coverage behind `enrollment.manage`/`enrollment.view`; gate WA templates/outbox behind `notification.manage`.
 - [ ] Configure alerts for health failure, verification latency, queue depth, disk, backup age, license expiry, kiosk heartbeat, WAHA session, outbox age, and 5xx thresholds from 05 §6.

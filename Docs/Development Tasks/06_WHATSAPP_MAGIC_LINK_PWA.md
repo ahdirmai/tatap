@@ -45,7 +45,7 @@
 - [x] Resolve `FAILED` vs `DEAD` terminal status in 03: `FAILED` is the only terminal state after exactly 3 retries; no `DEAD` (03 §4.1). Keep no-duplicate delivery per 01 AC-15.3.
 - [x] Define the fallback trigger: only configured Cloud API + WAHA `PROVIDER_UNAVAILABLE`/`WAHA_SESSION_DOWN`/401/503 after 3 attempts + approved template/opt-in; 4xx template/opt-in/rate-limit never triggers it (03 §4.1).
 - [ ] Define template handling per provider: WAHA text template vs Cloud API approved template, language, category, opt-in, variables, and provider template ID.
-- [ ] Define one idempotency key from attendance event + recipient + template so retries and provider changes cannot duplicate a parent notice.
+- [x] Define one idempotency key from attendance event + recipient + template so retries and provider changes cannot duplicate a parent notice.
 - [ ] Add a Cloud API fallback test to 08 because WA-01..05 currently exercise WAHA only. No fallback is considered complete until provider rejection, opt-in, retry, and dedupe are tested.
 - [ ] Record the unofficial WAHA ToS/ban risk and operational owner. Restrict messages to attendance, leave, and approved discipline/document events.
 
@@ -65,8 +65,8 @@
 
 - [ ] Enqueue notifications only after the parent/recipient mapping and `WA_NOTIFICATION` consent rules pass.
 - [ ] Persist recipient, template ID/code, payload, provider, attempts, scheduled time, and dedupe key in the approved schema. Minimize and redact payload after retention expiry.
-- [ ] Implement WAHA delivery over private `WA_GATEWAY_URL` with `X-Api-Key`; never put API key in response, frontend bundle, or logs.
-- [ ] Implement the official Cloud API adapter using configured API URL, phone number ID, access token, and approved template. Keep secrets server-side.
+- [x] Implement WAHA delivery over private `WA_GATEWAY_URL` with `X-Api-Key`; never put API key in response, frontend bundle, or logs.
+- [x] Implement the official Cloud API adapter using configured API URL, phone number ID, access token, and approved template. Keep secrets server-side.
 - [ ] Apply exactly three retries, backoff and terminal state from COM-01; record error class without storing sensitive message contents in logs.
 - [ ] Keep provider status and message ID for support diagnostics. Enforce p95 delivery <10 seconds for the WA-01 measurement window.
 
@@ -84,12 +84,12 @@
 
 **Deliverable:** `/api/v1/webhooks/wa` handler for WAHA and Cloud API events.
 
-- [ ] Read raw request bytes, verify `X-Webhook-Hmac-Algorithm: sha512` and `X-Webhook-Hmac` using the provider-specific secret, then parse JSON.
-- [ ] Reject invalid/missing signatures with 401 before persistence or processing.
-- [ ] Store `(provider,event_id)` under unique constraint; return a safe duplicate response for at-least-once delivery.
+- [x] Read raw request bytes, verify `X-Webhook-Hmac-Algorithm: sha512` and `X-Webhook-Hmac` using the provider-specific secret, then parse JSON.
+- [x] Reject invalid/missing signatures with 401 before persistence or processing.
+- [x] Store `(provider,event_id)` under unique constraint; return a safe duplicate response for at-least-once delivery.
 - [ ] Process message acknowledgements/session status idempotently; keep webhook event status and errors for retention window.
 - [ ] Rate-limit and size-limit webhook bodies; never log raw payloads containing numbers, tokens, or message content.
-- [ ] Add provider-specific signature tests. If Cloud API uses a different signature contract, document and test it separately instead of reusing WAHA headers.
+- [x] Add provider-specific signature tests. If Cloud API uses a different signature contract, document and test it separately instead of reusing WAHA headers.
 
 **Acceptance:** WA-05 passes for invalid signature and duplicate event; a valid event processes once.
 
@@ -105,10 +105,10 @@
 
 **Deliverable:** One-use 24-hour token exchange into an expiring server session scoped to one child.
 
-- [ ] Generate a cryptographically random token; store only its hash, parent `user_id`, one `student_id`, purpose, expiry, and used time.
-- [ ] Consume a valid token atomically once. Establish a server-side session bound to that parent, child, purpose, and original expiry; do not create a durable password login.
-- [ ] Enforce authorization from the token/session on every O1-O4 request. Never accept a client-supplied child ID as authority.
-- [ ] Expired, used, malformed, revoked, or cross-child requests return a generic invalid state without name, class, photo, or guardian data.
+- [x] Generate a cryptographically random token; store only its hash, parent `user_id`, one `student_id`, purpose, expiry, and used time.
+- [x] Consume a valid token atomically once. Establish a server-side session bound to that parent, child, purpose, and original expiry; do not create a durable password login.
+- [x] Enforce authorization from the token/session on every O1-O4 request. Never accept a client-supplied child ID as authority.
+- [x] Expired, used, malformed, revoked, or cross-child requests return a generic invalid state without name, class, photo, or guardian data.
 - [ ] Provide a safe re-issue path through the school's existing notification flow; do not re-enable a consumed URL.
 - [ ] Rate-limit token exchange and avoid storing token values in referrer, analytics, logs, service-worker cache, or pre-cache manifest.
 
@@ -148,9 +148,9 @@
 **Deliverable:** Operator-only T10 Notifikasi tab for template configuration and outbox recovery.
 
 - [ ] Show the Notifikasi tab only to `notification.manage` (`operator_tu`). Other T10 roles see only the authorized operational summary.
-- [ ] Provide template list/editor, `is_active`, provider-specific template metadata, outbox status filters, error inspection, and retry action.
+- [x] Provide template list/editor, `is_active`, provider-specific template metadata, outbox status filters, error inspection, and retry action.
 - [ ] Validate template variables before save; do not expose secrets or raw webhook payloads.
-- [ ] Retry only eligible `FAILED` states according to COM-01; keep dedupe key stable.
+- [x] Retry only eligible `FAILED` states according to COM-01; keep dedupe key stable.
 - [ ] Record template changes, retry actor/time, and result in audit. Add a test proving an unprivileged user cannot access read or write operations.
 
 **Acceptance:** WA-02/04/05 and SEC-02 pass; no T10 tab or endpoint bypasses `notification.manage`.
@@ -191,7 +191,7 @@
 
 - [ ] Trigger the approved template after committed IN attendance, leave decision, status correction, or approved SP/document action. Never send before transaction commit.
 - [ ] Check active `WA_NOTIFICATION` consent and recipient mapping at enqueue time; suppress/cancel pending work after revoke per PLAT-07.
-- [ ] Use a stable dedupe key per event, child, recipient, and template. Retries must not create duplicates.
+- [x] Use a stable dedupe key per event, child, recipient, and template. Retries must not create duplicates.
 - [ ] Enqueue Magic Link only when the parent/guardian relationship authorizes the child; token/session must follow COM-04.
 - [ ] Keep p95 delivery target <10 seconds for the WA-01 measurement and report provider latency separately from queue delay.
 

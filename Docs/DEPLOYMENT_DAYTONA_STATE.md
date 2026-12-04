@@ -11,7 +11,11 @@
 | TATAP App (`/login`, `/app/*`, `/kiosk`, `/portal/*`, `/verify/*`) | https://8000-bfvt92yuy3a1rkxi.daytonaproxy01.net |
 | Landing page (`tatapabsen.id` placeholder) | https://4173-dwowhpxnmmrgg9pv.daytonaproxy01.net |
 
+WhatsApp pairing page (scan once with the school phone): https://3000-pgxc0s4vzv1qhtzg.daytonaproxy01.net/qr
+
 Both hosts show a one-time **Daytona Preview Warning** interstitial; press “I Understand, Continue”. The acknowledgement cookie is required for XHR too (kiosk pairing uses `credentials: same-origin` for this reason).
+
+Runtime note: the app runs on `php artisan serve` (single process) inside the sandbox because FrankenPHP/Octane is not installable without Docker here; Caddy/TLS is replaced by the Daytona proxy. `QUEUE_CONNECTION=redis`, `CACHE_STORE=redis`, `TATAP_WHITE_LABEL=true`, `TATAP_DEPLOYMENT_MODE=dedicated_whitelabel`, `TATAP_APP_VERSION=1.0.0`. License is a **real Ed25519-signed artifact** verified against `LICENSE_PUBLIC_KEY` (fingerprint matched, ACTIVE to 2027-12-04).
 
 Regenerate (max 24 h per Daytona policy):
 
@@ -37,6 +41,7 @@ Parent portal: `/portal/masuk?token=demo-parent-magic-link-nadia-2026` (single u
 | `tatap-scheduler` | `php artisan schedule:work` | — |
 | `tatap-landing` | `node server.mjs` (`AI_ROUTER_BASE_URL=https://router.ahdirmai.my.id/v1`, model `rvr/deepseek-1017`) | 4173 |
 | `tatap-biometric` | `/tmp/tatap-biometric` (`BIOMETRIC_MODELS_DIR=/home/daytona/app/models`) | 9001 (internal) |
+| `tatap-waha` | `node server.mjs` (`services/waha-lite`, Baileys; webhook → `/api/v1/webhooks/wa`) | 3000 (internal + QR preview) |
 
 `sudo supervisorctl status` / `restart all`.
 
@@ -51,8 +56,9 @@ Parent portal: `/portal/masuk?token=demo-parent-magic-link-nadia-2026` (single u
 
 ## Known gaps (honest, not demo-stubbed)
 
-1. **WAHA gateway is not running.** No Docker in the Daytona sandbox and the gateway needs a real WhatsApp QR scan; `/api/v1/whatsapp/status` therefore reports unconfigured, and Meta Cloud API fallback has no credentials. Outbox/template CRUD and job processing are live and tested.
+1. **WAHA gateway runs but is not yet paired.** `services/waha-lite` (Baileys) is live under supervisord; `/api/sessions/default` reports `SCAN_QR_CODE` and the QR is exposed at the URL above. Until the founder scans it with the school phone, outbound sends return `503 session not connected` and Cloud API fallback has no credentials. Webhook HMAC secret and `WAHA_API_KEY` are configured in both `.env` and supervisord.
 2. **AI advisor needs `AI_ROUTER_API_KEY`.** `https://router.ahdirmai.my.id/v1/chat/completions` currently answers with the boxd web page (404 for the OpenAI path), so `landing/server.mjs` returns `503 AI_KEY_NOT_CONFIGURED` and the client uses its deterministic advisor. Set the key/upstream when the router is available.
-3. **Kiosk pairing credential uses `sessionStorage`** (survives reload, not a full kiosk reboot). Upgrade path: IndexedDB with wrapped secret when unattended reboot persistence is required.
+3. **Kiosk pairing credential uses `localStorage`** so it survives a tablet reboot (legacy `sessionStorage` key is cleared on load). A wrapped IndexedDB secret remains the hardening path if physical device theft is in scope.
 4. **Preview TLS/host rewrite:** the proxy forwards the internal host, so `URL::forceRootUrl(APP_URL)` and `ASSET_URL` are set explicitly; keep them in sync with the preview URL.
-5. **License is an unsigned demo artifact** (`storage/license/license.json`, fingerprint-bound, expires 2027-12-03) because no production Ed25519 key/pairing exists for this tenant.
+5. **Demo access is flag-gated.** `landing` renders the account card only when `VITE_SHOW_DEMO_ACCESS=true` (set on Daytona); production builds must omit it.
+6. **Face gallery seeded for demo:** 2 active `face_embeddings`, kiosk `verify-face` with `live_face.jpg` returned `MATCH` (similarity 0.6753, margin 0.1007, threshold 0.45) and a real gate event.

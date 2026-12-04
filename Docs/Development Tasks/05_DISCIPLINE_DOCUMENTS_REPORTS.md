@@ -61,8 +61,8 @@
 
 **Deliverable:** Append-only violation records with authorized voiding and a derived point balance.
 
-- [ ] Create violation rows only from approved rules and retain `student_id`, source event/session, point value, occurrence, recorded actor, and note.
-- [ ] Never let UI directly edit the point total. Recalculate or safely maintain `student_profiles.discipline_points` from the ledger in the same transaction/job contract.
+- [x] Create violation rows only from approved rules and retain `student_id`, source event/session, point value, occurrence, recorded actor, and note.
+- [x] Never let UI directly edit the point total. Recalculate or safely maintain `student_profiles.discipline_points` from the ledger in the same transaction/job contract.
 - [ ] Allow `guru_bk` to manage violations and issue points; expose read-only views only to roles with `violation.view`.
 - [ ] Void a violation only with reason, actor, timestamp, before/after audit, and idempotent retry behavior.
 - [ ] Ensure late/bolos source events cannot create duplicate point entries on replays or schedule retries.
@@ -143,7 +143,7 @@
 
 **Deliverable:** Semester/class filters, preview, export job, validated workbook, and permission-checked download.
 
-- [ ] Filter by academic year, semester, and optional rombel. Map status values to the approved e-Rapor template columns for Sakit/Izin/Alpha.
+- [x] Filter by academic year, semester, and optional rombel. Map status values to the approved e-Rapor template columns for Sakit/Izin/Alpha.
 - [ ] Validate workbook headers, date/semester boundaries, student identity, and empty-cell behavior against the approved template.
 - [ ] Export 2,500 rows within 30 seconds; enqueue work when more than one rombel is requested as 01 AC-18.2 specifies.
 - [ ] Keep job progress/result and download authorization from PLAT-00 route/schema decisions; do not store public download URLs.
@@ -165,7 +165,7 @@
 
 - [ ] Show present/late/alpha by grade, attendance rates, gate activity, and teachers with unopened sessions/journals, following the approved final/provisional semantics.
 - [ ] Cache aggregates no longer than 60 seconds and invalidate/update after attendance, leave, session, correction, and close-day changes.
-- [ ] Keep dashboard computation off the kiosk verification path; enforce `dashboard.executive`.
+- [x] Keep dashboard computation off the kiosk verification path; enforce `dashboard.executive`.
 - [ ] Do not display Alpha as final before the close-day rule unless ACAD-01 changes the contract.
 - [ ] Add dashboard freshness/accuracy test ID to 08; validate each aggregate against source rows.
 
@@ -198,7 +198,7 @@
 ## Discipline/Reports Completion Gate
 
 - [ ] ENG-01 thresholds, column templates, and missing tests are approved.
-- [ ] Violations remain an append-only ledger; point cache reconciles to active ledger rows.
+- [x] Violations remain an append-only ledger; point cache reconciles to active ledger rows.
 - [ ] Early warning, SP letters, documents, and public verification pass their privacy and audit checks.
 - [ ] e-Rapor output passes PERF-05 and EXPORT-01.
 - [ ] P1 values reconcile within the 60-second cache limit without delaying kiosk.

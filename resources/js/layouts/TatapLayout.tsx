@@ -46,7 +46,7 @@ export function TatapLayout({ active, children, maxWidth = 'default' }: TatapLay
             className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-bold tracking-tight text-[var(--ink)] no-underline"
           >
             <TatapBrandMark logoPath={school?.logo_path} size={28} />
-            <span className="hidden sm:inline">{school?.school_name ?? 'TATAP'}</span>
+            <span className="hidden max-w-[150px] truncate sm:inline" title={school?.school_name ?? 'TATAP'}>{school?.school_name ?? 'TATAP'}</span>
           </Link>
 
           {items.length > 0 && <span className="nav-sep" aria-hidden="true" />}

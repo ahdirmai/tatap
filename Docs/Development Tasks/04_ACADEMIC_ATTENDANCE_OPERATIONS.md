@@ -61,12 +61,12 @@
 
 **Deliverable:** Laravel state transitions for accepted gate events and daily attendance.
 
-- [ ] Validate accepted event direction, school-local date, time window, device identity, idempotency key, and current user status.
-- [ ] Write `gate_events` as the immutable event source; update `attendance_days` in a transaction using the approved transition table.
-- [ ] Keep re-entry, retry, IN/OUT direction, late time, and early departure semantics consistent with 02/03.
-- [ ] Do not create a final attendance row for `NO_MATCH`, `AMBIGUOUS`, `SPOOF_SUSPECT`, invalid device, or unresolved provisional event.
-- [ ] Ensure repeated `client_event_id` returns the original result and makes no second attendance mutation.
-- [ ] Define and test how rejected face outcomes are audited given the current `gate_events.user_id NOT NULL` schema. Follow PLAT-00, do not insert a fake student ID.
+- [x] Validate accepted event direction, school-local date, time window, device identity, idempotency key, and current user status.
+- [x] Write `gate_events` as the immutable event source; update `attendance_days` in a transaction using the approved transition table.
+- [x] Keep re-entry, retry, IN/OUT direction, late time, and early departure semantics consistent with 02/03.
+- [x] Do not create a final attendance row for `NO_MATCH`, `AMBIGUOUS`, `SPOOF_SUSPECT`, invalid device, or unresolved provisional event.
+- [x] Ensure repeated `client_event_id` returns the original result and makes no second attendance mutation.
+- [x] Define and test how rejected face outcomes are audited given the current `gate_events.user_id NOT NULL` schema. Follow PLAT-00, do not insert a fake student ID.
 
 **Acceptance:** OFFLINE-01..03 and CORR-01 pass; retries and re-entry preserve one daily projection and all raw events.
 
@@ -82,11 +82,11 @@
 
 **Deliverable:** T6 calendar editor and server date resolver.
 
-- [ ] Create/edit date overrides for `SCHOOL_DAY`, `HOLIDAY`, `EVENT`, and `EXAM`; use gate open, late-after, dismissal, and note fields from 03.
-- [ ] Preserve the weekly `subject_schedules` roster; do not rewrite roster rows for a single-date override.
-- [ ] Holiday disables automatic late/alpha evaluation. Upsert changes affect that date only and are not retroactive to already finalized days.
-- [ ] Show conflicts with active roster and a preview before applying date ranges.
-- [ ] Gate editing on `calendar.manage`; use `calendar.view` for read-only access. Reconcile visibility for student/parent roles in PLAT-00.
+- [x] Create/edit date overrides for `SCHOOL_DAY`, `HOLIDAY`, `EVENT`, and `EXAM`; use gate open, late-after, dismissal, and note fields from 03.
+- [x] Preserve the weekly `subject_schedules` roster; do not rewrite roster rows for a single-date override.
+- [x] Holiday disables automatic late/alpha evaluation. Upsert changes affect that date only and are not retroactive to already finalized days.
+- [x] Show conflicts with active roster and a preview before applying date ranges.
+- [x] Gate editing on `calendar.manage`; use `calendar.view` for read-only access. Reconcile visibility for student/parent roles in PLAT-00.
 
 **Acceptance:** CAL-01 covers holiday, short Friday, Ramadan, and non-retroactive updates.
 
@@ -103,10 +103,10 @@
 **Deliverable:** M1/M3 session flow that validates roster and inval, preserves the original teacher, and records the journal.
 
 - [ ] Implement `POST /teacher/sessions/open` with schedule, session date, authenticated teacher, and approved verification contract. PLAT-00 must resolve face check-in because the current endpoint does not carry a face crop and kiosk auth is device-only.
-- [ ] Validate teacher assignment, active semester, calendar day, inval assignment, and one session per `(schedule_id, session_date)`.
-- [ ] If an inval is active, permit the substitute to open the session while retaining the original teacher and substitute identity in audit/session data.
-- [ ] Implement close with required 10-1000-character journal and server-side authorization.
-- [ ] Use a transaction/unique constraint so concurrent open requests create exactly one session.
+- [x] Validate teacher assignment, active semester, calendar day, inval assignment, and one session per `(schedule_id, session_date)`.
+- [x] If an inval is active, permit the substitute to open the session while retaining the original teacher and substitute identity in audit/session data.
+- [x] Implement close with required 10-1000-character journal and server-side authorization.
+- [x] Use a transaction/unique constraint so concurrent open requests create exactly one session.
 - [ ] Make session attendance and journal network-only; disable save/submit offline and do not persist a local draft.
 
 **Acceptance:** SESSION-01 rejects duplicate open; INVAL-01 allows the substitute and preserves the original teacher; session close rejects blank/short/long journal.
@@ -124,10 +124,10 @@
 **Deliverable:** M2 attendance entry and server cross-check for `BOLOS_JP`.
 
 - [ ] Load roster, gate status, active Gate Pass, and approved leave for the selected session.
-- [ ] Accept only allowed per-student status values and authorized teacher/session scope.
-- [ ] On final submit, calculate bolos from gate IN + no present JP attendance + no active Gate Pass + no approved leave, using the ACAD-01 state rules.
-- [ ] Notify piket/BK through the approved outbox; dedupe by student/session/decision so retries do not duplicate alerts.
-- [ ] Do not mark students with an active pass or approved leave as bolos.
+- [x] Accept only allowed per-student status values and authorized teacher/session scope.
+- [x] On final submit, calculate bolos from gate IN + no present JP attendance + no active Gate Pass + no approved leave, using the ACAD-01 state rules.
+- [x] Notify piket/BK through the approved outbox; dedupe by student/session/decision so retries do not duplicate alerts.
+- [x] Do not mark students with an active pass or approved leave as bolos.
 - [ ] Keep unsaved work only in memory while the current page is open; offline disables submission and reload discards it.
 
 **Acceptance:** BOLOS-01 creates `BOLOS_JP` and notification; BOLOS-02 verifies active pass/leave suppresses bolos. No offline attendance persistence.
@@ -144,11 +144,11 @@
 
 **Deliverable:** Request, attachment preview, approve/reject, JP cascade, and audited result.
 
-- [ ] Allow `siswa` and token-scoped `orang_tua` to submit Sakit/Izin/Dispensasi with date range and one validated attachment.
+- [x] Allow `siswa` and token-scoped `orang_tua` to submit Sakit/Izin/Dispensasi with date range and one validated attachment.
 - [ ] Allow only `leave.approve` to approve/reject. `leave.view` is read-only; document decisions do not grant leave approval.
 - [ ] Show attachment preview before decision; rejection requires a note.
-- [ ] In one transaction update `attendance_days` and all affected `lesson_attendances` for the approved date range, including dates with open/closed sessions per ACAD-01.
-- [ ] Record submitter, student, decision, time, note, and audit. Send parent/status notifications only when permitted by consent.
+- [x] In one transaction update `attendance_days` and all affected `lesson_attendances` for the approved date range, including dates with open/closed sessions per ACAD-01.
+- [x] Record submitter, student, decision, time, note, and audit. Send parent/status notifications only when permitted by consent.
 - [ ] Resolve how undo before end-of-day is recorded as a new audited decision rather than deleting the original.
 
 **Acceptance:** LEAVE-01 approves a two-day request and updates all JP attendance in range; rejected/overlapping/unauthorized requests do not change attendance.
@@ -165,11 +165,11 @@
 
 **Deliverable:** Gate Pass issue/scan/return flow with secure token and expiry handling.
 
-- [ ] Generate a random 32-byte token, store only its hash, set `valid_from`/`valid_until`, student, reason, and issuing actor.
-- [ ] Validate OUT/RETURN checkpoint, token hash, time bounds, usage state, student state, and device authentication. Record each scan in `gate_pass_logs`.
-- [ ] Returning a student closes the active pass; a second return or expired pass is rejected with a stable result.
+- [x] Generate a random 32-byte token, store only its hash, set `valid_from`/`valid_until`, student, reason, and issuing actor.
+- [x] Validate OUT/RETURN checkpoint, token hash, time bounds, usage state, student state, and device authentication. Record each scan in `gate_pass_logs`.
+- [x] Returning a student closes the active pass; a second return or expired pass is rejected with a stable result.
 - [ ] Schedule an expiry job that marks unreturned passes past `valid_until` as `EXPIRED` and adds them to piket follow-up.
-- [ ] Gate issue/return/list screens by `gatepass.issue`, `gatepass.validate`, and `gatepass.view` as assigned in 03/11.
+- [x] Gate issue/return/list screens by `gatepass.issue`, `gatepass.validate`, and `gatepass.view` as assigned in 03/11.
 - [ ] Add dedicated `GATEPASS-01..03` scenarios to 08: issue/valid, expired, used/return/replay. Do not rely on BOLOS-02 as the only proof.
 
 **Acceptance:** AC-12.1–12.3 pass; only valid checkpoints change pass state; bolos evaluation honors active pass.
@@ -186,9 +186,9 @@
 
 **Deliverable:** G3 correction drawer and conflict queue with before/after audit and parent notification.
 
-- [ ] Require new status, reason, actor, timestamp, optional attachment, and impact preview for JP and notification changes.
+- [x] Require new status, reason, actor, timestamp, optional attachment, and impact preview for JP and notification changes.
 - [ ] Apply the permission window approved in ACAD-01. At minimum, enforce same-day role restrictions and principal-only correction beyond 7 days.
-- [ ] Preserve original `gate_events` and prior decisions; write a correction record plus audit instead of overwriting history.
+- [x] Preserve original `gate_events` and prior decisions; write a correction record plus audit instead of overwriting history.
 - [ ] Route offline `PROVISIONAL`/`CONFLICT` events from BIO-10 through the same review and permission contract.
 - [ ] Send a correction notification to the parent when status changes and the appropriate consent is active; dedupe notification retries.
 
@@ -206,8 +206,8 @@
 
 **Deliverable:** G1 live feed and G2 pass queue, with route/menu/access rules from the approved permission matrix.
 
-- [ ] G1 shows last five gate events, status counts, late list, class/time filters, and delayed-data indicator. It never exposes ambiguous candidate names publicly.
-- [ ] Allow late reason entry only for authorized roles; enforce the 5-120 character range in API and UI.
+- [x] G1 shows last five gate events, status counts, late list, class/time filters, and delayed-data indicator. It never exposes ambiguous candidate names publicly.
+- [x] Allow late reason entry only for authorized roles; enforce the 5-120 character range in API and UI.
 - [ ] Make G2 provide pass issue, active pass list, slip print, revoke, and return according to permissions.
 - [ ] Make G3 correction/review route discoverable to every permission holder approved in SPEC-01, including required Data Master/teacher menus where applicable.
 - [ ] Gate every screen and field server-side; nav visibility follows permission, not hardcoded role-name tables.
@@ -260,7 +260,7 @@
 ## Academic Completion Gate
 
 - [ ] PLAT-00 transition and permission decisions are closed.
-- [ ] Gate events/day state, JP sessions, leave, Gate Pass, calendar, inval, and corrections pass their functional tests.
+- [x] Gate events/day state, JP sessions, leave, Gate Pass, calendar, inval, and corrections pass their functional tests.
 - [ ] Offline events remain provisional until server match/review; teacher attendance never persists locally.
 - [ ] GPS is kept post-GA unless an approved scope change says otherwise.
 - [ ] Route/menu permissions, audit logs, parent notifications, and 08 test IDs are verified.

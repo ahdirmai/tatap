@@ -65,10 +65,10 @@
 
 - [ ] Accept only `.xlsx` and `.csv`; validate size, encoding, content signature, and headers at the server boundary.
 - [ ] Provide the approved Dapodik template and mapping UI. Auto-map known headers, show the first 10 rows, and require identity, full name, and required relationship columns before continuing.
-- [ ] Validate NISN/NIP/identity number, role, classroom/year, subject schedule, required fields, and relation references before commit.
+- [x] Validate NISN/NIP/identity number, role, classroom/year, subject schedule, required fields, and relation references before commit.
 - [ ] Show blocking errors separately from warnings. Include row, column, source value, cause, and correction hint; preserve original columns in the failed-row export.
 - [ ] Validate 50-row pagination in the error table and allow users to retry a corrected file without losing the original import report.
-- [ ] Enforce the accepted duplicate policy from DATA-04. Do not silently overwrite a different identity.
+- [x] Enforce the accepted duplicate policy from DATA-04. Do not silently overwrite a different identity.
 
 **Acceptance:** AC-02.1 passes; invalid values are rejected before writes; import result shows created/updated/skipped/failed counts and downloadable row errors.
 
@@ -88,7 +88,7 @@
 - [ ] Commit accepted rows in one database transaction. Any commit failure rolls back every accepted row in the batch.
 - [ ] Use a stable import/job idempotency key so repeated submit or worker retry does not duplicate users, classrooms, schedules, or face enrollment requests.
 - [ ] Keep progress and results readable after page navigation. T4 shows the active job banner on return.
-- [ ] Count skipped rows separately from failed rows. Preserve the error report for download after completion.
+- [x] Count skipped rows separately from failed rows. Preserve the error report for download after completion.
 - [ ] Handle worker crash/restart without leaving partial canonical data or a permanently stuck job.
 
 **Acceptance:** 2,500 students import within 5 minutes on the reference device, with no duplicates or partial data. Repeating the same accepted job is idempotent.
@@ -105,11 +105,11 @@
 
 **Deliverable:** Import duplicate policy and T4 side-by-side review without account merge.
 
-- [ ] Let exact `identity_number` duplicate rows use only `skip` or `update`; enforce the unique constraint in the database and return a row-level result.
-- [ ] Flag potential duplicates only when identity numbers differ, using the approved name/phone/guardian signals. Treat similarity as a review candidate, not proof.
+- [x] Let exact `identity_number` duplicate rows use only `skip` or `update`; enforce the unique constraint in the database and return a row-level result.
+- [x] Flag potential duplicates only when identity numbers differ, using the approved name/phone/guardian signals. Treat similarity as a review candidate, not proof.
 - [ ] Compare exactly two records side-by-side. Gate consent and enrollment fields by their dedicated permissions; show no hidden values as masked placeholders.
 - [ ] Provide only `Bukan duplikat` and `Nonaktifkan kandidat`. Deactivation requires one record selection, 10–200 character reason, typed `NONAKTIFKAN` confirmation, `master.manage`, session/token revocation, and audit `before`/`after.reason`.
-- [ ] Keep source relationships/history on their original records. No master choice, relation transfer, FK migration, merge, or hard delete.
+- [x] Keep source relationships/history on their original records. No master choice, relation transfer, FK migration, merge, or hard delete.
 - [ ] Allow `review` import rows to enter the T4 review state; do not convert `review` into a merge action.
 
 **Acceptance:** DM-04 passes; exact identities remain unique; manual review never transfers foreign keys; view-only roles cannot deactivate.
@@ -126,13 +126,13 @@
 
 **Deliverable:** T4 three-area workspace with 9 entity groups, secure filters, and responsive result lists.
 
-- [ ] Implement the nine groups and data sources from 10 §3.2.1: School/Year, Rombel/Students, Teachers/Staff, Subjects/Rooms, Schedules, Calendar link, Violation Types, Documents/WA Templates read-only, Devices. Do not add a room table; `room` is `subject_schedules.room`.
+- [x] Implement the nine groups and data sources from 10 §3.2.1: School/Year, Rombel/Students, Teachers/Staff, Subjects/Rooms, Schedules, Calendar link, Violation Types, Documents/WA Templates read-only, Devices. Do not add a room table; `room` is `subject_schedules.room`.
 - [ ] Use URL state for entity, query, filters, sort, page, detail, and duplicate-review selection as specified. Unknown parameters are removed with a visible message.
 - [ ] Keep pagination server-side at 50/100 rows and virtualize the viewport plus 10-row buffer. Sort/filter/reset-to-page-1 behavior must be deterministic.
 - [ ] Support global search over `identity_number`, `full_name`, and `phone_wa`, minimum 2 characters, 250 ms debounce, grouped results, and keyboard navigation.
 - [ ] Provide local per-user density and column order; saved views max 10 and share by URL per DATA-01. Do not persist student records or sensitive biometrics in local preferences.
 - [ ] Compute Data Health over the full filtered result set, not just the current page. Show potential duplicates, students without rombel, teachers without schedules, enrollment coverage, and missing consent according to 10 definitions.
-- [ ] Hide consent chips/filters/columns unless `consent.manage` or `consent.view`; hide enrollment/embedding/model fields unless `enrollment.manage` or `enrollment.view`. `master.view` alone never reveals either.
+- [x] Hide consent chips/filters/columns unless `consent.manage` or `consent.view`; hide enrollment/embedding/model fields unless `enrollment.manage` or `enrollment.view`. `master.view` alone never reveals either.
 - [ ] Gate document requests with `document.view`, WA templates/outbox with `notification.manage`, device fields with `device.manage`/`device.view`, audit with `audit.view`, and calendar with `calendar.manage`/`calendar.view`.
 - [ ] Add empty-first-import, no-results, loading skeleton, API error with request ID, read-only, stale data, and no-permission states.
 
@@ -173,9 +173,9 @@
 **Deliverable:** Preview-first promotion from one academic year to the next with preserved attendance and an auditable old/new classroom assignment.
 
 - [ ] Require an active source year and target year. Map every source rombel to exactly one target rombel or explicitly mark it unmapped.
-- [ ] Preview the number of rombel mappings, affected students, students without a target, and conflicts. The operator confirms the exact preview before commit.
-- [ ] Update `student_profiles.classroom_id` transactionally; preserve `gate_events`, `attendance_days`, `lesson_attendances`, and historical reports.
-- [ ] Record old and new classroom IDs plus actor/reason in `audit_logs.before`/`after`; do not add a history table unless PLAT-00 approves one.
+- [x] Preview the number of rombel mappings, affected students, students without a target, and conflicts. The operator confirms the exact preview before commit.
+- [x] Update `student_profiles.classroom_id` transactionally; preserve `gate_events`, `attendance_days`, `lesson_attendances`, and historical reports.
+- [x] Record old and new classroom IDs plus actor/reason in `audit_logs.before`/`after`; do not add a history table unless PLAT-00 approves one.
 - [ ] Make retry idempotent and reject promotion to the same/older academic year. Do not silently promote unmapped students.
 - [ ] Run as a job for large cohorts and show progress and final skipped/updated counts.
 
@@ -194,11 +194,11 @@
 **Deliverable:** T5 folder/webcam enrollment job with per-file quality results and a review queue.
 
 - [ ] Offer folder upload and 3-second webcam capture. Validate file type/size and explicit active BIOMETRIC consent before enqueue.
-- [ ] Send each image to the internal biometric service; persist 128-d embedding, `model_version`, quality score, sample path, actor, and active state only after validation.
+- [x] Send each image to the internal biometric service; persist 128-d embedding, `model_version`, quality score, sample path, actor, and active state only after validation.
 - [ ] Reject/queue blur, no face, multi-face, duplicate-face, low quality, missing consent, and model mismatch with a per-file reason.
 - [ ] Ensure a consent revoke that races a job prevents the job from creating an active embedding after revoke.
 - [ ] Support retry and re-enrollment without mixing model versions. Do not delete prior history except the retention policy requires it.
-- [ ] Gate coverage and embedding details by `enrollment.manage`/`enrollment.view`; do not expose biometric status to `master.view` alone.
+- [x] Gate coverage and embedding details by `enrollment.manage`/`enrollment.view`; do not expose biometric status to `master.view` alone.
 
 **Acceptance:** PERF-04 p95 <=150 ms/photo and the batch completes within the 08 target. ACC-02 rejects or queues all corrupt/duplicate samples. PRIV-01 rejects every row without active consent.
 
@@ -215,7 +215,7 @@
 **Deliverable:** T4/T5 permission and interaction behavior verified across the roles that can reach them.
 
 - [ ] Map every T4 entity, field, chip, filter, drawer tab, command, and bulk action to its canonical permission.
-- [ ] Provide read-only T4 navigation to all roles granted `master.view`; operator write/import controls use `master.manage`/`master.import` only.
+- [x] Provide read-only T4 navigation to all roles granted `master.view`; operator write/import controls use `master.manage`/`master.import` only.
 - [ ] Check T4 consent/enrollment/document/device/audit subtabs independently, not only the parent workspace permission.
 - [ ] Check no authorized role gains cross-class/student access beyond 11 §3.
 - [ ] Complete keyboard order rail → search → filters → table → drawer; trap and restore focus; keep touch target >=48 px; status always includes text/icon, not color alone.
@@ -233,7 +233,7 @@
 - [ ] DATA-01 contracts approved before schema/API work.
 - [ ] Import uses Dapodik `.xlsx`/`.csv`, per-row validation, atomic commit, stable retry, and downloadable errors.
 - [ ] T4 has 9 entity groups, three areas, shareable URL state, server pagination, virtualization, and permission-gated data.
-- [ ] No merge, hard delete, reset-account, or unauthorized consent/enrollment disclosure exists.
-- [ ] Promotion preserves all attendance rows and records old/new assignment.
-- [ ] Enrollment cannot bypass active consent and cannot persist an embedding after revoke.
+- [x] No merge, hard delete, reset-account, or unauthorized consent/enrollment disclosure exists.
+- [x] Promotion preserves all attendance rows and records old/new assignment.
+- [x] Enrollment cannot bypass active consent and cannot persist an embedding after revoke.
 - [ ] PERF-03/04, ACC-02, PRIV-01, DM-01..05, A11Y-01, and route-level RBAC evidence is linked in the release log.
