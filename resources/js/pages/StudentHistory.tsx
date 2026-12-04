@@ -100,18 +100,32 @@ const dayTone = (status: string): string =>
 const leaveLabel = (type: string): string =>
   type === 'SAKIT' ? 'Sakit' : type === 'IZIN' ? 'Izin' : 'Dispensasi'
 
+interface StudentOption {
+  id: string
+  full_name: string
+  identity_number: string
+  classroom_name: string | null
+}
+
 export default function StudentHistory() {
   const { auth } = usePage<SharedPageProps>().props
   const canSubmitLeave = auth.user?.permissions.includes('leave.submit') ?? false
+  const isStudent = auth.user?.roles.includes('siswa') ?? false
+  const canSearchStudents = auth.user?.permissions.includes('master.view') ?? false
   const [data, setData] = useState<HistoryData | null>(null)
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [selected, setSelected] = useState<StudentOption | null>(null)
+  const [query, setQuery] = useState('')
+  const [options, setOptions] = useState<StudentOption[]>([])
+  const [searching, setSearching] = useState(false)
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (studentId?: string) => {
     setLoading(true)
     setErrorMessage(null)
     try {
-      const res = await apiRequest<{ data: HistoryData }>('/api/v1/history')
+      const suffix = studentId ? `?student_id=${encodeURIComponent(studentId)}` : ''
+      const res = await apiRequest<{ data: HistoryData }>(`/api/v1/history${suffix}`)
       setData(res.data)
     } catch (err) {
       setErrorMessage(
@@ -125,8 +139,35 @@ export default function StudentHistory() {
   }, [])
 
   useEffect(() => {
-    void load()
-  }, [load])
+    if (isStudent) void load()
+    else setLoading(false)
+  }, [isStudent, load])
+
+  useEffect(() => {
+    if (isStudent || !canSearchStudents) return
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        setSearching(true)
+        try {
+          const res = await apiRequest<{ data: StudentOption[] }>(
+            `/api/v1/master/students?per_page=10&q=${encodeURIComponent(query.trim())}`
+          )
+          setOptions(res.data)
+        } catch {
+          setOptions([])
+        } finally {
+          setSearching(false)
+        }
+      })()
+    }, 300)
+    return () => window.clearTimeout(timer)
+  }, [canSearchStudents, isStudent, query])
+
+  const pickStudent = (student: StudentOption) => {
+    setSelected(student)
+    setOptions([])
+    void load(student.id)
+  }
 
   return (
     <TatapLayout active="history" maxWidth="mobile">
@@ -145,13 +186,61 @@ export default function StudentHistory() {
         <button
           type="button"
           className="btn btn-sm"
-          onClick={() => void load()}
+          onClick={() => void load(selected?.id)}
           disabled={loading}
         >
           <RefreshCw className="size-4" aria-hidden="true" />
           Muat ulang
         </button>
       </div>
+
+      {!isStudent && (
+        <div className="card mb-3">
+          <div className="card-head">
+            <div>
+              <h2 className="card-title">Pilih siswa</h2>
+              <p className="card-sub">
+                {canSearchStudents
+                  ? 'Cari nama atau NISN. Wali kelas dibatasi ke rombel perwaliannya.'
+                  : 'Akun Anda tidak memiliki akses pencarian siswa.'}
+              </p>
+            </div>
+            {selected !== null && <span className="chip">{selected.full_name}</span>}
+          </div>
+          {canSearchStudents && (
+            <label className="field">
+              <span className="label">Nama atau NISN</span>
+              <input
+                className="input"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Contoh: Nadia atau 0081234501"
+                autoComplete="off"
+              />
+            </label>
+          )}
+          {searching && <p className="muted text-sm mt-2">Mencari siswa…</p>}
+          {options.length > 0 && (
+            <ul className="mt-3 flex flex-col gap-2" role="list">
+              {options.map((student) => (
+                <li key={student.id}>
+                  <button
+                    type="button"
+                    className="btn btn-sm w-full justify-between"
+                    onClick={() => pickStudent(student)}
+                  >
+                    <span>{student.full_name}</span>
+                    <span className="mono text-xs">
+                      {student.identity_number}
+                      {student.classroom_name ? ` · ${student.classroom_name}` : ''}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
 
       {errorMessage !== null && (
         <div className="alert error mb-3" role="alert">
@@ -172,7 +261,7 @@ export default function StudentHistory() {
         </div>
       )}
 
-      {!loading && data === null && errorMessage === null && (
+      {!loading && data === null && errorMessage === null && (isStudent || selected !== null) && (
         <div className="card text-center">
           <History className="mx-auto mb-3 size-8 text-[var(--muted-strong)]" aria-hidden="true" />
           <h2 className="text-base font-bold">Belum ada data</h2>

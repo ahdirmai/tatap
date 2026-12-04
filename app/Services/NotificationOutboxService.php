@@ -114,6 +114,11 @@ class NotificationOutboxService
         $id = (string) Str::uuid();
         $now = now();
 
+        // FREE plan: weekly quota is enforced before dispatch, never silently dropped.
+        $weeklyLimit = $this->gateway->weeklyLimit();
+        $weeklyUsage = $weeklyLimit === null ? 0 : $this->gateway->weeklyUsage();
+        $limitReached = $weeklyLimit !== null && $weeklyUsage >= $weeklyLimit;
+
         try {
             DB::table('notifications_outbox')->insert([
                 'id' => $id,
@@ -123,9 +128,11 @@ class NotificationOutboxService
                 'template' => mb_substr($templateCode, 0, 50),
                 'template_id' => $template?->id,
                 'payload' => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                'status' => 'PENDING',
-                'attempts' => 0,
-                'last_error' => null,
+                'status' => $limitReached ? 'FAILED' : 'PENDING',
+                'attempts' => $limitReached ? 3 : 0,
+                'last_error' => $limitReached
+                    ? "WEEKLY_LIMIT_REACHED: paket FREE dibatasi {$weeklyLimit} pesan per minggu."
+                    : null,
                 'dedupe_key' => $dedupeKey !== null && $dedupeKey !== '' ? mb_substr($dedupeKey, 0, 120) : null,
                 'provider_message_id' => null,
                 'provider_status' => null,
@@ -147,7 +154,7 @@ class NotificationOutboxService
             throw $e;
         }
 
-        if ($dispatchJob) {
+        if ($dispatchJob && ! $limitReached) {
             SendOutboxNotificationJob::dispatch($id);
         }
 

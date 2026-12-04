@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
@@ -143,6 +144,51 @@ class WhatsAppGatewayService
         ];
     }
 
+    public function plan(): string
+    {
+        return strtoupper((string) config('tatap.whatsapp.plan', 'FREE')) === 'PAID' ? 'PAID' : 'FREE';
+    }
+
+    public function weeklyLimit(): ?int
+    {
+        if ($this->plan() === 'PAID') {
+            return null;
+        }
+
+        return max(1, (int) config('tatap.whatsapp.free_weekly_limit', 100));
+    }
+
+    public function weeklyUsage(): int
+    {
+        $timezone = (string) (DB::table('school_settings')->where('id', 1)->value('timezone') ?: 'Asia/Jakarta');
+        $weekStart = now($timezone)->startOfWeek();
+
+        return (int) DB::table('notifications_outbox')
+            ->whereIn('status', ['PENDING', 'SENT'])
+            ->where('created_at', '>=', $weekStart->copy()->utc())
+            ->count();
+    }
+
+    /**
+     * @return array{base_url: string, api_key: string, session: string}
+     */
+    public function connection(): array
+    {
+        if ($this->plan() === 'FREE') {
+            return [
+                'base_url' => rtrim((string) config('tatap.whatsapp.shared.base_url', 'http://waha:3000'), '/'),
+                'api_key' => (string) config('tatap.whatsapp.shared.api_key', ''),
+                'session' => (string) config('tatap.whatsapp.shared.session', 'default'),
+            ];
+        }
+
+        return [
+            'base_url' => rtrim((string) config('tatap.whatsapp.waha.base_url', 'http://waha:3000'), '/'),
+            'api_key' => (string) config('tatap.whatsapp.waha.api_key', ''),
+            'session' => (string) config('tatap.whatsapp.waha.session', 'default'),
+        ];
+    }
+
     /**
      * Send via WAHA (`POST /api/sendText` or `POST /api/sendImage`).
      *
@@ -157,9 +203,7 @@ class WhatsAppGatewayService
      */
     public function sendViaWaha(string $recipient, string $message, ?string $imageUrl = null): array
     {
-        $baseUrl = rtrim((string) config('tatap.whatsapp.waha.base_url', 'http://waha:3000'), '/');
-        $apiKey = (string) config('tatap.whatsapp.waha.api_key', '');
-        $session = (string) config('tatap.whatsapp.waha.session', 'default');
+        ['base_url' => $baseUrl, 'api_key' => $apiKey, 'session' => $session] = $this->connection();
         $timeout = max(0.2, (float) config('tatap.whatsapp.waha.timeout', 5.0));
 
         $digits = self::normalizePhone($recipient);
@@ -389,9 +433,7 @@ class WhatsAppGatewayService
      */
     public function wahaSessionStatus(): array
     {
-        $baseUrl = rtrim((string) config('tatap.whatsapp.waha.base_url', 'http://waha:3000'), '/');
-        $apiKey = (string) config('tatap.whatsapp.waha.api_key', '');
-        $session = (string) config('tatap.whatsapp.waha.session', 'default');
+        ['base_url' => $baseUrl, 'api_key' => $apiKey, 'session' => $session] = $this->connection();
         $timeout = max(0.2, (float) config('tatap.whatsapp.waha.timeout', 5.0));
 
         try {

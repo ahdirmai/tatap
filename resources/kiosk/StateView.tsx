@@ -17,6 +17,7 @@ type StateViewProps = {
   syncBusy: boolean
   diagnosticsOpen: boolean
   onCapture: () => void
+  onEnableCamera: () => void
   onOpenQr: () => void
   onDirectionRequest: () => void
   onDirectionConfirm: () => void
@@ -226,11 +227,11 @@ function StageHint({ state }: { state: KioskState }) {
   }
 
   let title = 'Silakan menatap kamera'
-  let body = 'Berdiri di dalam bingkai. Masker atau helm? Gunakan QR.'
+  let body = 'Pemindaian otomatis aktif — berdiri di dalam bingkai, tanpa menekan tombol.'
 
   if (state.phase === 'DETECTING') {
     title = 'Mencari wajah'
-    body = 'Tekan Ambil wajah saat wajah berada di dalam bingkai.'
+    body = 'Hadapkan wajah ke kamera. Pemindaian berjalan otomatis.'
   } else if (state.phase === 'LIVENESS') {
     title = 'Kedipkan mata atau hadapkan wajah lurus'
     body = 'Verifikasi liveness dari server bersifat otoritatif.'
@@ -256,6 +257,7 @@ export function StateView({
   syncBusy,
   diagnosticsOpen,
   onCapture,
+  onEnableCamera,
   onOpenQr,
   onDirectionRequest,
   onDirectionConfirm,
@@ -299,6 +301,12 @@ export function StateView({
           <span className="kiosk-chip kiosk-chip-neutral">
             Antrean {state.queueCount}/{QUEUE_LIMIT}
           </span>
+          {state.paired && cameraReady ? (
+            <span className="kiosk-chip kiosk-chip-info">
+              <span className="kiosk-dot bg-status-info-fg" aria-hidden="true" />
+              Auto-pindai
+            </span>
+          ) : null}
           {state.paired ? (
             <span className="kiosk-chip kiosk-chip-neutral">Mesin belum diperiksa</span>
           ) : (
@@ -363,14 +371,20 @@ export function StateView({
       </main>
 
       <footer className="kiosk-footer">
-        <button
-          type="button"
-          className="kiosk-button kiosk-button-tall"
-          onClick={onCapture}
-          disabled={captureDisabled}
-        >
-          {state.phase === 'PROCESSING' ? 'Memproses' : 'Ambil wajah'}
-        </button>
+        {state.paired && !cameraReady && !state.offline ? (
+          <button type="button" className="kiosk-button kiosk-button-tall" onClick={onEnableCamera}>
+            Aktifkan kamera
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="kiosk-button kiosk-button-tall"
+            onClick={onCapture}
+            disabled={captureDisabled}
+          >
+            {state.phase === 'PROCESSING' ? 'Memproses' : 'Pindai sekarang'}
+          </button>
+        )}
         <div className="flex items-center gap-3">
           <button
             type="button"

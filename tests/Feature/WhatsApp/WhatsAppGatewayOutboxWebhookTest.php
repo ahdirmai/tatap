@@ -423,4 +423,29 @@ class WhatsAppGatewayOutboxWebhookTest extends AuthTestCase
         $this->assertSame(1, (int) $row->attempts);
         Http::assertNotSent(fn ($req) => str_contains($req->url(), 'graph.facebook.test'));
     }
+
+    public function test_free_plan_weekly_quota_blocks_extra_messages_and_paid_plan_is_unlimited(): void
+    {
+        $this->seed(DefaultWaTemplatesSeeder::class);
+        $service = app(NotificationOutboxService::class);
+
+        config([
+            'tatap.whatsapp.plan' => 'FREE',
+            'tatap.whatsapp.free_weekly_limit' => 1,
+        ]);
+
+        $first = $service->enqueue('628111000111', 'TEST_MESSAGE', [], null, null, 'quota first', false);
+        $second = $service->enqueue('628111000111', 'TEST_MESSAGE', [], null, null, 'quota second', false);
+
+        $this->assertSame('PENDING', $first->status);
+        $this->assertSame('FAILED', $second->status);
+        $this->assertStringStartsWith('WEEKLY_LIMIT_REACHED', (string) $second->last_error);
+        $this->assertSame(3, (int) $second->attempts);
+
+        config(['tatap.whatsapp.plan' => 'PAID']);
+
+        $paid = $service->enqueue('628111000111', 'TEST_MESSAGE', [], null, null, 'paid plan', false);
+        $this->assertSame('PENDING', $paid->status);
+        $this->assertNull($paid->last_error);
+    }
 }

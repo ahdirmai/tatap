@@ -20,6 +20,9 @@ type OutboxStatus = 'PENDING' | 'SENT' | 'FAILED'
 
 interface GatewayStatus {
   primary_provider: string
+  plan: 'FREE' | 'PAID'
+  weekly_limit: number | null
+  weekly_usage: number
   waha: {
     reachable: boolean
     session: string
@@ -124,6 +127,9 @@ export default function NotificationsWorkspace() {
   const [status, setStatus] = useState<GatewayStatus | null>(null)
   const [statusLoading, setStatusLoading] = useState(true)
   const [statusError, setStatusError] = useState<string | null>(null)
+  const [qrData, setQrData] = useState<{ qr: string | null; status: string | null } | null>(null)
+  const [qrLoading, setQrLoading] = useState(false)
+  const [qrError, setQrError] = useState<string | null>(null)
 
   const [templates, setTemplates] = useState<WaTemplate[]>([])
   const [templatesLoading, setTemplatesLoading] = useState(false)
@@ -165,6 +171,25 @@ export default function NotificationsWorkspace() {
       setStatusLoading(false)
     }
   }, [])
+
+  const loadQr = useCallback(async () => {
+    setQrLoading(true)
+    setQrError(null)
+    try {
+      const res = await apiRequest<{ data: { qr: string | null; status: string | null } }>(
+        '/api/v1/whatsapp/qr'
+      )
+      setQrData(res.data)
+    } catch (err) {
+      setQrError(err instanceof ApiClientError ? err.message : 'QR gateway belum tersedia.')
+    } finally {
+      setQrLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (status?.waha.qr_required) void loadQr()
+  }, [status?.waha.qr_required, loadQr])
 
   const loadTemplates = useCallback(async () => {
     setTemplatesLoading(true)
@@ -446,12 +471,56 @@ export default function NotificationsWorkspace() {
                       </span>
                     </div>
                     {status.waha.qr_required && (
-                      <div className="alert warn">
-                        <WifiOff aria-hidden="true" className="size-5 shrink-0" />
-                        <div>
-                          <strong>Perlu pemindaian QR</strong>
-                          Buka konsol server gateway untuk memindai QR sesi WhatsApp.
+                      <div className="alert warn flex-col items-start gap-3">
+                        <div className="flex gap-2">
+                          <WifiOff aria-hidden="true" className="size-5 shrink-0" />
+                          <div>
+                            <strong>Hubungkan WhatsApp sekolah</strong>
+                            <span className="block text-xs">
+                              Pindai sekali dengan ponsel sekolah. Sesi mengikuti paket akun sekolah.
+                            </span>
+                          </div>
                         </div>
+                        {qrData?.qr ? (
+                          <img
+                            src={qrData.qr}
+                            alt="QR pairing WhatsApp"
+                            width={220}
+                            height={220}
+                            className="mx-auto rounded-xl border border-white bg-white p-2"
+                          />
+                        ) : (
+                          <p className="text-xs">{qrLoading ? 'Memuat QR…' : qrError ?? 'QR belum tersedia.'}</p>
+                        )}
+                        <button type="button" className="btn btn-sm" onClick={() => void loadQr()} disabled={qrLoading}>
+                          Muat ulang QR
+                        </button>
+                      </div>
+                    )}
+                    <div className="flex items-center gap-3 py-2">
+                      <div className="grow">
+                        <div className="cell-name">Paket WhatsApp</div>
+                        <div className="cell-sub">
+                          {status.plan === 'FREE'
+                            ? 'Gunakan nomor resmi TATAP'
+                            : 'Gunakan nomor WhatsApp sekolah sendiri'}
+                        </div>
+                      </div>
+                      <span className={`pill ${status.plan === 'PAID' ? 'hadir' : 'info'}`}>
+                        {status.plan}
+                      </span>
+                    </div>
+                    {status.weekly_limit !== null && (
+                      <div className="flex items-center gap-3 py-2">
+                        <div className="grow">
+                          <div className="cell-name">Kuota mingguan</div>
+                          <div className="cell-sub">
+                            {status.weekly_usage} dari {status.weekly_limit} pesan terpakai
+                          </div>
+                        </div>
+                        <span className="mono tiny">
+                          {Math.max(0, status.weekly_limit - status.weekly_usage)} sisa
+                        </span>
                       </div>
                     )}
                     <div className="flex items-center gap-3 py-2">

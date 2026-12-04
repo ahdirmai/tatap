@@ -90,6 +90,7 @@ Route::prefix('api/v1')
             Route::post('outbox/{id}/retry', [NotificationController::class, 'retryOutbox']);
             Route::post('notifications/test', [NotificationController::class, 'sendTest']);
             Route::get('whatsapp/status', [NotificationController::class, 'status']);
+            Route::get('whatsapp/qr', [NotificationController::class, 'qr']);
 
             Route::middleware(EnforceLicenseWriteAccess::class)->group(function (): void {
                 Route::post('wa-templates', [NotificationController::class, 'storeTemplate']);

@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 /**
@@ -262,6 +263,14 @@ class NotificationController extends Controller
             dispatchJob: true,
         );
 
+        if ($outboxRow->status === 'FAILED' && str_starts_with((string) $outboxRow->last_error, 'WEEKLY_LIMIT_REACHED')) {
+            return ApiError::response(
+                'WEEKLY_LIMIT_REACHED',
+                'Kuota pesan WhatsApp paket FREE untuk minggu ini sudah habis. Upgrade ke PAID untuk memakai WhatsApp sekolah sendiri.',
+                429,
+            );
+        }
+
         AuditLogger::record(
             actorId: $request->user()?->id,
             action: 'notification.test_sent',
@@ -280,6 +289,39 @@ class NotificationController extends Controller
             ->header('Cache-Control', 'no-store');
     }
 
+    public function qr(): JsonResponse
+    {
+        $baseUrl = rtrim((string) config('tatap.whatsapp.waha.base_url', 'http://waha:3000'), '/');
+        $session = (string) config('tatap.whatsapp.waha.session', 'default');
+        $apiKey = (string) config('tatap.whatsapp.waha.api_key', '');
+        $timeout = max(0.2, (float) config('tatap.whatsapp.waha.timeout', 5.0));
+
+        try {
+            $request = Http::connectTimeout($timeout)->timeout($timeout)->acceptJson();
+            if ($apiKey !== '') {
+                $request = $request->withHeaders(['X-Api-Key' => $apiKey]);
+            }
+
+            $response = $request->get("{$baseUrl}/api/sessions/{$session}/qr");
+        } catch (\Throwable) {
+            return ApiError::response('WAHA_UNREACHABLE', 'Gateway WhatsApp tidak dapat dihubungi.', 503);
+        }
+
+        if (! $response->successful() || ! is_array($response->json())) {
+            return ApiError::response('WAHA_QR_UNAVAILABLE', 'QR gateway belum tersedia.', 503);
+        }
+
+        $payload = $response->json();
+
+        return response()->json([
+            'data' => [
+                'session' => $session,
+                'status' => isset($payload['status']) && is_string($payload['status']) ? $payload['status'] : null,
+                'qr' => isset($payload['qr']) && is_string($payload['qr']) ? $payload['qr'] : null,
+            ],
+        ])->header('Cache-Control', 'no-store');
+    }
+
     public function status(): JsonResponse
     {
         $primary = strtoupper((string) config('tatap.whatsapp.provider', WhatsAppGatewayService::PROVIDER_WAHA));
@@ -289,6 +331,9 @@ class NotificationController extends Controller
         return response()->json([
             'data' => [
                 'primary_provider' => $primary,
+                'plan' => $this->gateway->plan(),
+                'weekly_limit' => $this->gateway->weeklyLimit(),
+                'weekly_usage' => $this->gateway->weeklyUsage(),
                 'waha' => $waha,
                 'cloud_api_fallback' => [
                     'enabled' => $fallback === WhatsAppGatewayService::PROVIDER_CLOUD_API,

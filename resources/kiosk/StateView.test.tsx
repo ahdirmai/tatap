@@ -18,6 +18,7 @@ function renderView(state: KioskState) {
       syncBusy={false}
       diagnosticsOpen={false}
       onCapture={noop}
+      onEnableCamera={noop}
       onOpenQr={noop}
       onDirectionRequest={noop}
       onDirectionConfirm={noop}
@@ -113,7 +114,7 @@ describe('K1 unpaired, offline, and queue-full controls', () => {
   it('boots unpaired with capture and QR disabled', () => {
     renderView(initialKioskState({ paired: false }))
     expect(screen.getByText('Perangkat belum dipasangkan')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Ambil wajah' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Pindai sekarang' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Mode QR' })).toBeDisabled()
   })
 
@@ -133,6 +134,6 @@ describe('K1 unpaired, offline, and queue-full controls', () => {
       result: { phase: 'QUEUE_FULL', queueCount: 500 },
     })
     expect(screen.getByText('Antrean penuh')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Ambil wajah' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Pindai sekarang' })).toBeDisabled()
   })
 })

@@ -43,3 +43,7 @@ worktrees/
 # Landing page build artifacts
 landing/node_modules
 landing/dist
+
+# Tenant license artifact (never commit)
+/storage/license/*
+!/storage/license/.gitkeep

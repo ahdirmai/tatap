@@ -23,6 +23,14 @@ return [
 
     'whatsapp' => [
         'provider' => env('WA_PROVIDER', 'WAHA'), // WAHA | CLOUD_API
+        'plan' => strtoupper((string) env('WA_PLAN', 'FREE')), // FREE | PAID
+        'free_weekly_limit' => (int) env('WA_FREE_WEEKLY_LIMIT', 100),
+        // FREE tenants send through the TATAP shared gateway/session.
+        'shared' => [
+            'base_url' => env('TATAP_SHARED_WAHA_BASE_URL', env('WAHA_BASE_URL', 'http://waha:3000')),
+            'api_key' => env('TATAP_SHARED_WAHA_API_KEY', env('WAHA_API_KEY', '')),
+            'session' => env('TATAP_SHARED_WAHA_SESSION', env('WAHA_SESSION', 'default')),
+        ],
         'fallback_provider' => env('WA_FALLBACK_PROVIDER', 'CLOUD_API'),
         'max_attempts' => 3,
         'waha' => [

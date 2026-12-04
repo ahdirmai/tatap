@@ -266,6 +266,16 @@ class KioskApiController extends Controller
             return ApiError::response($match['decision'], $message, 422);
         }
 
+        $dailyDuplicate = $this->dailyGateDuplicate($match['user_id'], $validated['direction'], $attendedOn);
+        if ($dailyDuplicate !== null) {
+            return $this->kioskSuccessResponse(
+                decision: 'DUPLICATE',
+                record: $this->duplicateRecord($dailyDuplicate),
+                processingMs: $this->elapsedMs($startedAt),
+                match: null,
+            );
+        }
+
         $record = $this->gateAttendance->recordGateEvent(
             clientEventId: $validated['client_event_id'],
             userId: $match['user_id'],
@@ -369,6 +379,20 @@ class KioskApiController extends Controller
             };
 
             return ApiError::response($reason, $message, 422);
+        }
+
+        $timezone = (string) (DB::table('school_settings')->where('id', 1)->value('timezone') ?: 'Asia/Jakarta');
+        $attendedOn = $occurredAt->copy()->setTimezone($timezone)->format('Y-m-d');
+        $verificationUserId = (string) $verification['user_id'];
+
+        $dailyDuplicate = $this->dailyGateDuplicate($verificationUserId, $validated['direction'], $attendedOn);
+        if ($dailyDuplicate !== null) {
+            return $this->kioskSuccessResponse(
+                decision: 'DUPLICATE',
+                record: $this->duplicateRecord($dailyDuplicate),
+                processingMs: $this->elapsedMs($startedAt),
+                match: null,
+            );
         }
 
         $record = $this->gateAttendance->recordGateEvent(
@@ -862,6 +886,51 @@ class KioskApiController extends Controller
      * @param  array<string, mixed>  $record
      * @param  array<string, float>|null  $match
      */
+    private function dailyGateDuplicate(string $userId, string $direction, string $attendedOn): ?object
+    {
+        return DB::table('gate_events')
+            ->where('user_id', $userId)
+            ->where('attended_on', $attendedOn)
+            ->where('direction', $direction)
+            ->whereIn('status', ['ON_TIME', 'LATE', 'EARLY_LEAVE', 'NORMAL_LEAVE', 'PROVISIONAL'])
+            ->orderByDesc('occurred_at')
+            ->first();
+    }
+
+    /**
+     * @return array{gate_event: object, user: array{id: string, name: string, role: string, classroom: ?string}, late_minutes: int}
+     */
+    private function duplicateRecord(object $event): array
+    {
+        $user = DB::table('users as u')
+            ->leftJoin('student_profiles as sp', 'sp.user_id', '=', 'u.id')
+            ->leftJoin('classrooms as c', 'c.id', '=', 'sp.classroom_id')
+            ->where('u.id', $event->user_id)
+            ->select('u.id', 'u.full_name', 'c.name as classroom')
+            ->first();
+
+        $role = DB::table('user_roles as ur')
+            ->join('roles as r', 'r.id', '=', 'ur.role_id')
+            ->where('ur.user_id', $event->user_id)
+            ->value('r.name');
+
+        $lateMinutes = (int) (DB::table('attendance_days')
+            ->where('user_id', $event->user_id)
+            ->where('attendance_date', $event->attended_on)
+            ->value('late_minutes') ?? 0);
+
+        return [
+            'gate_event' => $event,
+            'user' => [
+                'id' => (string) $event->user_id,
+                'name' => (string) ($user->full_name ?? 'Siswa'),
+                'role' => (string) ($role ?? 'siswa'),
+                'classroom' => $user->classroom ?? null,
+            ],
+            'late_minutes' => $lateMinutes,
+        ];
+    }
+
     private function kioskSuccessResponse(
         string $decision,
         array $record,

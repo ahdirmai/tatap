@@ -44,9 +44,19 @@ type BarcodeDetectorLike = {
 
 type BarcodeDetectorConstructor = new (options?: { formats?: string[] }) => BarcodeDetectorLike
 
+type FaceDetectorLike = {
+  detect(source: CanvasImageSource): Promise<Array<unknown>>
+}
+
+type FaceDetectorConstructor = new (options?: {
+  fastMode?: boolean
+  maxDetectedFaces?: number
+}) => FaceDetectorLike
+
 declare global {
   interface Window {
     BarcodeDetector?: BarcodeDetectorConstructor
+    FaceDetector?: FaceDetectorConstructor
   }
 }
 
@@ -73,6 +83,7 @@ export function KioskApp({ queue, paired, transport, speak = browserSpeech }: Ki
   )
   const [clock, setClock] = useState(() => new Date())
   const [cameraReady, setCameraReady] = useState(false)
+  const [cameraAttempt, setCameraAttempt] = useState(0)
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false)
   const [syncBusy, setSyncBusy] = useState(false)
   const [qrOpen, setQrOpen] = useState(false)
@@ -87,6 +98,7 @@ export function KioskApp({ queue, paired, transport, speak = browserSpeech }: Ki
   const directionTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const transportRef = useRef(transport)
   const stateRef = useRef(state)
+  const captureRef = useRef<() => Promise<void>>(async () => {})
 
   stateRef.current = state
 
@@ -184,7 +196,7 @@ export function KioskApp({ queue, paired, transport, speak = browserSpeech }: Ki
       stopKioskCamera(streamRef.current)
       streamRef.current = null
     }
-  }, [state.paired, qrOpen])
+  }, [state.paired, qrOpen, cameraAttempt])
 
   useEffect(() => {
     if (state.result === null) return
@@ -201,6 +213,89 @@ export function KioskApp({ queue, paired, transport, speak = browserSpeech }: Ki
       clearTimeout(directionTimer.current ?? undefined)
     }
   }, [state.pendingDirection])
+
+  // Auto-capture: native FaceDetector when available, otherwise a
+  // motion/stability heuristic. The manual button remains as a fallback.
+  useEffect(() => {
+    if (!state.paired || !cameraReady || qrOpen) return
+    const video = videoRef.current
+    if (video === null) return
+
+    let cancelled = false
+    let cooldownUntil = 0
+    let previous: Float32Array | null = null
+    let stableFrames = 0
+    let lastMotionAt = 0
+
+    const canvas = document.createElement('canvas')
+    canvas.width = 64
+    canvas.height = 64
+    const context = canvas.getContext('2d', { willReadFrequently: true })
+    const detector =
+      typeof window.FaceDetector === 'function'
+        ? new window.FaceDetector({ fastMode: true, maxDetectedFaces: 4 })
+        : null
+
+    const readyToScan = () => {
+      const current = stateRef.current
+      return !cancelled && current.paired && current.phase === 'IDLE' && Date.now() >= cooldownUntil && video.videoWidth > 0
+    }
+
+    const trigger = () => {
+      cooldownUntil = Date.now() + 2200
+      stableFrames = 0
+      lastMotionAt = 0
+      previous = null
+      void captureRef.current()
+    }
+
+    const timer = window.setInterval(async () => {
+      if (!readyToScan()) return
+
+      if (detector !== null) {
+        try {
+          const faces = await detector.detect(video)
+          if (!cancelled && faces.length === 1 && readyToScan()) trigger()
+        } catch {
+          // First frames may fail; the motion fallback below still applies.
+        }
+        return
+      }
+
+      if (context === null) return
+      context.drawImage(video, 0, 0, canvas.width, canvas.height)
+      const { data } = context.getImageData(0, 0, canvas.width, canvas.height)
+      const gray = new Float32Array(canvas.width * canvas.height)
+      for (let index = 0; index < gray.length; index += 1) {
+        const offset = index * 4
+        gray[index] = (data[offset] ?? 0) * 0.299 + (data[offset + 1] ?? 0) * 0.587 + (data[offset + 2] ?? 0) * 0.114
+      }
+
+      if (previous !== null) {
+        let diff = 0
+        for (let index = 0; index < gray.length; index += 1) {
+          diff += Math.abs((gray[index] ?? 0) - (previous[index] ?? 0))
+        }
+        const averageDiff = diff / gray.length
+        const now = Date.now()
+
+        if (averageDiff > 7) {
+          lastMotionAt = now
+          stableFrames = 0
+        } else if (lastMotionAt > 0 && now - lastMotionAt < 5000 && averageDiff < 2.2) {
+          stableFrames += 1
+          if (stableFrames >= 2) trigger()
+        }
+      }
+
+      previous = gray
+    }, 420)
+
+    return () => {
+      cancelled = true
+      window.clearInterval(timer)
+    }
+  }, [state.paired, cameraReady, qrOpen])
 
   const enqueueProvisional = async (
     cropBase64: string,
@@ -302,6 +397,8 @@ export function KioskApp({ queue, paired, transport, speak = browserSpeech }: Ki
       })
     }
   }
+
+  captureRef.current = handleCapture
 
   const handleSync = async (): Promise<void> => {
     const activeTransport = transportRef.current
@@ -455,6 +552,7 @@ export function KioskApp({ queue, paired, transport, speak = browserSpeech }: Ki
         syncBusy={syncBusy}
         diagnosticsOpen={diagnosticsOpen}
         onCapture={() => void handleCapture()}
+        onEnableCamera={() => setCameraAttempt((value) => value + 1)}
         onOpenQr={openQr}
         onDirectionRequest={() => dispatch({ type: 'direction_request' })}
         onDirectionConfirm={() => dispatch({ type: 'direction_confirm' })}
