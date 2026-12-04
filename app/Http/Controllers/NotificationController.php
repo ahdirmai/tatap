@@ -289,6 +289,88 @@ class NotificationController extends Controller
             ->header('Cache-Control', 'no-store');
     }
 
+    public function platformStatus(Request $request): JsonResponse
+    {
+        if (! ($request->user()?->hasRole('super_admin') ?? false)) {
+            return ApiError::response('FORBIDDEN', 'Hanya super admin yang dapat melihat koneksi WhatsApp TATAP.', 403);
+        }
+
+        return response()->json([
+            'data' => $this->sharedGatewayStatus(),
+        ])->header('Cache-Control', 'no-store');
+    }
+
+    public function platformQr(Request $request): JsonResponse
+    {
+        if (! ($request->user()?->hasRole('super_admin') ?? false)) {
+            return ApiError::response('FORBIDDEN', 'Hanya super admin yang dapat memindai WhatsApp TATAP.', 403);
+        }
+
+        $baseUrl = rtrim((string) config('tatap.whatsapp.shared.base_url', 'http://waha:3000'), '/');
+        $session = (string) config('tatap.whatsapp.shared.session', 'default');
+        $apiKey = (string) config('tatap.whatsapp.shared.api_key', '');
+        $timeout = max(0.2, (float) config('tatap.whatsapp.waha.timeout', 5.0));
+
+        try {
+            $request = Http::connectTimeout($timeout)->timeout($timeout)->acceptJson();
+            if ($apiKey !== '') {
+                $request = $request->withHeaders(['X-Api-Key' => $apiKey]);
+            }
+            $response = $request->get("{$baseUrl}/api/sessions/{$session}/qr");
+        } catch (\Throwable) {
+            return ApiError::response('WAHA_UNREACHABLE', 'Gateway WhatsApp TATAP tidak dapat dihubungi.', 503);
+        }
+
+        $payload = $response->json();
+        if (! $response->successful() || ! is_array($payload)) {
+            return ApiError::response('WAHA_QR_UNAVAILABLE', 'QR gateway TATAP belum tersedia.', 503);
+        }
+
+        return response()->json([
+            'data' => [
+                'session' => $session,
+                'status' => isset($payload['status']) && is_string($payload['status']) ? $payload['status'] : null,
+                'qr' => isset($payload['qr']) && is_string($payload['qr']) ? $payload['qr'] : null,
+            ],
+        ])->header('Cache-Control', 'no-store');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function sharedGatewayStatus(): array
+    {
+        $baseUrl = rtrim((string) config('tatap.whatsapp.shared.base_url', 'http://waha:3000'), '/');
+        $session = (string) config('tatap.whatsapp.shared.session', 'default');
+        $apiKey = (string) config('tatap.whatsapp.shared.api_key', '');
+        $timeout = max(0.2, (float) config('tatap.whatsapp.waha.timeout', 5.0));
+
+        try {
+            $request = Http::connectTimeout($timeout)->timeout($timeout)->acceptJson();
+            if ($apiKey !== '') {
+                $request = $request->withHeaders(['X-Api-Key' => $apiKey]);
+            }
+            $response = $request->get("{$baseUrl}/api/sessions/{$session}");
+        } catch (\Throwable) {
+            return ['reachable' => false, 'session' => $session, 'status' => 'UNREACHABLE', 'qr_required' => false, 'me' => null, 'plan' => $this->gateway->plan()];
+        }
+
+        $json = $response->json();
+        $status = is_array($json) && isset($json['status']) && is_string($json['status'])
+            ? strtoupper($json['status'])
+            : ($response->successful() ? 'UNKNOWN' : 'ERROR');
+
+        return [
+            'reachable' => $response->successful(),
+            'session' => $session,
+            'status' => $status,
+            'qr_required' => in_array($status, ['SCAN_QR_CODE', 'STARTING', 'STOPPED'], true),
+            'me' => is_array($json) ? ($json['me'] ?? null) : null,
+            'plan' => $this->gateway->plan(),
+            'weekly_limit' => $this->gateway->weeklyLimit(),
+        ];
+    }
+
     public function qr(): JsonResponse
     {
         $baseUrl = rtrim((string) config('tatap.whatsapp.waha.base_url', 'http://waha:3000'), '/');

@@ -13,6 +13,7 @@ import {
   History,
   IdCard,
   LayoutDashboard,
+  MessageCircle,
   MonitorSmartphone,
   ScanFace,
   Settings,
@@ -47,6 +48,7 @@ const NAV_CATALOG = {
   history: { label: 'Riwayat', href: '/app/history', icon: History },
   'leave-new': { label: 'Ajukan Izin', href: '/app/leave/new', icon: CalendarPlus },
   kiosk: { label: 'Kiosk', href: '/kiosk', icon: ScanFace },
+  'platform-wa': { label: 'WhatsApp TATAP', href: '/app/platform/whatsapp', icon: MessageCircle },
   profile: { label: 'Profil', href: '/app/profile', icon: UserRound },
 } satisfies Record<string, { label: string; href: string; icon: LucideIcon }>
 

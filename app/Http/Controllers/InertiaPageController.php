@@ -231,6 +231,11 @@ class InertiaPageController extends Controller
         return Inertia::render('StudentHistory');
     }
 
+    public function platformWhatsApp(): InertiaResponse
+    {
+        return Inertia::render('PlatformWhatsApp');
+    }
+
     public function profile(): InertiaResponse
     {
         return Inertia::render('ProfilePage');

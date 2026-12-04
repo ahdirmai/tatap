@@ -51,6 +51,10 @@ Route::prefix('api/v1')
             });
         });
 
+        // Platform super admin: TATAP shared WhatsApp gateway (separate from school WA).
+        Route::get('platform/whatsapp', [NotificationController::class, 'platformStatus']);
+        Route::get('platform/whatsapp/qr', [NotificationController::class, 'platformQr']);
+
         // F-07: Offline Ed25519 License (activation stays callable during READ_ONLY to allow recovery)
         Route::middleware('permission:license.manage')->group(function (): void {
             Route::get('license', [LicenseController::class, 'show']);

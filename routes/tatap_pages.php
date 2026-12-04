@@ -83,6 +83,12 @@ Route::prefix('app')->middleware([AuthenticateStaffSession::class])->group(funct
     Route::get('/reports', [InertiaPageController::class, 'reports'])
         ->middleware('permission:report.export');
 
+    Route::get('/platform/whatsapp', function (Request $request) {
+        abort_unless($request->user()?->hasRole('super_admin') ?? false, 403);
+
+        return app(InertiaPageController::class)->platformWhatsApp();
+    });
+
     Route::get('/settings', function (Request $request) {
         $user = $request->user();
         abort_unless(

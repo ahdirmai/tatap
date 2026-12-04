@@ -53,6 +53,7 @@ final class NavigationResolver
                 'super_admin' => (function () use ($add): void {
                     $add('operations', '/app/operations');
                     $add('devices', '/app/devices');
+                    $add('platform-wa', '/app/platform/whatsapp');
                     $add('settings', '/app/settings');
                 })(),
                 'operator_tu' => (function () use ($add): void {
