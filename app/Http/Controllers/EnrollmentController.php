@@ -464,6 +464,22 @@ class EnrollmentController extends Controller
             return $this->queueEnrollmentReview($userId, $samplePath, $qualityScore, $reviewReason, $actor, $request);
         }
 
+        // A valid JPEG outside the 256x256/40 KB crop boundary is a client-shape problem,
+        // not a quality review case; say so instead of the generic rejection.
+        if (in_array($rawErrorCode, ['invalid_dimensions', 'payload_too_large', 'unsupported_media_type', 'invalid_crop'], true)) {
+            $message = $rawErrorCode === 'payload_too_large'
+                ? 'Sampel wajah melebihi 40 KB setelah dipotong. Gunakan foto yang lebih dekat.'
+                : 'Sampel wajah harus berupa JPEG 256×256 piksel yang terpotong rapi di area wajah.';
+
+            return [
+                'user_id' => $userId,
+                'status' => 'REJECTED',
+                'error_code' => 'INVALID_FACE_CROP',
+                'message' => $message,
+                'http_error' => ['code' => 'INVALID_FACE_CROP', 'message' => $message, 'status' => 422],
+            ];
+        }
+
         if ($httpResponse->serverError() || $httpResponse->status() === 503) {
             return [
                 'user_id' => $userId,

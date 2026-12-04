@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { ApiClientError, apiRequest, formatDateId, formatInitials, formatTimeWib } from '../lib/api'
+import { TatapBrandMark } from '../components/TatapBrandMark'
 import type { SharedPageProps } from '../types/tatap'
 
 type PortalScreen = 'exchange' | 'proof' | 'leave' | 'consent' | 'expired'
@@ -134,9 +135,7 @@ function PortalShell({
       <Head title={title} />
       <main className="mobile-shell">
         <header className="flex flex-wrap items-center gap-3 pb-4">
-          <span className="inline-grid size-10 place-items-center rounded-xl bg-[var(--ink)] text-sm font-extrabold text-[var(--lime-strong)]">
-            TT
-          </span>
+          <TatapBrandMark logoPath={school?.logo_path} size={40} />
           <div className="min-w-0 grow">
             <div className="text-sm font-bold leading-tight">{school?.school_name ?? 'Portal Orang Tua'}</div>
             <div className="tiny muted">Portal Orang Tua</div>

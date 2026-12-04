@@ -9,6 +9,7 @@ import {
   WifiOff,
 } from 'lucide-react'
 import type { SharedPageProps } from '../types/tatap'
+import { TatapBrandMark } from '../components/TatapBrandMark'
 
 interface StatusErrorProps {
   code?: number
@@ -91,9 +92,7 @@ export default function StatusError({ code = 404, title, message }: StatusErrorP
       <Head title={`${code} · ${resolvedTitle}`} />
       <div className="bento-mesh flex min-h-dvh flex-col items-center justify-center bg-[var(--canvas)] px-4 py-12 text-[var(--ink)]">
         <div className="mb-6 flex items-center gap-2.5 text-sm font-bold tracking-tight">
-          <span className="inline-grid size-8 place-items-center rounded-xl bg-[var(--ink)] text-xs font-extrabold text-[var(--lime-strong)]">
-            TT
-          </span>
+          <TatapBrandMark logoPath={school?.logo_path} size={32} />
           <span>{school?.school_name ?? 'TATAP Smart School'}</span>
         </div>
 

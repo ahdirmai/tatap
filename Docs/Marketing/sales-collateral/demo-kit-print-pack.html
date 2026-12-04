@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TATAP — Identitas Visual Demo Kit Portabel (Print &amp; Field Pack)</title>
+  <link rel="icon" type="image/svg+xml" href="../brand-design-kit/assets/favicon.svg" />
+  <link rel="stylesheet" href="../brand-design-kit/brand-tokens.css" />
+  <style>
+    @font-face {
+      font-family: 'Plus Jakarta Sans';
+      src: url('../../../landing/public/fonts/plus-jakarta-sans-var.woff2') format('woff2');
+      font-weight: 200 800;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', var(--tatap-font-sans);
+      background: #E2E8F0;
+      color: var(--tatap-ink);
+      -webkit-font-smoothing: antialiased;
+      padding: 84px 20px 60px;
+    }
+
+    /* Screen Control Bar */
+    .screen-bar {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      width: min(1120px, calc(100% - 28px));
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      box-shadow: var(--tatap-shadow-pill);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .screen-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .screen-bar-left img { height: 28px; width: auto; }
+    .screen-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .screen-nav a {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+    .screen-nav a:hover { background: rgba(15, 23, 42, 0.06); color: #0F172A; }
+    .qr-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .qr-input {
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-family: var(--tatap-font-mono);
+      width: 220px;
+      background: #FFFFFF;
+    }
+    .btn-print {
+      border: none;
+      cursor: pointer;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+    }
+    .btn-print.lime { background: #BEF264; color: #0F172A; }
+
+    /* Print Sheet Container (A4 Portrait = 210mm x 297mm) */
+    .print-sheet {
+      width: 210mm;
+      height: 297mm;
+      margin: 0 auto 24px;
+      background: #FFFFFF;
+      padding: 10mm 12mm;
+      box-shadow: 0 22px 54px -20px rgba(15, 23, 42, 0.22);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+    .print-sheet:last-of-type {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      border-bottom: 1.5px solid #0F172A;
+      padding-bottom: 7px;
+      margin-bottom: 10px;
+    }
+    .sheet-kicker {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--tatap-sage-text);
+    }
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+    }
+    .sheet-spec {
+      font-family: var(--tatap-font-mono);
+      font-size: 9px;
+      color: var(--tatap-ink-muted);
+      text-align: right;
+      line-height: 1.45;
+    }
+    .sheet-footer {
+      border-top: 1px solid rgba(15, 23, 42, 0.12);
+      padding-top: 6px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5px;
+      color: var(--tatap-ink-muted);
+      font-family: var(--tatap-font-mono);
+    }
+
+    /* Crop Marks Helper */
+    .crop-wrap {
+      position: relative;
+      display: inline-block;
+      padding: 4.5mm;
+    }
+    .crop-mark {
+      position: absolute;
+      width: 3.5mm;
+      height: 3.5mm;
+      pointer-events: none;
+    }
+    .cm-tl { top: 0; left: 0; border-right: 0.35mm solid #64748B; border-bottom: 0.35mm solid #64748B; }
+    .cm-tr { top: 0; right: 0; border-left: 0.35mm solid #64748B; border-bottom: 0.35mm solid #64748B; }
+    .cm-bl { bottom: 0; left: 0; border-right: 0.35mm solid #64748B; border-top: 0.35mm solid #64748B; }
+    .cm-br { bottom: 0; right: 0; border-left: 0.35mm solid #64748B; border-top: 0.35mm solid #64748B; }
+
+    .dim-tag {
+      font-family: var(--tatap-font-mono);
+      font-size: 8.5px;
+      color: #475569;
+      background: #F1F5F9;
+      padding: 2px 7px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .pill-lime { background: #BEF264; color: #0F172A; }
+    .pill-dark { background: #0F172A; color: #FFFFFF; }
+    .pill-sage { background: #DCFCE7; color: #166534; }
+    .pill-amber { background: #FEF08A; color: #854D0E; }
+
+    /* =========================================================================
+       COMPONENT (a): MINI PC TOP STICKERS (84x84mm print scale) & STAND STRIPS
+       ========================================================================= */
+    .sticker-grid-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6mm;
+    }
+    .minipc-skin {
+      width: 82mm;
+      height: 82mm;
+      border-radius: 9mm;
+      padding: 7mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .minipc-skin.dark {
+      background: radial-gradient(60mm 50mm at 85% 15%, rgba(190, 242, 100, 0.22), transparent 70%),
+                  linear-gradient(155deg, #17233B 0%, #0F172A 60%, #080D18 100%);
+      color: #FFFFFF;
+      border: 0.4mm solid #334155;
+    }
+    .minipc-skin.lime {
+      background: linear-gradient(145deg, #ECFCCB 0%, #D9F99D 44%, #BEF264 100%);
+      color: #0F172A;
+      border: 0.4mm solid #A3E635;
+    }
+
+    .stand-strip-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6mm;
+      margin-top: 4mm;
+    }
+    .stand-strip {
+      width: 82mm;
+      height: 122mm;
+      border-radius: 7mm;
+      padding: 6.5mm 6mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .stand-strip.dark {
+      background: linear-gradient(180deg, #0F172A 0%, #152136 62%, #0A101E 100%);
+      color: #FFFFFF;
+      border: 0.4mm solid #334155;
+    }
+    .stand-strip.lime {
+      background: linear-gradient(180deg, #ECFCCB 0%, #D9F99D 46%, #BEF264 100%);
+      color: #0F172A;
+      border: 0.4mm solid #A3E635;
+    }
+    .viewfinder-mini {
+      border: 0.5mm dashed rgba(190, 242, 100, 0.6);
+      border-radius: 5mm;
+      padding: 4.5mm;
+      text-align: center;
+    }
+    .stand-strip.lime .viewfinder-mini {
+      border-color: rgba(15, 23, 42, 0.35);
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    /* =========================================================================
+       COMPONENT (b): KIOSK LIVE DEMO WELCOME SCREEN (16:9 & 9:16)
+       ========================================================================= */
+    .kiosk-16x9 {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      background: radial-gradient(360px 260px at 34% 48%, rgba(190, 242, 100, 0.2), transparent 70%),
+                  linear-gradient(145deg, #162238 0%, #0F172A 62%, #080D18 100%);
+      color: #FFFFFF;
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      border: 3px solid #1E293B;
+      position: relative;
+    }
+    .kiosk-cam-zone {
+      border: 1.5px solid rgba(190, 242, 100, 0.38);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .vf-box {
+      width: 112px;
+      height: 112px;
+      margin: 6px auto;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vf-c {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: #BEF264;
+      border-style: solid;
+    }
+    .vf-tl { top: 0; left: 0; border-width: 3.5px 0 0 3.5px; border-top-left-radius: 10px; }
+    .vf-tr { top: 0; right: 0; border-width: 3.5px 3.5px 0 0; border-top-right-radius: 10px; }
+    .vf-bl { bottom: 0; left: 0; border-width: 0 0 3.5px 3.5px; border-bottom-left-radius: 10px; }
+    .vf-br { bottom: 0; right: 0; border-width: 0 3.5px 3.5px 0; border-bottom-right-radius: 10px; }
+    .vf-beam {
+      position: absolute;
+      top: 22%;
+      left: 8px;
+      right: 8px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #D9F99D, #BEF264, transparent);
+      box-shadow: 0 0 12px rgba(190, 242, 100, 0.8);
+    }
+
+    .kiosk-bottom-row {
+      display: grid;
+      grid-template-columns: 205px 1fr;
+      gap: 16px;
+      margin-top: 12px;
+      align-items: stretch;
+    }
+    .kiosk-9x16 {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      border-radius: 22px;
+      background: radial-gradient(200px 220px at 50% 40%, rgba(190, 242, 100, 0.22), transparent 70%),
+                  linear-gradient(180deg, #0F172A 0%, #152136 58%, #090E1A 100%);
+      color: #FFFFFF;
+      padding: 14px;
+      border: 3px solid #1E293B;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kiosk-spec-card {
+      background: #F4F5F7;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* =========================================================================
+       COMPONENT (c): PVC CR80 STUDENT DEMO CARD (EXACT 85.6mm x 54mm!)
+       ========================================================================= */
+    .cr80-pair {
+      display: flex;
+      flex-direction: column;
+      gap: 10mm;
+      align-items: center;
+      margin: auto 0;
+    }
+    .cr80-card {
+      width: 85.6mm;
+      height: 54mm;
+      border-radius: 3.18mm; /* Standard ISO/IEC 7810 ID-1 corner radius */
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 8px 22px -10px rgba(15, 23, 42, 0.2);
+      border: 0.25mm solid rgba(15, 23, 42, 0.14);
+    }
+    .cr80-front {
+      background: radial-gradient(45mm 30mm at 95% 95%, rgba(217, 249, 157, 0.52), transparent 70%), #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .cr80-front-head {
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 3.2mm 4mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.2mm solid #BEF264;
+    }
+    .cr80-front-body {
+      padding: 3.2mm 4mm 2.5mm;
+      display: grid;
+      grid-template-columns: 18mm 1fr;
+      gap: 3.5mm;
+      align-items: center;
+      flex: 1;
+    }
+    .cr80-photo {
+      width: 18mm;
+      height: 22.5mm;
+      border-radius: 3mm;
+      background: linear-gradient(160deg, #E2E8F0 0%, #CBD5E1 100%);
+      border: 0.4mm solid #0F172A;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      overflow: hidden;
+      position: relative;
+    }
+    .cr80-front-foot {
+      padding: 1.8mm 4mm 2.4mm;
+      border-top: 0.25mm solid rgba(15, 23, 42, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 6.2pt;
+      color: #64748B;
+    }
+
+    .cr80-back {
+      background: linear-gradient(155deg, #162238 0%, #0F172A 100%);
+      color: #FFFFFF;
+      padding: 3.8mm 4.5mm;
+      display: grid;
+      grid-template-columns: 28mm 1fr;
+      gap: 4mm;
+      align-items: center;
+    }
+    .cr80-qr-box {
+      background: #FFFFFF;
+      border-radius: 3mm;
+      padding: 1.8mm;
+      text-align: center;
+    }
+    .cr80-qr-box svg {
+      width: 24mm;
+      height: 24mm;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* =========================================================================
+       COMPONENT (d): TABLE TENT A5 PORTRAIT (EXACT 148mm x 210mm!)
+       ========================================================================= */
+    .tent-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+    }
+    .tent-a5 {
+      width: 148mm;
+      height: 210mm;
+      background:
+        radial-gradient(95mm 65mm at 10% 4%, rgba(217, 249, 157, 0.55), transparent 65%),
+        radial-gradient(85mm 65mm at 92% 96%, rgba(220, 252, 231, 0.65), transparent 65%),
+        #F4F5F7;
+      border-radius: 4mm;
+      border: 0.35mm solid rgba(15, 23, 42, 0.14);
+      padding: 9mm 10mm 8mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .tent-fold-line {
+      width: 148mm;
+      border-top: 0.4mm dashed #64748B;
+      margin-top: 3mm;
+      padding-top: 2mm;
+      text-align: center;
+      font-family: var(--tatap-font-mono);
+      font-size: 7.5pt;
+      color: #64748B;
+    }
+    .tent-qr-card {
+      background: #FFFFFF;
+      border: 0.4mm solid rgba(15, 23, 42, 0.08);
+      border-radius: 6mm;
+      padding: 6mm;
+      text-align: center;
+      box-shadow: 0 12px 30px -12px rgba(15, 23, 42, 0.12);
+    }
+    .tent-qr-frame {
+      width: 58mm;
+      height: 58mm;
+      margin: 0 auto;
+      padding: 3mm;
+      border-radius: 4.5mm;
+      border: 0.7mm solid #0F172A;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 2mm rgba(190, 242, 100, 0.45);
+    }
+    .tent-qr-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .tent-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3mm;
+    }
+    .tent-step {
+      background: #FFFFFF;
+      border: 0.3mm solid rgba(15, 23, 42, 0.08);
+      border-radius: 4mm;
+      padding: 3.5mm;
+      text-align: left;
+    }
+    .tent-step .num-badge {
+      display: inline-block;
+      background: #0F172A;
+      color: #BEF264;
+      font-family: var(--tatap-font-mono);
+      font-size: 8pt;
+      font-weight: 800;
+      padding: 1mm 2.2mm;
+      border-radius: 999px;
+      margin-bottom: 1.5mm;
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        padding: 0 !important;
+      }
+      .screen-bar { display: none !important; }
+      .print-sheet {
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Screen Toolbar (Hidden When Printing) -->
+  <div class="screen-bar">
+    <div class="screen-bar-left">
+      <img src="../brand-design-kit/assets/tatap-lockup-dark.svg" alt="TATAP" />
+      <span style="font-size:12px; font-weight:700; color:#475569;">Demo Kit Print Pack</span>
+    </div>
+    <div class="screen-nav">
+      <a href="#sheet-a">(a) Stiker Mini PC &amp; Stand</a>
+      <a href="#sheet-b">(b) Kiosk Welcome 16:9 &amp; 9:16</a>
+      <a href="#sheet-c">(c) Kartu PVC CR80</a>
+      <a href="#sheet-d">(d) Table Tent A5</a>
+    </div>
+    <div class="qr-input-wrap">
+      <input id="qrUrlInput" class="qr-input" type="text" value="https://tatap.id/demo/magic-link" maxlength="50" title="URL Simulasi WA Magic Link (maks. 50 karakter)" />
+      <button type="button" class="btn-print lime" id="updateQrBtn">Update QR</button>
+      <button type="button" class="btn-print" onclick="window.print()">Cetak Pack (4 Lembar A4)</button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       SHEET 1: (a) STIKER / SKIN BRANDING MINI PC N100 & TIANG KIOSK STAND
+       ========================================================================= -->
+  <section id="sheet-a" class="print-sheet">
+    <div>
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-kicker">DEMO KIT PACK · LEMBAR 01 / 04 · KOMPONEN (a)</div>
+          <h1 class="sheet-title">Stiker / Skin Branding Mini PC Intel N100 &amp; Tiang Kiosk Stand</h1>
+        </div>
+        <div class="sheet-spec">
+          MEDIA: VINYL MATTE LAMINASI DOFF<br />
+          MINI PC SKIN: 82×82mm (SKALA 1:1) · STAND STRIP: 82×122mm
+        </div>
+      </div>
+
+      <!-- Mini PC Top Cover Stickers (Dark & Lime Variants) -->
+      <div class="sticker-grid-top">
+        <div>
+          <span class="dim-tag">Mini PC N100 Top Skin · Varian Dark (#0F172A) · 82×82mm</span><br />
+          <div class="crop-wrap">
+            <span class="crop-mark cm-tl"></span><span class="crop-mark cm-tr"></span>
+            <span class="crop-mark cm-bl"></span><span class="crop-mark cm-br"></span>
+            <div class="minipc-skin dark">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <img src="../brand-design-kit/assets/tatap-lockup-light.svg" alt="TATAP" style="height:8.5mm; width:auto;" />
+                <span class="pill pill-lime" style="font-size:7pt; padding:1.2mm 2.4mm;">DEMO KIT</span>
+              </div>
+              <div>
+                <div style="font-size:13pt; font-weight:800; letter-spacing:-0.03em; line-height:1.12;">
+                  Local Biometric<br /><span style="color:#BEF264;">School Server</span>
+                </div>
+                <div style="font-size:7pt; color:#94A3B8; margin-top:2mm; line-height:1.35;">
+                  Rust + ONNX + pgvector · Face Rec &lt; 2 Detik<br />
+                  Kapasitas hingga 2.500 siswa · Offline-First
+                </div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; border-top:0.25mm solid rgba(255,255,255,0.14); padding-top:2.5mm; font-family:var(--tatap-font-mono); font-size:6.5pt; color:#CBD5E1;">
+                <span>INTEL N100 · ON-PREMISE</span>
+                <span style="color:#BEF264; font-weight:700;">● READY</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <span class="dim-tag">Mini PC N100 Top Skin · Varian Lime Glossy (#BEF264) · 82×82mm</span><br />
+          <div class="crop-wrap">
+            <span class="crop-mark cm-tl"></span><span class="crop-mark cm-tr"></span>
+            <span class="crop-mark cm-bl"></span><span class="crop-mark cm-br"></span>
+            <div class="minipc-skin lime">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <img src="../brand-design-kit/assets/tatap-lockup-dark.svg" alt="TATAP" style="height:8.5mm; width:auto;" />
+                <span class="pill pill-dark" style="font-size:7pt; padding:1.2mm 2.4mm;">ON-PREMISE</span>
+              </div>
+              <div>
+                <div style="font-size:13pt; font-weight:800; letter-spacing:-0.03em; line-height:1.12;">
+                  Sekali Tatap,<br />Hadir Tercatat.
+                </div>
+                <div style="font-size:7pt; color:#1E293B; margin-top:2mm; line-height:1.35; font-weight:600;">
+                  Server Lokal Milik Sekolah · Setup &lt; 30 Menit<br />
+                  Tetap Berjalan Meski Internet Padam
+                </div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; border-top:0.25mm solid rgba(15,23,42,0.16); padding-top:2.5mm; font-family:var(--tatap-font-mono); font-size:6.5pt; font-weight:700;">
+                <span>DAPODIK &amp; e-RAPOR READY</span>
+                <span>&lt;2 DTK</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kiosk Stand Vertical Branding Strips (Dark & Lime Variants) -->
+      <div class="stand-strip-row">
+        <div>
+          <span class="dim-tag">Stiker Tiang Kiosk Stand · Varian Dark · 82×122mm</span><br />
+          <div class="crop-wrap">
+            <span class="crop-mark cm-tl"></span><span class="crop-mark cm-tr"></span>
+            <span class="crop-mark cm-bl"></span><span class="crop-mark cm-br"></span>
+            <div class="stand-strip dark">
+              <div style="text-align:center;">
+                <img src="../brand-design-kit/assets/tatap-icon-light.svg" alt="TATAP" style="width:16mm; height:16mm; margin:0 auto 3mm; display:block;" />
+                <div style="font-size:14pt; font-weight:800; letter-spacing:0.12em;">TATAP</div>
+                <div style="font-size:7pt; color:#94A3B8; margin-top:1mm;">SMART SCHOOL GATE</div>
+              </div>
+              <div class="viewfinder-mini">
+                <span class="pill pill-lime" style="font-size:7.5pt; padding:1.2mm 3mm;">SCAN WAJAH &lt; 2 DETIK</span>
+                <div style="font-size:12pt; font-weight:800; margin-top:3mm; line-height:1.18;">
+                  Cukup Tatap Kamera.<br /><span style="color:#BEF264;">Tanpa Antre. Tanpa Sentuh.</span>
+                </div>
+                <div style="font-size:7pt; color:#CBD5E1; margin-top:2.5mm;">
+                  Notifikasi foto kehadiran otomatis terkirim ke WhatsApp Orang Tua dalam &lt; 10 detik.
+                </div>
+              </div>
+              <div style="text-align:center; font-size:7pt; color:#94A3B8; border-top:0.25mm solid rgba(255,255,255,0.14); padding-top:3mm;">
+                <strong style="color:#FFFFFF;">FALLBACK:</strong> Dynamic QR Kartu Pelajar (10 Detik)<br />
+                Aset On-Premise · Anti-Bolos Jam Tengah
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <span class="dim-tag">Stiker Tiang Kiosk Stand · Varian Lime Glossy · 82×122mm</span><br />
+          <div class="crop-wrap">
+            <span class="crop-mark cm-tl"></span><span class="crop-mark cm-tr"></span>
+            <span class="crop-mark cm-bl"></span><span class="crop-mark cm-br"></span>
+            <div class="stand-strip lime">
+              <div style="text-align:center;">
+                <img src="../brand-design-kit/assets/tatap-icon-dark.svg" alt="TATAP" style="width:16mm; height:16mm; margin:0 auto 3mm; display:block;" />
+                <div style="font-size:14pt; font-weight:800; letter-spacing:0.12em;">TATAP</div>
+                <div style="font-size:7pt; color:#334155; font-weight:700; margin-top:1mm;">LIVE DEMO GERBANG PINTAR</div>
+              </div>
+              <div class="viewfinder-mini">
+                <span class="pill pill-dark" style="font-size:7.5pt; padding:1.2mm 3mm;">SEKALI TATAP, HADIR TERCATAT</span>
+                <div style="font-size:12pt; font-weight:800; margin-top:3mm; line-height:1.18;">
+                  Uji Kecepatan<br />Face Recognition &lt; 2 Detik
+                </div>
+                <div style="font-size:7.2pt; color:#1E293B; margin-top:2.5mm; font-weight:600;">
+                  Anti-Spoofing · Offline-First · Validasi Jam Pelajaran (BOLOS_JP) · Zero-App WA Ortu
+                </div>
+              </div>
+              <div style="text-align:center; font-size:7pt; font-weight:700; border-top:0.25mm solid rgba(15,23,42,0.18); padding-top:3mm;">
+                Beli Putus Mulai Rp 7,5 Jt · Siap SIPLah &amp; Dana BOS<br />
+                Live Demo 15 Menit — Hubungi Tim TATAP
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-footer">
+      <span>TATAP BRAND DESIGN KIT · DEMO KIT FIELD PACKAGING</span>
+      <span>POTONG MENGIKUTI TANDA CROP CORNER (BLEED SAFE)</span>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SHEET 2: (b) KIOSK LIVE DEMO IDLE / WELCOME SCREEN (16:9 & 9:16)
+       ========================================================================= -->
+  <section id="sheet-b" class="print-sheet">
+    <div>
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-kicker">DEMO KIT PACK · LEMBAR 02 / 04 · KOMPONEN (b)</div>
+          <h1 class="sheet-title">Kiosk Live Demo Idle / Welcome Screen (16:9 &amp; 9:16 Preview)</h1>
+        </div>
+        <div class="sheet-spec">
+          TARGET LAYAR: TABLET KIOSK 10"–11" / MONITOR GERBANG<br />
+          LANDSCAPE 1920×1080 (16:9) &amp; PORTRAIT 1080×1920 (9:16)
+        </div>
+      </div>
+
+      <!-- 16:9 Landscape Welcome Screen -->
+      <span class="dim-tag">Varian 16:9 Landscape (1920×1080) — Monitor / Tablet Kiosk Horizontal</span>
+      <div class="kiosk-16x9">
+        <div class="kiosk-cam-zone">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="pill pill-sage" style="font-size:8.5px;">● RUST ENGINE ONLINE · 420ms</span>
+            <span style="font-family:var(--tatap-font-mono); font-size:9px; color:#BEF264;">CAM 01 · LIVENESS ON</span>
+          </div>
+          <div class="vf-box">
+            <span class="vf-c vf-tl"></span><span class="vf-c vf-tr"></span>
+            <span class="vf-c vf-bl"></span><span class="vf-c vf-br"></span>
+            <div class="vf-beam"></div>
+            <div style="text-align:center;">
+              <div style="font-size:9px; font-weight:800; color:#BEF264; letter-spacing:0.06em;">POSISIKAN WAJAH</div>
+              <div style="font-size:8px; color:#94A3B8; margin-top:2px;">Jarak 40–80 cm</div>
+            </div>
+          </div>
+          <div style="background:rgba(190,242,100,0.14); border:1px solid rgba(190,242,100,0.45); border-radius:12px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:10.5px; font-weight:800; color:#FFFFFF;">Raka Pratama · XI IPA 1</div>
+              <div style="font-size:8.5px; color:#DCFCE7;">✓ Hadir 06:42 WIB · WA Ortu Terkirim</div>
+            </div>
+            <span class="pill pill-lime" style="font-size:8.5px;">420ms</span>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <img src="../brand-design-kit/assets/tatap-lockup-light.svg" alt="TATAP" style="height:24px; width:auto;" />
+            <span style="font-family:var(--tatap-font-mono); font-size:13px; font-weight:800; font-variant-numeric:tabular-nums;">06:42 WIB</span>
+          </div>
+          <div>
+            <span class="pill pill-lime" style="font-size:8.5px;">MODE PRESENTASI SEKOLAH</span>
+            <h2 style="font-size:19px; font-weight:800; letter-spacing:-0.03em; line-height:1.15; margin-top:8px;">
+              TATAP Live Demo —<br /><span style="color:#BEF264;">Scan Wajah &lt; 2 Detik</span>
+            </h2>
+            <p style="font-size:9.5px; color:#CBD5E1; margin-top:6px; line-height:1.4;">
+              Silakan Bapak/Ibu tatap kamera untuk menguji kecepatan biometrik lokal + notifikasi WhatsApp Magic Link secara real-time.
+            </p>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div style="background:rgba(255,255,255,0.08); border-radius:10px; padding:6px 9px; font-size:8.5px; color:#CBD5E1; flex:1;">
+              Mode: <strong style="color:#BEF264;">Offline-First Ready</strong>
+            </div>
+            <div style="background:#FFFFFF; color:#0F172A; border-radius:10px; padding:6px 10px; font-size:8.5px; font-weight:800;">
+              ⌗ Fallback Dynamic QR
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9:16 Portrait Tablet Stand Preview + Operational UI Notes -->
+      <div class="kiosk-bottom-row">
+        <div>
+          <span class="dim-tag">Varian 9:16 Portrait (1080×1920)</span>
+          <div class="kiosk-9x16">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <img src="../brand-design-kit/assets/tatap-lockup-light.svg" alt="TATAP" style="height:18px; width:auto;" />
+              <span class="pill pill-sage" style="font-size:7.5px; padding:2px 7px;">● LAN</span>
+            </div>
+            <div style="text-align:center;">
+              <span class="pill pill-lime" style="font-size:7.5px; padding:2px 8px;">TATAP LIVE DEMO</span>
+              <div style="font-size:14px; font-weight:800; line-height:1.15; margin-top:6px;">
+                Scan Wajah<br /><span style="color:#BEF264;">&lt; 2 Detik</span>
+              </div>
+              <div class="vf-box" style="width:94px; height:94px; margin:10px auto;">
+                <span class="vf-c vf-tl"></span><span class="vf-c vf-tr"></span>
+                <span class="vf-c vf-bl"></span><span class="vf-c vf-br"></span>
+                <div class="vf-beam"></div>
+                <span style="font-size:8px; color:#BEF264; font-weight:700;">TATAP KAMERA</span>
+              </div>
+            </div>
+            <div>
+              <div style="background:rgba(190,242,100,0.14); border:1px solid rgba(190,242,100,0.45); border-radius:10px; padding:7px 8px; margin-bottom:7px;">
+                <div style="font-size:9.5px; font-weight:800;">Raka Pratama · XI IPA 1</div>
+                <div style="font-size:7.8px; color:#DCFCE7;">420ms · Suara Sapaan + WA Terkirim</div>
+              </div>
+              <div style="background:#FFFFFF; color:#0F172A; border-radius:9px; padding:6px; text-align:center; font-size:8px; font-weight:800;">
+                ⌗ Beralih ke Dynamic QR 10 Detik
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kiosk-spec-card">
+          <div>
+            <span class="pill pill-dark" style="font-size:8.5px;">SPESIFIKASI UI KIOSK MODE (REF. DOC 04)</span>
+            <h3 style="font-size:14px; font-weight:800; margin-top:8px;">Panduan Setup Layar Demo Kit di Ruang Kepala Sekolah</h3>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px; font-size:10px; color:#334155; line-height:1.45;">
+            <div style="background:#FFFFFF; border-radius:12px; padding:10px 12px; border:1px solid rgba(15,23,42,0.06);">
+              <strong style="color:#0F172A;">1. Umpan Balik Visual &amp; Audio Instan (&lt; 2 Detik):</strong><br />
+              Bingkai viewfinder menyala <strong>Hijau Glossy (#BEF264)</strong> saat wajah dikenali tepat waktu atau <strong>Kuning Amber (#FEF08A)</strong> jika melewati batas jam masuk, disertai kartu slide-up 2 detik &amp; suara <em>Text-to-Speech</em> lokal.
+            </div>
+            <div style="background:#FFFFFF; border-radius:12px; padding:10px 12px; border:1px solid rgba(15,23,42,0.06);">
+              <strong style="color:#0F172A;">2. Simulasi Uji Anti-Spoofing &amp; Offline-First:</strong><br />
+              Saat demo 15 menit, Sales dapat mengetes foto HP ke kamera (ditolak <em>liveness</em>), lalu memutus kabel internet Mini PC untuk membuktikan antrean <code>IndexedDB</code> tetap mencatat presensi tanpa henti.
+            </div>
+            <div style="background:#FFFFFF; border-radius:12px; padding:10px 12px; border:1px solid rgba(15,23,42,0.06);">
+              <strong style="color:#0F172A;">3. Tombol Fallback Dynamic QR (Anti-Masker/Helm):</strong><br />
+              Selalu tampil di sudut bawah kanan layar agar Kepala Sekolah melihat fleksibilitas gerbang saat siswa bermasker tebal menggunakan Kartu Pelajar Demo (Lembar 03).
+            </div>
+          </div>
+          <div style="background:#0F172A; color:#FFFFFF; border-radius:12px; padding:10px 12px; font-size:9.5px; display:flex; justify-content:space-between; align-items:center;">
+            <span><strong>Target Kinerja Internal LAN:</strong> 300ms – 650ms</span>
+            <span class="pill pill-lime" style="font-size:8.5px;">2.500 Siswa / Mini PC</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-footer">
+      <span>TATAP KIOSK LIVE DEMO SCREEN SPECIFICATION · SYNCED WITH 04_UI_UX_DESIGN_SYSTEM</span>
+      <span>REKOMENDASI HARDWARE: TABLET 10"–11" RAM ≥4GB + WEBCAM 1080p WIDE-ANGLE</span>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SHEET 3: (c) KARTU PELAJAR DEMO PVC CR80 (85.6mm x 54mm EXACT 1:1)
+       ========================================================================= -->
+  <section id="sheet-c" class="print-sheet">
+    <div>
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-kicker">DEMO KIT PACK · LEMBAR 03 / 04 · KOMPONEN (c)</div>
+          <h1 class="sheet-title">Kartu Pelajar Demo — PVC CR80 (85.6 × 54 mm · Depan &amp; Belakang)</h1>
+        </div>
+        <div class="sheet-spec">
+          STANDAR: ISO/IEC 7810 ID-1 (CR80 PVC + LANYARD)<br />
+          DIMENSI FISIK AKURAT: 85.6mm × 54mm · RADIUS 3.18mm
+        </div>
+      </div>
+    </div>
+
+    <div class="cr80-pair">
+      <!-- Front Side CR80 -->
+      <div style="text-align:center;">
+        <span class="dim-tag">SISI DEPAN · PVC CR80 (85.6 × 54 mm · Skala 1:1 Cetak) · White-Label Sekolah</span><br />
+        <div class="crop-wrap">
+          <span class="crop-mark cm-tl"></span><span class="crop-mark cm-tr"></span>
+          <span class="crop-mark cm-bl"></span><span class="crop-mark cm-br"></span>
+          <div class="cr80-card cr80-front">
+            <div class="cr80-front-head">
+              <div style="display:flex; align-items:center; gap:2.4mm; text-align:left;">
+                <img src="../brand-design-kit/web-pwa/svg/tatap-school-placeholder.svg" alt="Logo Sekolah" style="width:7.5mm; height:7.5mm; border-radius:2mm;" />
+                <div>
+                  <div style="font-size:8pt; font-weight:800; letter-spacing:0.01em; line-height:1.1;">SMAN CONTOH NUSANTARA</div>
+                  <div style="font-size:5.5pt; color:#CBD5E1;">NPSN 20109988 · KARTU PELAJAR DIGITAL DEMO</div>
+                </div>
+              </div>
+              <span class="pill pill-lime" style="font-size:5.8pt; padding:0.8mm 2mm;">DEMO KIT</span>
+            </div>
+
+            <div class="cr80-front-body">
+              <div class="cr80-photo" aria-label="Avatar Siswa Fiktif">
+                <svg viewBox="0 0 64 80" width="100%" height="100%" fill="none">
+                  <rect width="64" height="80" fill="#E2E8F0"/>
+                  <circle cx="32" cy="27" r="13" fill="#0F172A"/>
+                  <path d="M10 78C10 58 20 48 32 48C44 48 54 58 54 78" fill="#0F172A"/>
+                  <path d="M25 49L32 60L39 49" fill="#BEF264"/>
+                </svg>
+              </div>
+              <div style="text-align:left;">
+                <span class="pill pill-sage" style="font-size:5.6pt; padding:0.7mm 2mm;">● BIOMETRIK WAJAH AKTIF</span>
+                <div style="font-size:11.5pt; font-weight:800; letter-spacing:-0.02em; color:#0F172A; margin-top:1.5mm; line-height:1.1;">Raka Pratama</div>
+                <div style="font-size:8pt; font-weight:700; color:#166534; margin-top:0.8mm;">Kelas XI IPA 1</div>
+                <div style="margin-top:2.2mm; display:grid; grid-template-columns:1fr 1fr; gap:2mm; font-size:6pt;">
+                  <div>
+                    <span style="color:#64748B; display:block;">NISN (FIKTIF)</span>
+                    <strong style="font-family:var(--tatap-font-mono); color:#0F172A;">0084120981</strong>
+                  </div>
+                  <div>
+                    <span style="color:#64748B; display:block;">TAHUN AJARAN</span>
+                    <strong style="font-family:var(--tatap-font-mono); color:#0F172A;">2026 / 2027</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="cr80-front-foot">
+              <span>*Data siswa fiktif untuk simulasi demo</span>
+              <span style="display:inline-flex; align-items:center; gap:1.2mm; font-weight:700; color:#334155;">
+                <img src="../brand-design-kit/assets/tatap-icon-dark.svg" alt="" style="width:3.4mm; height:3.4mm;" />
+                Didukung oleh TATAP
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Back Side CR80 -->
+      <div style="text-align:center;">
+        <span class="dim-tag">SISI BELAKANG · PVC CR80 (85.6 × 54 mm · Skala 1:1) · Simulasi Dynamic QR TOTP 10 Detik</span><br />
+        <div class="crop-wrap">
+          <span class="crop-mark cm-tl"></span><span class="crop-mark cm-tr"></span>
+          <span class="crop-mark cm-bl"></span><span class="crop-mark cm-br"></span>
+          <div class="cr80-card cr80-back">
+            <div class="cr80-qr-box">
+              <div id="cr80QrMount"></div>
+              <div style="font-family:var(--tatap-font-mono); font-size:5.5pt; font-weight:800; color:#0F172A; margin-top:1mm;">TOTP · ROTASI 10 DTK</div>
+            </div>
+            <div style="text-align:left; display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <img src="../brand-design-kit/assets/tatap-lockup-light.svg" alt="TATAP" style="height:4.8mm; width:auto;" />
+                <span class="pill pill-lime" style="font-size:5.5pt; padding:0.7mm 1.8mm;">ANTI-SCREENSHOT</span>
+              </div>
+              <div style="font-size:6.3pt; color:#CBD5E1; line-height:1.45;">
+                <strong style="color:#FFFFFF; display:block; margin-bottom:1mm;">Panduan Presensi Gerbang &amp; Kelas:</strong>
+                1. Tatap kamera Kiosk gerbang (&lt; 2 dtk).<br />
+                2. Pindai QR ini sebagai <em>fallback</em> jika memakai masker tebal.<br />
+                3. Pada HP siswa, QR berubah tiap 10 detik (TOTP) agar tidak bisa dititipkan.<br />
+                4. Izin keluar jam belajar wajib <strong>Gate Pass</strong> Piket.
+              </div>
+              <div style="font-family:var(--tatap-font-mono); font-size:5.6pt; color:#BEF264; border-top:0.2mm solid rgba(255,255,255,0.16); padding-top:1.5mm;">
+                SALES DEMO KIT · SMAN CONTOH NUSANTARA
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Print Specification Note Box -->
+      <div style="width:160mm; background:#F4F5F7; border-radius:14px; padding:12px 16px; border:1px solid rgba(15,23,42,0.08); font-size:9.5px; color:#334155; display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div>
+          <strong style="color:#0F172A;">Spesifikasi Cetak Percetakan:</strong><br />
+          Bahan PVC 0.76mm CR80 (seukuran e-KTP), cetak 2 sisi UV/Sublimasi, finishing matte doff agar bebas pantulan kamera saat pindai QR, lengkap dengan slot lubang oval + lanyard hitam logo TATAP.
+        </div>
+        <div>
+          <strong style="color:#0F172A;">Kepatuhan White-Label (US-01) &amp; Privasi:</strong><br />
+          Logo &amp; nama sekolah tampil dominan di kop kartu sesuai Setup Wizard White-Label; data menggunakan identitas fiktif <em>Raka Pratama · XI IPA 1</em> demi kepatuhan privasi siswa.
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-footer">
+      <span>TATAP DEMO STUDENT CARD · ISO CR80 85.6×54mm · PRINT AT 100% SCALE (NO FIT-TO-PAGE)</span>
+      <span>DYNAMIC QR TOTP SIMULATION PAYLOAD EMBEDDED</span>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SHEET 4: (d) TABLE TENT A5 PORTRAIT (EXACT 148mm x 210mm!)
+       ========================================================================= -->
+  <section id="sheet-d" class="print-sheet">
+    <div>
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-kicker">DEMO KIT PACK · LEMBAR 04 / 04 · KOMPONEN (d)</div>
+          <h1 class="sheet-title">Table Tent A5 Portrait — QR Simulasi WA Magic Link Orang Tua</h1>
+        </div>
+        <div class="sheet-spec">
+          UKURAN CETAK: A5 PORTRAIT (148 × 210 mm) · ART CARTON 310gsm / ACRYLIC STAND<br />
+          TARUH DI MEJA KEPALA SEKOLAH SAAT LIVE DEMO 15 MENIT
+        </div>
+      </div>
+    </div>
+
+    <div class="tent-stage">
+      <span class="dim-tag">A5 Portrait · 148 × 210 mm (Skala 1:1) · QR Scannable Real-Time</span>
+      <div class="crop-wrap">
+        <span class="crop-mark cm-tl"></span><span class="crop-mark cm-tr"></span>
+        <span class="crop-mark cm-bl"></span><span class="crop-mark cm-br"></span>
+
+        <div class="tent-a5">
+          <!-- Tent Header -->
+          <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.9); padding:3mm 4.5mm; border-radius:999px; border:0.3mm solid #FFFFFF;">
+            <img src="../brand-design-kit/assets/tatap-lockup-dark.svg" alt="TATAP" style="height:6.8mm; width:auto;" />
+            <span class="pill pill-sage" style="font-size:7.5pt;">● ZERO-APP DEMO</span>
+          </div>
+
+          <!-- Headline -->
+          <div style="text-align:center; margin-top:2mm;">
+            <span class="pill pill-dark" style="font-size:7.5pt; padding:1.4mm 3.5mm;">COBA LANGSUNG DARI HP BAPAK / IBU</span>
+            <h2 style="font-size:19pt; font-weight:800; letter-spacing:-0.03em; line-height:1.18; margin-top:3mm; color:#0F172A;">
+              Simulasi WhatsApp<br /><span style="display:inline-block; margin-top:1.5mm; background:#BEF264; padding:0.8mm 3.5mm; border-radius:2.5mm;">Magic Link Orang Tua</span>
+            </h2>
+            <p style="font-size:8.5pt; color:#475569; margin-top:2.5mm; line-height:1.4;">
+              Rasakan pengalaman orang tua menerima foto bukti kehadiran anak secara <em>real-time</em> — <strong>tanpa menginstal aplikasi &amp; tanpa lupa password</strong>.
+            </p>
+          </div>
+
+          <!-- Large Scannable QR Box -->
+          <div class="tent-qr-card">
+            <div class="tent-qr-frame" id="tentQrMount"></div>
+            <div style="margin-top:4mm; font-size:9pt; font-weight:800; color:#0F172A;">Arahkan Kamera HP Bapak/Ibu ke QR di Atas</div>
+            <div id="tentQrUrlLabel" style="font-family:var(--tatap-font-mono); font-size:7.8pt; color:#166534; font-weight:700; margin-top:1mm;">https://tatap.id/demo/magic-link</div>
+          </div>
+
+          <!-- 3 Steps -->
+          <div class="tent-steps">
+            <div class="tent-step">
+              <span class="num-badge">01</span>
+              <div style="font-size:8pt; font-weight:800; color:#0F172A;">Scan dari Kamera</div>
+              <div style="font-size:7pt; color:#64748B; margin-top:0.8mm; line-height:1.3;">Langsung terbuka di browser HP tanpa unduh aplikasi.</div>
+            </div>
+            <div class="tent-step">
+              <span class="num-badge">02</span>
+              <div style="font-size:8pt; font-weight:800; color:#0F172A;">Cek Foto Gerbang</div>
+              <div style="font-size:7pt; color:#64748B; margin-top:0.8mm; line-height:1.3;">Lihat bukti foto <em>timestamp</em> masuk &amp; pulang sekolah.</div>
+            </div>
+            <div class="tent-step">
+              <span class="num-badge">03</span>
+              <div style="font-size:8pt; font-weight:800; color:#0F172A;">Uji Izin Sakit</div>
+              <div style="font-size:7pt; color:#64748B; margin-top:0.8mm; line-height:1.3;">Simulasikan kirim surat sakit yang langsung diverifikasi Wali Kelas.</div>
+            </div>
+          </div>
+
+          <!-- Bottom Lime Trust Bar -->
+          <div style="background:linear-gradient(135deg,#0F172A,#17233B); color:#FFFFFF; border-radius:4mm; padding:3.5mm 4.5mm; display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-size:7.5pt; line-height:1.35;">
+              <strong style="color:#BEF264;">Sekali Tatap, Hadir Tercatat.</strong><br />
+              Face Rec &lt;2 Dtk · Anti-Bolos JP · Aset On-Premise
+            </div>
+            <span class="pill pill-lime" style="font-size:7.2pt;">WA &lt;10 Dtk</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tent-fold-line">--- GARIS LIPAT / TUMPANG STAND ACRYLIC A5 (148 mm) ---</div>
+    </div>
+
+    <div class="sheet-footer">
+      <span>TATAP TABLE TENT A5 (148×210mm) · LIVE DEMO 15 MENIT SALES FIELD KIT</span>
+      <span>GUNAKAN TOOLBAR ATAS UNTUK GANTI URL TENANT DEMO SEBELUM CETAK</span>
+    </div>
+  </section>
+
+  <script>
+    /* =========================================================================
+       Standards-Compliant QR Code Version 3-L (29x29, up to 53 bytes) SVG Engine
+       Guarantees camera-scannable QR codes on printed PVC Card & A5 Table Tent
+       ========================================================================= */
+    (function () {
+      function gfMul(a, b) {
+        let r = 0;
+        while (b) {
+          if (b & 1) r ^= a;
+          a <<= 1;
+          if (a & 0x100) a ^= 0x11D;
+          b >>= 1;
+        }
+        return r;
+      }
+      function rsRem(data, deg) {
+        let gen = [1], p = 1;
+        for (let k = 0; k < deg; k++) {
+          const ng = new Array(gen.length + 1).fill(0);
+          for (let i = 0; i < gen.length; i++) {
+            ng[i] ^= gen[i];
+            ng[i + 1] ^= gfMul(gen[i], p);
+          }
+          gen = ng;
+          p = gfMul(p, 2);
+        }
+        const rem = data.concat(new Array(deg).fill(0));
+        for (let i = 0; i < data.length; i++) {
+          const coef = rem[i];
+          if (coef !== 0) {
+            for (let j = 1; j < gen.length; j++) rem[i + j] ^= gfMul(gen[j], coef);
+          }
+        }
+        return rem.slice(data.length);
+      }
+
+      function makeQrSvg(text) {
+        const bytes = Array.from(new TextEncoder().encode(text)).slice(0, 53);
+        const bits = [0, 1, 0, 0];
+        for (let i = 7; i >= 0; i--) bits.push((bytes.length >> i) & 1);
+        for (const b of bytes) {
+          for (let i = 7; i >= 0; i--) bits.push((b >> i) & 1);
+        }
+        const term = Math.min(4, 55 * 8 - bits.length);
+        for (let i = 0; i < term; i++) bits.push(0);
+        while (bits.length % 8) bits.push(0);
+
+        const cw = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let v = 0;
+          for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+          cw.push(v);
+        }
+        const pad = [0xEC, 0x11];
+        let pi = 0;
+        while (cw.length < 55) cw.push(pad[pi++ % 2]);
+        const fullCw = cw.concat(rsRem(cw, 15));
+
+        const allBits = [];
+        for (const c of fullCw) for (let i = 7; i >= 0; i--) allBits.push((c >> i) & 1);
+        for (let i = 0; i < 7; i++) allBits.push(0);
+
+        const N = 29;
+        const grid = Array.from({ length: N }, () => new Array(N).fill(0));
+        const func = Array.from({ length: N }, () => new Array(N).fill(false));
+        const setf = (r, c, v) => {
+          if (r >= 0 && r < N && c >= 0 && c < N) { grid[r][c] = v; func[r][c] = true; }
+        };
+
+        for (const [fr, fc] of [[0, 0], [0, N - 7], [N - 7, 0]]) {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const in7 = dr >= 0 && dr < 7 && dc >= 0 && dc < 7;
+              const dark = in7 && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+              setf(fr + dr, fc + dc, dark ? 1 : 0);
+            }
+          }
+        }
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            setf(22 + dr, 22 + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1 ? 1 : 0);
+          }
+        }
+        for (let i = 8; i < N - 8; i++) {
+          setf(6, i, i % 2 === 0 ? 1 : 0);
+          setf(i, 6, i % 2 === 0 ? 1 : 0);
+        }
+        setf(N - 8, 8, 1);
+        for (let i = 0; i < 9; i++) {
+          if (!func[8][i]) setf(8, i, 0);
+          if (!func[i][8]) setf(i, 8, 0);
+        }
+        for (let i = 0; i < 8; i++) { setf(8, N - 1 - i, 0); setf(N - 1 - i, 8, 0); }
+
+        let bi = 0, up = true, c = N - 1;
+        while (c > 0) {
+          if (c === 6) c--;
+          for (let step = 0; step < N; step++) {
+            const r = up ? N - 1 - step : step;
+            for (const dc of [0, -1]) {
+              const cc = c + dc;
+              if (!func[r][cc]) {
+                let bit = bi < allBits.length ? allBits[bi++] : 0;
+                if ((r + cc) % 2 === 0) bit ^= 1;
+                grid[r][cc] = bit;
+              }
+            }
+          }
+          c -= 2;
+          up = !up;
+        }
+
+        const fmt = '111011111000100'.split('').map(Number);
+        const tl = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+        tl.forEach(([r, cc], i) => { grid[r][cc] = fmt[i]; });
+        for (let i = 0; i < 7; i++) grid[N - 1 - i][8] = fmt[i];
+        for (let i = 0; i < 8; i++) grid[8][N - 8 + i] = fmt[7 + i];
+
+        let d = '';
+        for (let r = 0; r < N; r++) {
+          for (let cc = 0; cc < N; cc++) {
+            if (grid[r][cc] === 1) d += `M${cc + 2} ${r + 2}h1v1h-1z`;
+          }
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N + 4} ${N + 4}" shape-rendering="crispEdges"><rect width="${N + 4}" height="${N + 4}" fill="#FFFFFF"/><path fill="#0F172A" d="${d}"/></svg>`;
+      }
+
+      document.getElementById('cr80QrMount').innerHTML = makeQrSvg('TATAP:DEMO:RAKA-PRATAMA:XI-IPA-1');
+
+      function renderTentQr(url) {
+        const safeUrl = (url || 'https://tatap.id/demo/magic-link').trim().slice(0, 50);
+        document.getElementById('tentQrMount').innerHTML = makeQrSvg(safeUrl);
+        document.getElementById('tentQrUrlLabel').textContent = safeUrl;
+      }
+      renderTentQr('https://tatap.id/demo/magic-link');
+
+      document.getElementById('updateQrBtn').addEventListener('click', () => {
+        renderTentQr(document.getElementById('qrUrlInput').value);
+      });
+    })();
+  </script>
+</body>
+</html>

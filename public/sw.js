@@ -2,12 +2,12 @@
  * TATAP Staff & Student PWA Service Worker (F-33, 12 §4.4).
  *
  * STRICT PRIVACY BOUNDARY:
- * - Caches ONLY immutable static assets under /build/assets/ and /icons/
+ * - Caches ONLY immutable static assets under /build/assets/, /icons/, and /brand/
  * - NEVER caches /api/*, /portal/*, /kiosk/*, /verify/*, CSRF/session cookies,
  *   Inertia JSON payloads, student data, photos, captures, or QR payloads.
  */
-const CACHE_NAME = 'tatap-shell-v2';
-const ALLOWED_PREFIXES = ['/build/assets/', '/icons/'];
+const CACHE_NAME = 'tatap-shell-v3';
+const ALLOWED_PREFIXES = ['/build/assets/', '/icons/', '/brand/'];
 const PRECACHE_ASSETS = [
   '/icons/tatap-icon.svg',
   '/icons/favicon.svg',
@@ -15,6 +15,10 @@ const PRECACHE_ASSETS = [
   '/icons/icon-512.png',
   '/icons/icon-maskable-192.png',
   '/icons/apple-touch-icon.png',
+  '/brand/tatap-icon-dark.svg',
+  '/brand/tatap-lockup-light.svg',
+  '/brand/tatap-mark-mono.svg',
+  '/brand/tatap-school-placeholder.svg',
 ];
 
 self.addEventListener('install', (event) => {

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { apiRequest, formatInitials } from '../lib/api'
 import { resolveNavigation, type NavItemId } from '../lib/navigation'
 import type { SharedPageProps } from '../types/tatap'
+import { TatapBrandMark } from '../components/TatapBrandMark'
 
 interface TatapLayoutProps {
   active?: NavItemId
@@ -44,9 +45,7 @@ export function TatapLayout({ active, children, maxWidth = 'default' }: TatapLay
             href={items[0]?.href ?? '/app'}
             className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-bold tracking-tight text-[var(--ink)] no-underline"
           >
-            <span className="inline-grid size-7 place-items-center rounded-lg bg-[var(--ink)] text-xs font-extrabold text-[var(--lime-strong)]">
-              T
-            </span>
+            <TatapBrandMark logoPath={school?.logo_path} size={28} />
             <span className="hidden sm:inline">{school?.school_name ?? 'TATAP'}</span>
           </Link>
 

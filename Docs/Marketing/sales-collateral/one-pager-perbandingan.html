@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TATAP — One-Pager Perbandingan 3 Kolom (A4 &amp; WA 4:5)</title>
+  <link rel="icon" type="image/svg+xml" href="../brand-design-kit/assets/favicon.svg" />
+  <link rel="stylesheet" href="../brand-design-kit/brand-tokens.css" />
+  <style>
+    @font-face {
+      font-family: 'Plus Jakarta Sans';
+      src: url('../../../landing/public/fonts/plus-jakarta-sans-var.woff2') format('woff2');
+      font-weight: 200 800;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', var(--tatap-font-sans);
+      background: #E2E8F0;
+      color: var(--tatap-ink);
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* A4 Portrait Exact Canvas (210mm x 297mm = 794px x 1123px @ 96dpi) */
+    .sheet {
+      width: 210mm;
+      height: 297mm;
+      background:
+        radial-gradient(520px 260px at 6% -2%, rgba(217, 249, 157, 0.55) 0%, rgba(217, 249, 157, 0) 64%),
+        radial-gradient(460px 240px at 95% 4%, rgba(220, 252, 231, 0.65) 0%, rgba(220, 252, 231, 0) 62%),
+        var(--tatap-canvas);
+      padding: 11mm 12mm 10mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 24px 60px -20px rgba(15, 23, 42, 0.22);
+    }
+
+    /* Screen toolbar (hidden on print & 4:5 capture) */
+    .preview-bar {
+      position: fixed;
+      top: 12px;
+      right: 16px;
+      z-index: 50;
+      display: flex;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      box-shadow: var(--tatap-shadow-pill);
+    }
+    .preview-btn {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #0F172A;
+      color: #FFFFFF;
+    }
+    .preview-btn.lime {
+      background: var(--tatap-lime);
+      color: var(--tatap-ink);
+    }
+
+    /* Header Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 999px;
+      padding: 8px 14px 8px 14px;
+      box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+    }
+    .top-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .top-brand img {
+      height: 30px;
+      width: auto;
+      display: block;
+    }
+    .top-tagline {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--tatap-ink-muted);
+      padding-left: 10px;
+      border-left: 1px solid rgba(15, 23, 42, 0.14);
+    }
+    .top-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .badge-lime { background: var(--tatap-lime); color: var(--tatap-ink); }
+    .badge-sage { background: var(--tatap-sage-bg); color: var(--tatap-sage-text); }
+    .badge-amber { background: var(--tatap-amber-bg); color: var(--tatap-amber-text); }
+    .badge-coral { background: var(--tatap-coral-bg); color: var(--tatap-coral-text); }
+    .badge-dark { background: var(--tatap-surface-dark); color: #FFFFFF; }
+    .badge-muted { background: #E2E8F0; color: #334155; }
+
+    /* Hero Band */
+    .hero-band {
+      display: grid;
+      grid-template-columns: 1.48fr 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .hero-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      padding: 14px 18px;
+      box-shadow: var(--tatap-shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .eyebrow {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--tatap-sage-text);
+      margin-bottom: 4px;
+    }
+    .hero-title {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.14;
+      color: var(--tatap-ink);
+    }
+    .hero-title mark {
+      background: var(--tatap-lime);
+      color: var(--tatap-ink);
+      padding: 0 6px 1px;
+      border-radius: 7px;
+    }
+    .hero-sub {
+      font-size: 10.5px;
+      color: var(--tatap-ink-secondary);
+      margin-top: 6px;
+      line-height: 1.42;
+    }
+
+    .kpi-trio {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .kpi-tile {
+      background: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 18px;
+      padding: 12px 10px;
+      box-shadow: var(--tatap-shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kpi-tile.dark {
+      background: linear-gradient(155deg, #17233B 0%, #0F172A 100%);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    .kpi-tile.lime {
+      background: var(--tatap-lime-gradient);
+      color: var(--tatap-ink);
+    }
+    .kpi-num {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      margin: 4px 0;
+    }
+    .kpi-lbl {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.72;
+    }
+    .kpi-desc {
+      font-size: 9.2px;
+      line-height: 1.28;
+      opacity: 0.85;
+    }
+
+    /* 3-Column Bento Comparison Matrix */
+    .matrix-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 22px;
+      padding: 12px 14px 13px;
+      box-shadow: var(--tatap-shadow-card);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .matrix-head {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr 1fr 1.38fr;
+      gap: 8px;
+      align-items: stretch;
+      margin-bottom: 8px;
+    }
+    .col-hdr {
+      border-radius: 14px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+    }
+    .col-hdr.crit {
+      background: transparent;
+      padding-left: 4px;
+    }
+    .col-hdr.fp {
+      background: #F8FAFC;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .col-hdr.saas {
+      background: #FFFBEB;
+      border: 1px solid rgba(133, 77, 14, 0.14);
+    }
+    .col-hdr.tatap {
+      background: linear-gradient(145deg, #17233B 0%, #0F172A 100%);
+      color: #FFFFFF;
+      border: 1.5px solid #BEF264;
+      box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.28);
+    }
+    .col-hdr h3 {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .col-hdr p {
+      font-size: 9px;
+      opacity: 0.78;
+      line-height: 1.25;
+    }
+
+    .matrix-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      justify-content: space-between;
+    }
+    .m-row {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr 1fr 1.38fr;
+      gap: 8px;
+      align-items: stretch;
+      flex: 1;
+    }
+    .cell {
+      border-radius: 13px;
+      padding: 8px 10px;
+      font-size: 9.7px;
+      line-height: 1.36;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .cell-crit {
+      background: #F4F5F7;
+      border: 1px solid rgba(15, 23, 42, 0.05);
+      padding-left: 11px;
+    }
+    .cell-crit strong {
+      font-size: 10.4px;
+      font-weight: 800;
+      color: var(--tatap-ink);
+      display: block;
+    }
+    .cell-crit span {
+      font-size: 8.8px;
+      color: var(--tatap-ink-muted);
+      margin-top: 2px;
+      display: block;
+    }
+    .cell-fp {
+      background: #F8FAFC;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      color: var(--tatap-ink-secondary);
+    }
+    .cell-saas {
+      background: #FFFCF0;
+      border: 1px solid rgba(133, 77, 14, 0.1);
+      color: var(--tatap-ink-secondary);
+    }
+    .cell-tatap {
+      background: linear-gradient(135deg, #0F172A 0%, #162238 100%);
+      color: #F8FAFC;
+      border: 1px solid rgba(190, 242, 100, 0.32);
+    }
+    .cell-tatap strong {
+      color: var(--tatap-lime);
+      font-weight: 800;
+    }
+    .mark-no {
+      color: var(--tatap-coral-text);
+      font-weight: 800;
+      margin-right: 3px;
+    }
+    .mark-warn {
+      color: var(--tatap-amber-text);
+      font-weight: 800;
+      margin-right: 3px;
+    }
+    .mark-yes {
+      color: var(--tatap-lime);
+      font-weight: 800;
+      margin-right: 3px;
+    }
+    .num {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+    }
+
+    /* Bottom Strip: Cost Anchor + Guardrail + CTA */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .price-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 18px;
+      padding: 11px 14px;
+      box-shadow: var(--tatap-shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .price-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .price-pill {
+      background: #F4F5F7;
+      border-radius: 11px;
+      padding: 7px 8px;
+    }
+    .price-pill.hl {
+      background: var(--tatap-sage-bg);
+    }
+    .price-pill .p-lbl {
+      font-size: 8.4px;
+      font-weight: 700;
+      color: var(--tatap-ink-muted);
+      text-transform: uppercase;
+    }
+    .price-pill.hl .p-lbl { color: var(--tatap-sage-text); }
+    .price-pill .p-val {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--tatap-ink);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .price-pill .p-sub {
+      font-size: 8.3px;
+      color: var(--tatap-ink-muted);
+      margin-top: 1px;
+    }
+    .scope-note {
+      font-size: 8.6px;
+      color: var(--tatap-ink-muted);
+      line-height: 1.35;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      padding-top: 6px;
+    }
+    .scope-note strong { color: var(--tatap-ink); }
+
+    .cta-card {
+      background: var(--tatap-lime-gradient);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 18px;
+      padding: 12px 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      box-shadow: 0 12px 28px -12px rgba(190, 242, 100, 0.6);
+    }
+    .cta-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+      color: var(--tatap-ink);
+    }
+    .cta-desc {
+      font-size: 9.5px;
+      color: #1E293B;
+      line-height: 1.36;
+    }
+    .cta-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0F172A;
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 8px 11px;
+    }
+    .cta-kw {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--tatap-lime);
+      letter-spacing: 0.03em;
+    }
+    .cta-hint {
+      font-size: 8.6px;
+      color: #CBD5E1;
+    }
+
+    /* =========================================================================
+       MODE 4:5 (1080 x 1350px) — Digital WhatsApp Send-Ready Card
+       Activated cleanly via ?mode=4x5
+       ========================================================================= */
+    body.mode-4x5 {
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      width: 1080px;
+      height: 1350px;
+      overflow: hidden;
+    }
+    body.mode-4x5 .preview-bar { display: none !important; }
+    body.mode-4x5 .sheet {
+      width: 1080px;
+      height: 1350px;
+      padding: 34px 36px 32px;
+      gap: 14px;
+      box-shadow: none;
+    }
+    body.mode-4x5 .top-bar { padding: 11px 18px; }
+    body.mode-4x5 .top-brand img { height: 38px; }
+    body.mode-4x5 .top-tagline { font-size: 13.5px; }
+    body.mode-4x5 .badge { font-size: 12.5px; padding: 6px 13px; }
+    body.mode-4x5 .hero-card { padding: 18px 22px; border-radius: 24px; }
+    body.mode-4x5 .eyebrow { font-size: 12px; }
+    body.mode-4x5 .hero-title { font-size: 28px; }
+    body.mode-4x5 .hero-sub { font-size: 13.5px; }
+    body.mode-4x5 .kpi-tile { padding: 14px 13px; border-radius: 20px; }
+    body.mode-4x5 .kpi-num { font-size: 34px; }
+    body.mode-4x5 .kpi-lbl { font-size: 11px; }
+    body.mode-4x5 .kpi-desc { font-size: 11.5px; }
+    body.mode-4x5 .matrix-card { padding: 16px 18px; border-radius: 26px; }
+    body.mode-4x5 .matrix-head { gap: 10px; margin-bottom: 10px; }
+    body.mode-4x5 .col-hdr { padding: 12px 14px; border-radius: 16px; }
+    body.mode-4x5 .col-hdr h3 { font-size: 15px; }
+    body.mode-4x5 .col-hdr p { font-size: 11.5px; }
+    body.mode-4x5 .matrix-rows { gap: 8px; }
+    body.mode-4x5 .m-row { gap: 10px; }
+    body.mode-4x5 .cell { padding: 11px 13px; border-radius: 15px; font-size: 12.6px; line-height: 1.36; }
+    body.mode-4x5 .cell-crit strong { font-size: 13.5px; }
+    body.mode-4x5 .cell-crit span { font-size: 11px; }
+    body.mode-4x5 .bottom-grid { gap: 14px; }
+    body.mode-4x5 .price-card { padding: 14px 18px; border-radius: 22px; }
+    body.mode-4x5 .price-pill { padding: 9px 11px; border-radius: 13px; }
+    body.mode-4x5 .price-pill .p-lbl { font-size: 10.5px; }
+    body.mode-4x5 .price-pill .p-val { font-size: 15px; }
+    body.mode-4x5 .price-pill .p-sub { font-size: 10.5px; }
+    body.mode-4x5 .scope-note { font-size: 11px; }
+    body.mode-4x5 .cta-card { padding: 15px 18px; border-radius: 22px; }
+    body.mode-4x5 .cta-title { font-size: 18px; }
+    body.mode-4x5 .cta-desc { font-size: 12.5px; }
+    body.mode-4x5 .cta-footer { padding: 11px 14px; border-radius: 14px; }
+    body.mode-4x5 .cta-kw { font-size: 15px; }
+    body.mode-4x5 .cta-hint { font-size: 11px; }
+
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .preview-bar { display: none !important; }
+      .sheet {
+        box-shadow: none !important;
+        width: 210mm;
+        height: 297mm;
+        page-break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-bar" aria-label="Mode Pratinjau">
+    <button type="button" class="preview-btn" onclick="window.print()">Cetak / Simpan PDF A4</button>
+    <button type="button" class="preview-btn lime" id="toggleModeBtn">Mode Digital WA 4:5</button>
+  </div>
+
+  <main class="sheet">
+    <!-- Top Floating Pill Header -->
+    <header class="top-bar">
+      <div class="top-brand">
+        <img src="../brand-design-kit/assets/tatap-lockup-dark.svg" alt="TATAP" />
+        <span class="top-tagline">Smart School Gate &amp; Academic Attendance</span>
+      </div>
+      <div class="top-badges">
+        <span class="badge badge-sage">● Dapodik &amp; e-Rapor Ready</span>
+        <span class="badge badge-lime">100% On-Premise Sekolah</span>
+      </div>
+    </header>
+
+    <!-- Hero Summary + 3 Swiss KPI Tiles -->
+    <section class="hero-band">
+      <div class="hero-card">
+        <div class="eyebrow">Executive One-Pager · Perbandingan 3 Kategori Solusi</div>
+        <h1 class="hero-title">Kenapa Sekolah Modern Beralih ke <mark>TATAP</mark>?</h1>
+        <p class="hero-sub">
+          Bandingkan efektivitas gerbang pagi, penutupan celah bolos jam pelajaran, keterlibatan orang tua, dan total biaya kepemilikan selama <strong>3 tahun</strong> sebelum memutuskan investasi absensi sekolah.
+        </p>
+      </div>
+      <div class="kpi-trio">
+        <div class="kpi-tile dark">
+          <span class="kpi-lbl">Face Rec LAN</span>
+          <div class="kpi-num" style="color:#BEF264;">&lt;2<span style="font-size:15px;">dtk</span></div>
+          <span class="kpi-desc">300–650ms · 0 antrean gerbang pagi</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-lbl">App Orang Tua</span>
+          <div class="kpi-num">0</div>
+          <span class="kpi-desc">WA Magic Link tanpa instal &amp; login</span>
+        </div>
+        <div class="kpi-tile lime">
+          <span class="kpi-lbl">Setup Turnkey</span>
+          <div class="kpi-num">30<span style="font-size:15px;">mnt</span></div>
+          <span class="kpi-desc">1 Mini PC layani s.d. 2.500 siswa</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Column Bento Comparison Matrix -->
+    <section class="matrix-card" aria-label="Matriks Perbandingan 3 Kolom">
+      <div class="matrix-head">
+        <div class="col-hdr crit">
+          <span class="badge badge-muted" style="width:fit-content;">KRITERIA EVALUASI</span>
+          <p style="margin-top:4px; opacity:0.85;">6 parameter krusial kepala sekolah, BK, &amp; operator TU</p>
+        </div>
+        <div class="col-hdr fp">
+          <span class="badge badge-coral" style="width:fit-content;">CARA LAMA</span>
+          <h3>Fingerprint Konvensional</h3>
+          <p>Mesin sidik jari / kartu RF statis di gerbang</p>
+        </div>
+        <div class="col-hdr saas">
+          <span class="badge badge-amber" style="width:fit-content;">SEWA BULANAN</span>
+          <h3>Aplikasi SaaS Cloud</h3>
+          <p>Langganan per-siswa berbasis server pihak ketiga</p>
+        </div>
+        <div class="col-hdr tatap">
+          <span class="badge badge-lime" style="width:fit-content;">★ REKOMENDASI ASET SEKOLAH</span>
+          <h3>TATAP Smart School Gate</h3>
+          <p>Biometrik lokal + Validasi JP + WA Magic Link</p>
+        </div>
+      </div>
+
+      <div class="matrix-rows">
+        <!-- Row 1: Speed -->
+        <div class="m-row">
+          <div class="cell cell-crit">
+            <strong>1. Kecepatan Antrean Pagi</strong>
+            <span>Jam sibuk 06.30–07.00 WIB</span>
+          </div>
+          <div class="cell cell-fp">
+            <div><span class="mark-no">✕</span>Antre 10–15 menit; jari basah/kotor sering gagal pindai &amp; rawan antrean panjang.</div>
+          </div>
+          <div class="cell cell-saas">
+            <div><span class="mark-warn">△</span>Bergantung koneksi HP siswa/Wi-Fi cloud; melambat saat ratusan siswa masuk bersamaan.</div>
+          </div>
+          <div class="cell cell-tatap">
+            <div><span class="mark-yes">✓</span><strong>Scan wajah &lt; 2 detik</strong> (300–650ms di LAN), <em>touchless</em> + <em>liveness anti-spoofing</em> &amp; Dynamic QR 10 detik.</div>
+          </div>
+        </div>
+
+        <!-- Row 2: Anti-Bolos JP -->
+        <div class="m-row">
+          <div class="cell cell-crit">
+            <strong>2. Deteksi Bolos Jam Tengah</strong>
+            <span>Validasi Gerbang × Kelas (JP)</span>
+          </div>
+          <div class="cell cell-fp">
+            <div><span class="mark-no">✕</span><strong>Tidak tersedia.</strong> Pemantauan berhenti di gerbang; celah bolos setelah jam ke-1 luput.</div>
+          </div>
+          <div class="cell cell-saas">
+            <div><span class="mark-warn">△</span>Umumnya terpisah dari log gerbang; guru &amp; piket tetap mencocokkan rekap manual.</div>
+          </div>
+          <div class="cell cell-tatap">
+            <div><span class="mark-yes">✓</span><strong>Otomatis BOLOS_JP:</strong> Sinkron gerbang × sesi JP Guru Mapel × <em>Gate Pass</em> piket langsung memicu Radar BK.</div>
+          </div>
+        </div>
+
+        <!-- Row 3: WA Orang Tua -->
+        <div class="m-row">
+          <div class="cell cell-crit">
+            <strong>3. Notifikasi WA Berfoto</strong>
+            <span>Ketenangan Orang Tua / PPDB</span>
+          </div>
+          <div class="cell cell-fp">
+            <div><span class="mark-no">✕</span>Tanpa notifikasi otomatis atau pakai SMS teks polos tanpa bukti foto kehadiran.</div>
+          </div>
+          <div class="cell cell-saas">
+            <div><span class="mark-warn">△</span>Orang tua wajib unduh aplikasi tambahan, bikin akun, &amp; sering terkendala lupa sandi.</div>
+          </div>
+          <div class="cell cell-tatap">
+            <div><span class="mark-yes">✓</span><strong>Zero-App WA Magic Link (&lt;10 dtk):</strong> Kirim foto <em>timestamp</em> masuk/pulang &amp; ajukan surat sakit langsung dari WA.</div>
+          </div>
+        </div>
+
+        <!-- Row 4: Offline Resilience -->
+        <div class="m-row">
+          <div class="cell cell-crit">
+            <strong>4. Ketahanan Internet Mati</strong>
+            <span>Keandalan operasional harian</span>
+          </div>
+          <div class="cell cell-fp">
+            <div><span class="mark-warn">△</span>Log tersimpan di mesin namun operator harus tarik manual via kabel/flashdisk.</div>
+          </div>
+          <div class="cell cell-saas">
+            <div><span class="mark-no">✕</span><strong>Lumpuh total</strong> ketika Wi-Fi/internet sekolah padam atau server cloud sedang gangguan.</div>
+          </div>
+          <div class="cell cell-tatap">
+            <div><span class="mark-yes">✓</span><strong>100% Offline-First:</strong> Berjalan di Mini PC lokal + antrean <code>IndexedDB</code> Kiosk; sinkron otomatis saat online.</div>
+          </div>
+        </div>
+
+        <!-- Row 5: Data Ownership & 3-Year Cost -->
+        <div class="m-row">
+          <div class="cell cell-crit">
+            <strong>5. Data &amp; Biaya 3 Tahun</strong>
+            <span>Simulasi sekolah 1.000 siswa</span>
+          </div>
+          <div class="cell cell-fp">
+            <div><span class="mark-warn">△</span>Beli mesin murah di awal, namun sering rusak sensor &amp; tidak punya sistem kedisiplinan.</div>
+          </div>
+          <div class="cell cell-saas">
+            <div><span class="mark-no">✕</span>Iuran per-siswa/bln (<span class="num">Rp 72–108 jt</span> / 3 thn); berhenti bayar = akses mati; foto di cloud luar.</div>
+          </div>
+          <div class="cell cell-tatap">
+            <div><span class="mark-yes">✓</span><strong>Beli Putus (Aset Sekolah):</strong> Mulai <span class="num">Rp 7,5 jt</span> (AMC Thn 2+ Rp 2,5–4,5 jt/thn). Data 100% lokal + <em>auto-backup</em>.</div>
+          </div>
+        </div>
+
+        <!-- Row 6: BK, Jurnal & e-Rapor -->
+        <div class="m-row">
+          <div class="cell cell-crit">
+            <strong>6. Poin BK, Dapodik &amp; e-Rapor</strong>
+            <span>Beban kerja Guru &amp; Operator</span>
+          </div>
+          <div class="cell cell-fp">
+            <div><span class="mark-no">✕</span>Hanya file mentah jam masuk; wali kelas &amp; BK tetap rekap poin serta SP manual.</div>
+          </div>
+          <div class="cell cell-saas">
+            <div><span class="mark-warn">△</span>Sering memaksa LMS/nilai ganda yang bentrok dengan e-Rapor &amp; ditolak guru.</div>
+          </div>
+          <div class="cell cell-tatap">
+            <div><span class="mark-yes">✓</span><strong>Impor Excel Dapodik + Batch Foto</strong> (&lt;150ms), Jurnal 2–3 baris, Poin &amp; PDF SP BK 1 klik, <strong>ekspor e-Rapor</strong>.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Row: Transparent Pricing Anchor + Scope Guardrail + Live Demo CTA -->
+    <section class="bottom-grid">
+      <div class="price-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:11px;">Skema Investasi Resmi TATAP (Sekali Beli · Bukan Per-Siswa)</strong>
+          <span class="badge badge-amber" style="font-size:8.8px; padding:3px 8px;">Siap BOS / SIPLah</span>
+        </div>
+        <div class="price-row">
+          <div class="price-pill">
+            <div class="p-lbl">Lisensi Perpetual</div>
+            <div class="p-val">Rp 7,5–15 Jt</div>
+            <div class="p-sub">Sekali beli / sekolah</div>
+          </div>
+          <div class="price-pill hl">
+            <div class="p-lbl">Turnkey Hardware</div>
+            <div class="p-val">Rp 15–28 Jt</div>
+            <div class="p-sub">Mini PC + 1–2 Kiosk</div>
+          </div>
+          <div class="price-pill">
+            <div class="p-lbl">AMC Thn ke-2+</div>
+            <div class="p-val">Rp 2,5–4,5 Jt</div>
+            <div class="p-sub">/thn · Update + WA</div>
+          </div>
+        </div>
+        <div class="scope-note">
+          <strong>Komitmen Fokus v1.0:</strong> TATAP adalah <em>companion system</em> Dapodik &amp; e-Rapor (fokus gerbang, presensi, jurnal ringkas, &amp; BK — bukan pengganti LMS/e-Rapor). Integrasi SPP yayasan tersedia sebagai <em>Enterprise Custom Add-on</em> terpisah.
+        </div>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="badge badge-dark" style="font-size:9px; padding:3px 9px;">GRATIS · TANPA KOMITMEN</span>
+          <h2 class="cta-title" style="margin-top:6px;">Uji Langsung Scan &lt; 2 Detik di Ruang Kepala Sekolah</h2>
+          <p class="cta-desc" style="margin-top:3px;">
+            Jadwalkan <strong>Live Demo 15 Menit</strong> (Kunjungan <strong>Demo Kit Portabel</strong> Mini PC + Kiosk Stand atau Zoom Live Camera) beserta estimasi RAB sesuai jumlah siswa.
+          </p>
+        </div>
+        <div class="cta-footer">
+          <div>
+            <div class="cta-hint">Kirim WhatsApp / DM dengan kata kunci:</div>
+            <div class="cta-kw">DEMO TATAP &nbsp;|&nbsp; SIPLAH BOS</div>
+          </div>
+          <span class="badge badge-lime">15 Menit →</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const btn = document.getElementById('toggleModeBtn');
+      if (params.get('mode') === '4x5') {
+        document.body.classList.add('mode-4x5');
+      }
+      if (btn) {
+        btn.addEventListener('click', () => {
+          const is45 = document.body.classList.toggle('mode-4x5');
+          btn.textContent = is45 ? 'Kembali ke A4 Portrait' : 'Mode Digital WA 4:5';
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

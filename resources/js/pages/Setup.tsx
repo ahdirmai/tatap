@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { ApiClientError, apiRequest, formatDateId } from '../lib/api'
+import { TatapBrandMark } from '../components/TatapBrandMark'
 import type { SharedPageProps } from '../types/tatap'
 
 interface SchoolSettingsData {
@@ -325,9 +326,7 @@ export default function Setup() {
         <div className="page max-w-[980px] pt-8">
           <div className="between mb-6 flex-wrap gap-3">
             <div className="login-logo">
-              <span className="mark" aria-hidden="true">
-                TT
-              </span>
+              <TatapBrandMark size={40} />
               <div>
                 <div className="text-base font-bold tracking-tight">Setup Awal Sekolah</div>
                 <div className="text-xs font-medium text-[var(--muted-strong)]">

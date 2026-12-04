@@ -1,6 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react'
 import { AlertTriangle, ArrowLeft, Printer, RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
+import { TatapBrandMark } from '../components/TatapBrandMark'
 import { QrMatrix } from '../components/ui/QrMatrix'
 import { ApiClientError, apiRequest, formatDateId, formatTimeWib } from '../lib/api'
 import type { SharedPageProps } from '../types/tatap'
@@ -325,7 +326,8 @@ export default function PrintPreview() {
 
         {state.status === 'ready' && state.payload.kind === 'rekap' && (
           <section className="paper">
-            <div className="print-head">
+            <div className="print-head" style={{ display: 'flex', alignItems: 'center', gap: '4mm' }}>
+              <TatapBrandMark logoPath={school?.logo_path} variant="school-placeholder" size={44} />
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: '15pt', fontWeight: 800, letterSpacing: '-0.02em' }}>
                   {schoolName}
@@ -335,6 +337,7 @@ export default function PrintPreview() {
                   {school?.address ? ` · ${school.address}` : ''}
                 </div>
               </div>
+              <img src="/brand/tatap-mark-mono.svg" alt="" aria-hidden="true" width={26} height={26} style={{ opacity: 0.72 }} />
             </div>
             <div style={{ textAlign: 'center', margin: '6mm 0 4mm' }}>
               <h2 style={{ fontSize: '13pt', fontWeight: 700 }}>REKAP KEHADIRAN SISWA</h2>
@@ -409,7 +412,8 @@ export default function PrintPreview() {
 
         {state.status === 'ready' && state.payload.kind === 'sp' && (
           <section className="paper">
-            <div className="print-head">
+            <div className="print-head" style={{ display: 'flex', alignItems: 'center', gap: '4mm' }}>
+              <TatapBrandMark logoPath={school?.logo_path} variant="school-placeholder" size={44} />
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: '15pt', fontWeight: 800, letterSpacing: '-0.02em' }}>
                   {schoolName}
@@ -419,6 +423,7 @@ export default function PrintPreview() {
                   {school?.address ? ` · ${school.address}` : ''}
                 </div>
               </div>
+              <img src="/brand/tatap-mark-mono.svg" alt="" aria-hidden="true" width={26} height={26} style={{ opacity: 0.72 }} />
             </div>
             <div style={{ textAlign: 'center', margin: '6mm 0 4mm' }}>
               <h2 style={{ fontSize: '13pt', fontWeight: 700 }}>
@@ -622,8 +627,12 @@ export default function PrintPreview() {
               <div style={{ fontSize: '7pt', letterSpacing: '0.08em', color: '#bef264' }}>
                 KARTU PELAJAR
               </div>
-              <div style={{ fontSize: '16pt', fontWeight: 800, marginTop: '3mm' }}>TATAP</div>
-              <div style={{ fontSize: '7.5pt', color: '#cbd5e1' }}>{schoolName}</div>
+              <img
+                src="/brand/tatap-lockup-light.svg"
+                alt="TATAP"
+                style={{ height: '7.5mm', width: 'auto', display: 'block', marginTop: '3mm' }}
+              />
+              <div style={{ fontSize: '7.5pt', color: '#cbd5e1', marginTop: '1.5mm' }}>{schoolName}</div>
               <div style={{ position: 'absolute', left: '4mm', bottom: '4mm', fontSize: '6.5pt', color: '#cbd5e1' }}>
                 QR dinamis siswa diterbitkan di aplikasi siswa, tidak dicetak pada kartu ini.
               </div>
@@ -636,7 +645,8 @@ export default function PrintPreview() {
 
         {state.status === 'ready' && state.payload.kind === 'eksekutif' && (
           <section className="paper" style={{ width: '297mm', minHeight: '210mm', maxWidth: '100%' }}>
-            <div className="print-head">
+            <div className="print-head" style={{ display: 'flex', alignItems: 'center', gap: '4mm' }}>
+              <TatapBrandMark logoPath={school?.logo_path} variant="school-placeholder" size={44} />
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: '15pt', fontWeight: 800, letterSpacing: '-0.02em' }}>
                   {schoolName}
@@ -646,6 +656,7 @@ export default function PrintPreview() {
                   {formatDateId(state.payload.dash.today.date)}
                 </div>
               </div>
+              <img src="/brand/tatap-mark-mono.svg" alt="" aria-hidden="true" width={26} height={26} style={{ opacity: 0.72 }} />
             </div>
             <div style={{ textAlign: 'center', margin: '5mm 0 4mm' }}>
               <h2 style={{ fontSize: '13pt', fontWeight: 700 }}>

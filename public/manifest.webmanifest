@@ -2,7 +2,7 @@
   "id": "/app",
   "name": "TATAP — Presensi Gerbang & Akademik Sekolah",
   "short_name": "TATAP",
-  "description": "Smart School Gate & Academic Attendance System — presensi wajah < 2 detik, validasi jam pelajaran, dan kedisiplinan sekolah.",
+  "description": "Smart School Gate & Academic Attendance Service — presensi wajah gerbang cepat, validasi jam pelajaran, dan kedisiplinan sekolah.",
   "start_url": "/app",
   "scope": "/app",
   "display": "standalone",

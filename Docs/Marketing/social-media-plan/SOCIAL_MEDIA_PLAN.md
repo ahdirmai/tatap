@@ -16,7 +16,7 @@
 ### 1.1 Objektif Utama (90 Hari Pertama)
 1. **Membangun Kategori & Awareness Terarah:** Memposisikan **TATAP** sebagai standar baru *Smart School Gate & Academic Attendance System* (Face Recognition `< 2 detik`, Anti-Bolos Jam Tengah, WA Magic Link Orang Tua, tampilan modern *Glossy Bento Swiss*) — **pendamping Dapodik & e-Rapor** yang menjadi **aset *on-premise* milik sekolah**.
 2. **Membangun Kepercayaan Komunitas Pendidikan:** Menembus diskusi organik di ekosistem **Operator Dapodik/TU**, **Waka Kesiswaan/BK**, dan forum **MKKS/PGRI** tanpa terasa seperti *hard-selling* korporat.
-3. **Menghasilkan Pipeline Lead Demo Berkualitas (MQL):** Mengonversi ketertarikan sosial media menjadi jadwal **Live Demo Gratis** (online 20 menit maupun kunjungan **Demo Kit Portabel** Mini PC + Tablet Kiosk langsung di ruang Kepala Sekolah) dengan *handoff* bersih ke tim Sales.
+3. **Menghasilkan Pipeline Lead Demo Berkualitas (MQL):** Mengonversi ketertarikan sosial media menjadi jadwal **Live Demo 15 Menit** gratis (via Zoom Live Camera maupun kunjungan **Demo Kit Portabel** Mini PC + Tablet Kiosk langsung di ruang Kepala Sekolah) dengan *handoff* bersih ke tim Sales.
 
 ### 1.2 Strategi Segmentasi Bertahap (Wave 1 & Wave 2)
 
@@ -72,7 +72,7 @@ Seluruh visual kanal wajib menggunakan palet **Glossy Bento Swiss** (`#F4F5F7`, 
 
 #### Aturan Main Komunitas Facebook / Grup Operator Dapodik & MKKS (Anti-Spam Policy)
 1. **Rasio 80% Edukasi / 20% Solusi:** Utamakan diskusi solusi operasional nyata (cara menertibkan antrean gerbang pagi, cara rekap S/I/A agar cepat masuk e-Rapor, cara kelola jadwal shift upacara/Ramadan).
-2. **Dilarang *Drop Link* Jualan Mentah:** Selalu mulai dengan konteks atau cuplikan video pendek/gambar perbandingan yang informatif, lalu tutup secara sopan (*"Bagi rekan Operator/Bapak-Ibu Kepsek yang ingin lihat simulasi impor Excel Dapodik-nya, silakan tulis `DEMO` atau kirim pesan"*).
+2. **Dilarang *Drop Link* Jualan Mentah:** Selalu mulai dengan konteks atau cuplikan video pendek/gambar perbandingan yang informatif, lalu tutup secara sopan (*"Bagi rekan Operator/Bapak-Ibu Kepsek yang ingin lihat simulasi impor Excel Dapodik & draf spesifikasi RAB, silakan tulis `SIPLAH BOS` atau `DEMO TATAP` via pesan"*).
 3. **Hormati Aturan Admin Grup:** Gunakan akun resmi/perwakilan yang transparan, bukan akun kloningan.
 
 ---
@@ -85,7 +85,7 @@ Seluruh visual kanal wajib menggunakan palet **Glossy Bento Swiss** (`#F4F5F7`, 
 | **2** | **Anti-Bolos Jam Tengah & Radar BK** | **20%** | Problem Agitation & Consideration | Validasi silang otomatis `HADIR_GERBANG` vs absen per JP oleh Guru Mapel → status **`BOLOS_JP`** otomatis jika tanpa **Gate Pass** piket → masuk **Early Warning Radar BK** → poin pelanggaran & cetak **PDF SP 1–3 / Panggilan Ortu** dalam 1 klik + **Jurnal Mengajar ringkas** 2–3 baris. | Template A (POV Drama/Demo), Template B (Carousel Alur) |
 | **3** | **Zero-App WA Magic Link & Citra Sekolah Modern** | **20%** | Aspiration & Wave 1 Conversion | Notifikasi **WhatsApp otomatis < 10 detik** saat anak masuk/pulang dengan **Magic Link tanpa instal aplikasi** (cek foto *timestamp* & kirim surat sakit langsung diverifikasi Wali Kelas) + pamer UI **Glossy Bento Swiss** (Dashboard Kepsek 5 detik, QR TTE) sebagai *upgrade* citra PPDB. | Template E (WA/Kiosk Showcase), Template B (Carousel UI) |
 | **4** | **Sahabat Operator Dapodik & Aset Milik Sekolah** | **20%** | Objection Killing & Wave 2 Trust | **Pendamping Dapodik & e-Rapor** (bukan kerja 2x): Impor Excel Dapodik, **Batch Face Enrollment** dari folder pas foto rapor (< 150ms/foto) / rekam 3 detik, kalender shift dinamis (Senin upacara, Jumat cepat, Ramadan), guru *inval*, ekspor rekap format **e-Rapor**, setup < 30 menit, **sekali beli (*perpetual*)** & siap **BOS/SIPLah**. | Template C (Comparison), Template B (Tutorial Singkat), Template D |
-| **5** | **Lead Gen Live Demo & Referral Kepsek** | **15%** | Lead Generation & Pipeline | Penawaran aktif **Live Demo Gratis** (Online 20 Menit / Kunjungan **Demo Kit Portabel** Mini PC + Tablet Kiosk), *lead magnet* checklist evaluasi sistem absensi, testimoni/pilot sekolah, & insentif **Program Referensi Kepala Sekolah** (diskon/komisi rekomendasi antar-sekolah satu yayasan/kabupaten). | Template B (Offer Slide), Template A (Unboxing Demo Kit) |
+| **5** | **Lead Gen Live Demo & Referral Kepsek** | **15%** | Lead Generation & Pipeline | Penawaran aktif **Live Demo 15 Menit** gratis (Zoom Live Camera / Kunjungan **Demo Kit Portabel** Mini PC + Tablet Kiosk), *lead magnet* checklist evaluasi sistem absensi, testimoni/pilot sekolah, & insentif **Program Referensi Kepala Sekolah** (diskon/komisi rekomendasi antar-sekolah satu yayasan/kabupaten). | Template B (Offer Slide), Template A (Unboxing Demo Kit) |
 
 > **Pengingat Guardrail Wajib:** Seluruh skrip & balasan komentar pada kelima pilar **dilarang** menjanjikan modul Nilai/LMS/CBT, Perpustakaan, atau Inventaris. Pertanyaan mengenai integrasi **SPP/Keuangan Yayasan** selalu dijawab sebagai **Enterprise Custom Add-on** terpisah setelah sistem absensi inti terpasang.
 
@@ -210,14 +210,14 @@ Agar konten peluncuran 100% autentik (bukan sekadar klaim teks) dan mematuhi pri
 | **Awareness** | Pertumbuhan Pengikut Gabungan (IG + TikTok + FB + LinkedIn + WA Channel) | +400 pengikut tertarget | +1.000 pengikut kumulatif | +2.000 pengikut kumulatif |
 | **Engagement Komunitas** | Rata-rata *Engagement Rate* (Like + Komen + Save + Share / Reach) | ≥ 4,5% | ≥ 5,0% | ≥ 5,5% |
 | **Engagement Komunitas** | Total *Saves & Shares* (Indikator konten diteruskan ke grup Kepsek/Yayasan/MKKS) | ≥ 350 aksi/bulan | ≥ 800 aksi/bulan | ≥ 1.500 aksi/bulan |
-| **Lead Generation** | Total Inbound Inquiry (`DEMO` / DM / Klik WA Sales) | ≥ 25 inquiry | ≥ 55 inquiry | ≥ 90 inquiry |
+| **Lead Generation** | Total Inbound Inquiry (`DEMO TATAP` / `BROSUR TATAP` / `SIPLAH BOS` / `YAYASAN TATAP` / Klik WA Sales) | ≥ 25 inquiry | ≥ 55 inquiry | ≥ 90 inquiry |
 | **Sales Pipeline** | **MQL Terkualifikasi Diserahkan ke Sales** | **≥ 12 sekolah** | **≥ 25 sekolah** | **≥ 40 sekolah** |
 | **Sales Pipeline** | **Live Demo Terjadwal dari Kanal Sosmed** | **≥ 5 demo sekolah** | **≥ 12 demo sekolah** | **≥ 20 demo sekolah** |
 
 ### 6.2 Ritme Evaluasi & Pelaporan
 1. **Harian (15 Menit — Pagi & Sore):** Pantau komentar/DM/grup Facebook, jalankan balasan cepat (< 30 menit pada jam kerja sekolah 07.00–16.00 WIB), dan input setiap MQL baru langsung ke *pipeline* Sales.
 2. **Mingguan (Setiap Jumat Pukul 15.00 WIB — Sinkronisasi ke Head of Marketing & Sales):**
-   * Review *Top 3* & *Bottom 3* konten minggu berjalan berdasarkan *Hook Retention 3 Detik*, *Shares*, dan jumlah kata kunci `DEMO`.
+   * Review *Top 3* & *Bottom 3* konten minggu berjalan berdasarkan *Hook Retention 3 Detik*, *Shares*, dan konversi 4 kata kunci baku (`DEMO TATAP`, `BROSUR TATAP`, `SIPLAH BOS`, `YAYASAN TATAP`).
    * Validasi kualitas MQL bersama Sales (*feedback* pertanyaan paling sering muncul dari Kepala Sekolah/Operator agar segera dijadikan konten minggu berikutnya).
 3. **Bulanan (Akhir Bulan — Laporan Eksekutif ke Head of Marketing, CEO, & Product Owner):**
    * Audit konversi penuh *Views → Inquiry → MQL → Demo Terjadwal → Closing*.

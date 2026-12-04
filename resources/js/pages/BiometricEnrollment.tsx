@@ -69,6 +69,81 @@ interface EnrollmentPayload {
   reviews: Review[]
 }
 
+const FACE_CROP_EDGE = 256
+const FACE_CROP_MAX_BYTES = 40 * 1024
+
+async function encodeFaceCrop(
+  source: CanvasImageSource,
+  width: number,
+  height: number,
+  filename: string
+): Promise<File> {
+  if (width <= 0 || height <= 0) {
+    throw new Error('Gambar tidak valid atau belum selesai dimuat.')
+  }
+
+  const side = Math.min(width, height)
+  const canvas = document.createElement('canvas')
+  canvas.width = FACE_CROP_EDGE
+  canvas.height = FACE_CROP_EDGE
+  const context = canvas.getContext('2d')
+  if (!context) throw new Error('Peramban tidak mendukung pemrosesan gambar.')
+
+  context.drawImage(
+    source,
+    (width - side) / 2,
+    (height - side) / 2,
+    side,
+    side,
+    0,
+    0,
+    FACE_CROP_EDGE,
+    FACE_CROP_EDGE
+  )
+
+  for (const quality of [0.92, 0.85, 0.78, 0.7, 0.6]) {
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, 'image/jpeg', quality)
+    )
+    if (blob !== null && blob.size <= FACE_CROP_MAX_BYTES) {
+      return new File([blob], filename, { type: 'image/jpeg' })
+    }
+  }
+
+  throw new Error('Sampel gagal dikompres di bawah 40 KB. Gunakan foto wajah yang lebih dekat.')
+}
+
+async function fileToFaceCrop(file: File): Promise<File> {
+  if (!file.type.startsWith('image/')) {
+    throw new Error('Pilih berkas gambar JPEG.')
+  }
+
+  const filename = `crop-${Date.now()}.jpg`
+
+  if ('createImageBitmap' in window) {
+    try {
+      const bitmap = await createImageBitmap(file)
+      try {
+        return await encodeFaceCrop(bitmap, bitmap.width, bitmap.height, filename)
+      } finally {
+        bitmap.close?.()
+      }
+    } catch {
+      // Fall through to the <img> decoder for browsers that reject the format.
+    }
+  }
+
+  const url = URL.createObjectURL(file)
+  try {
+    const image = new Image()
+    image.src = url
+    await image.decode()
+    return await encodeFaceCrop(image, image.naturalWidth, image.naturalHeight, filename)
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
 interface EnrollmentOutcome {
   user_id: string
   status: 'ENROLLED' | 'PENDING_REVIEW' | 'REJECTED'
@@ -97,6 +172,8 @@ export default function BiometricEnrollment() {
   const [cameraActive, setCameraActive] = useState(false)
   const [cameraError, setCameraError] = useState<string | null>(null)
   const [captured, setCaptured] = useState<File | null>(null)
+  const [capturedUrl, setCapturedUrl] = useState<string | null>(null)
+  const [prepBusy, setPrepBusy] = useState(false)
   const [decideTarget, setDecideTarget] = useState<Review | null>(null)
   const [decision, setDecision] = useState<'APPROVED' | 'REJECTED'>('APPROVED')
   const [decisionNote, setDecisionNote] = useState('')
@@ -104,7 +181,6 @@ export default function BiometricEnrollment() {
   const [decideBusy, setDecideBusy] = useState(false)
 
   const videoRef = useRef<HTMLVideoElement | null>(null)
-  const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
 
   const load = useCallback(async () => {
@@ -152,6 +228,16 @@ export default function BiometricEnrollment() {
 
   useEffect(() => () => stopCamera(), [stopCamera])
 
+  useEffect(() => {
+    if (captured === null) {
+      setCapturedUrl(null)
+      return
+    }
+    const url = URL.createObjectURL(captured)
+    setCapturedUrl(url)
+    return () => URL.revokeObjectURL(url)
+  }, [captured])
+
   const startCamera = async () => {
     setCameraError(null)
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -171,31 +257,28 @@ export default function BiometricEnrollment() {
     }
   }
 
-  const captureFrame = () => {
+  const captureFrame = async () => {
     const video = videoRef.current
-    const canvas = canvasRef.current
-    if (!video || !canvas || video.videoWidth === 0) {
+    if (!video || video.videoWidth === 0) {
       setCameraError('Kamera belum siap. Tunggu pratinjau muncul lalu coba lagi.')
       return
     }
-    canvas.width = video.videoWidth
-    canvas.height = video.videoHeight
-    const context = canvas.getContext('2d')
-    if (!context) {
-      setCameraError('Gagal mengambil gambar dari kamera.')
-      return
+
+    setPrepBusy(true)
+    try {
+      const file = await encodeFaceCrop(
+        video,
+        video.videoWidth,
+        video.videoHeight,
+        `webcam-${Date.now()}.jpg`
+      )
+      setCaptured(file)
+      setCameraError(null)
+    } catch (err) {
+      setCameraError(err instanceof Error ? err.message : 'Gagal mengambil gambar dari kamera.')
+    } finally {
+      setPrepBusy(false)
     }
-    context.drawImage(video, 0, 0, canvas.width, canvas.height)
-    canvas.toBlob(
-      (blob) => {
-        if (blob) {
-          setCaptured(new File([blob], `webcam-${Date.now()}.jpg`, { type: 'image/jpeg' }))
-          setCameraError(null)
-        }
-      },
-      'image/jpeg',
-      0.92
-    )
   }
 
   const submitSample = async (file: File) => {
@@ -237,10 +320,26 @@ export default function BiometricEnrollment() {
     }
   }
 
-  const onFilePicked = (e: ChangeEvent<HTMLInputElement>) => {
+  const onFilePicked = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] ?? null
-    if (file) setCaptured(file)
     e.target.value = ''
+    if (file === null) return
+
+    if (file.size > 10 * 1024 * 1024) {
+      setGateError('Ukuran foto maksimal 10 MB.')
+      return
+    }
+
+    setPrepBusy(true)
+    setGateError(null)
+    try {
+      setCaptured(await fileToFaceCrop(file))
+    } catch (err) {
+      setCaptured(null)
+      setGateError(err instanceof Error ? err.message : 'Foto wajah gagal diproses.')
+    } finally {
+      setPrepBusy(false)
+    }
   }
 
   const submitDecision = async () => {
@@ -401,8 +500,8 @@ export default function BiometricEnrollment() {
               <div className="form-grid">
                 <div className="field full">
                   <span className="label">Kamera langsung</span>
-                  <div className="relative overflow-hidden rounded-2xl bg-slate-900" style={{ minHeight: 220 }}>
-                    <video ref={videoRef} className="h-[220px] w-full object-cover" muted playsInline aria-label="Pratinjau kamera" />
+                  <div className="relative mx-auto aspect-[3/4] w-full max-w-[300px] overflow-hidden rounded-2xl bg-slate-900">
+                    <video ref={videoRef} className="h-full w-full object-cover" muted playsInline aria-label="Pratinjau kamera" />
                     {!cameraActive && (
                       <div className="absolute inset-0 grid place-items-center text-xs text-slate-300">
                         Pratinjau kamera belum aktif
@@ -417,7 +516,7 @@ export default function BiometricEnrollment() {
                       </button>
                     ) : (
                       <>
-                        <button type="button" className="btn btn-sm" onClick={captureFrame}>
+                        <button type="button" className="btn btn-sm" onClick={() => void captureFrame()} disabled={prepBusy}>
                           <Camera className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
                           Ambil gambar
                         </button>
@@ -428,23 +527,46 @@ export default function BiometricEnrollment() {
                       </>
                     )}
                   </div>
-                  <canvas ref={canvasRef} className="hidden" />
                   {cameraError && <p className="text-xs text-[var(--on-amber)]">{cameraError}</p>}
                 </div>
 
                 <div className="field full">
                   <label htmlFor="enroll-file">Atau unggah foto JPEG</label>
-                  <input id="enroll-file" type="file" accept="image/jpeg" className="input" onChange={onFilePicked} />
+                  <input
+                    id="enroll-file"
+                    type="file"
+                    accept="image/jpeg"
+                    className="input"
+                    onChange={(e) => void onFilePicked(e)}
+                  />
+                  <p className="hint">Foto otomatis dipotong tengah menjadi 256×256 JPEG (maks. 40 KB).</p>
                 </div>
               </div>
 
+              {prepBusy && (
+                <p className="mt-3 text-xs muted" role="status">
+                  Menyiapkan potongan wajah 256×256…
+                </p>
+              )}
+
               {captured && (
-                <div className="alert info mt-4">
-                  <ImageUp className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  <div>
+                <div className="alert info mt-4 flex items-start gap-3">
+                  {capturedUrl !== null && (
+                    <img
+                      src={capturedUrl}
+                      alt="Pratinjau sampel wajah"
+                      width={96}
+                      height={128}
+                      className="aspect-[3/4] w-24 shrink-0 rounded-xl border border-white/60 object-cover"
+                    />
+                  )}
+                  <div className="min-w-0">
                     <strong>Sampel siap dikirim</strong>
-                    {captured.name} · {(captured.size / 1024).toFixed(0)} KB
+                    <span className="block truncate text-xs">
+                      {captured.name} · {(captured.size / 1024).toFixed(0)} KB · 256×256
+                    </span>
                   </div>
+                  <ImageUp className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 </div>
               )}
 
@@ -481,7 +603,7 @@ export default function BiometricEnrollment() {
                 <button
                   type="button"
                   className="btn btn-primary"
-                  disabled={!canManage || !captured || !student || submitting}
+                  disabled={!canManage || !captured || !student || submitting || prepBusy}
                   onClick={() => captured && void submitSample(captured)}
                 >
                   {submitting ? 'Mengirim sampel…' : 'Kirim sampel wajah'}

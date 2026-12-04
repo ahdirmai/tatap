@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { TatapBrandMark } from '../components/TatapBrandMark'
 import { resolveNavigation, type NavLink } from '../lib/navigation'
 
 type AppShellProps = {
@@ -22,9 +23,12 @@ export function AppShell({ children, nav, active }: AppShellProps) {
 
       <header className="bento-mesh">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:px-8">
-          <div className="flex items-baseline gap-3">
-            <span className="text-lg font-bold tracking-display">TATAP</span>
-            <span className="text-xs font-medium text-ink-muted">Smart School Gate</span>
+          <div className="flex items-center gap-2.5">
+            <TatapBrandMark size={28} />
+            <div className="flex items-baseline gap-2.5">
+              <span className="text-lg font-bold tracking-display">TATAP</span>
+              <span className="text-xs font-medium text-ink-muted">Smart School Gate</span>
+            </div>
           </div>
 
           {items.length > 0 && (

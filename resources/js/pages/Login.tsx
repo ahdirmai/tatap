@@ -2,6 +2,7 @@ import { Head, router, usePage } from '@inertiajs/react'
 import { AlertTriangle, Eye, EyeOff, Lock, ShieldAlert, UserRound } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { ApiClientError, apiRequest } from '../lib/api'
+import { TatapBrandMark } from '../components/TatapBrandMark'
 import type { SharedPageProps } from '../types/tatap'
 
 export default function Login() {
@@ -53,9 +54,7 @@ export default function Login() {
       <div className="login-shell">
         <aside className="login-brand">
           <div className="login-logo">
-            <span className="mark" aria-hidden="true">
-              TT
-            </span>
+            <TatapBrandMark logoPath={school?.logo_path} size={40} />
             <div>
               <div className="text-base font-bold tracking-tight text-[var(--ink)]">TATAP</div>
               <div className="text-xs font-medium text-[var(--muted-strong)]">{schoolDisplayName}</div>

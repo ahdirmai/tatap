@@ -1,7 +1,7 @@
 {
   "name": "TATAP — Layanan Presensi Wajah & Gerbang Sekolah Modern",
   "short_name": "TATAP",
-  "description": "Smart School Gate & Academic Attendance System — presensi wajah < 2 detik, anti-bolos jam pelajaran, dan notifikasi WhatsApp orang tua.",
+  "description": "Smart School Gate & Academic Attendance Service — presensi wajah gerbang cepat, anti-bolos jam pelajaran, dan notifikasi WhatsApp orang tua.",
   "start_url": "/",
   "display": "browser",
   "background_color": "#F4F5F7",

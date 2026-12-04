@@ -274,9 +274,19 @@ export function StateView({
   return (
     <div className="kiosk-shell">
       <header className="kiosk-header">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-ink-muted">TATAP · Gerbang</p>
-          <p className="mt-1 text-sm text-ink-muted">{dateLabel}</p>
+        <div className="flex items-center gap-3">
+          <img
+            src="/brand/tatap-icon-dark.svg"
+            alt=""
+            aria-hidden="true"
+            width={36}
+            height={36}
+            className="size-9 shrink-0 rounded-xl"
+          />
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-wide text-ink-muted">TATAP · Gerbang</p>
+            <p className="mt-0.5 text-sm text-ink-muted">{dateLabel}</p>
+          </div>
         </div>
         <p className="kiosk-clock" aria-label={`Waktu perangkat ${clock}`}>
           {clock}

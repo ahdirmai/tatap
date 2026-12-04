@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TATAP — Proposal Penawaran Track A (Swasta / SIT / Yayasan Multi-Sekolah)</title>
+  <link rel="stylesheet" href="../brand-design-kit/brand-tokens.css" />
+  <style>
+    @font-face {
+      font-family: 'Plus Jakarta Sans';
+      src: url('../../../landing/public/fonts/plus-jakarta-sans-var.woff2') format('woff2');
+      font-weight: 200 800;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: var(--tatap-font-sans);
+      color: var(--tatap-ink);
+      background: #E2E8F0;
+      -webkit-font-smoothing: antialiased;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Screen Toolbar */
+    .doc-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 24px;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .toolbar-badge {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: var(--tatap-lime);
+      color: #0F172A;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-print {
+      padding: 8px 16px;
+      border-radius: 9999px;
+      border: 0;
+      background: var(--tatap-lime);
+      color: #0F172A;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-print:hover {
+      background: #D9F99D;
+    }
+
+    /* Editable highlight on screen only */
+    [contenteditable="true"] {
+      outline: none;
+      border-bottom: 1px dashed rgba(15, 23, 42, 0.28);
+      border-radius: 3px;
+      padding: 0 2px;
+      transition: background 120ms ease;
+    }
+
+    [contenteditable="true"]:hover,
+    [contenteditable="true"]:focus {
+      background: rgba(190, 242, 100, 0.32);
+      border-bottom-color: #0F172A;
+    }
+
+    .page--cover [contenteditable="true"]:hover,
+    .page--cover [contenteditable="true"]:focus {
+      background: rgba(190, 242, 100, 0.28);
+    }
+
+    /* Page Sheet Container */
+    .pages-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 28px 16px 56px;
+    }
+
+    .page {
+      width: 210mm;
+      height: 297mm;
+      background: #FFFFFF;
+      box-shadow: 0 22px 60px -20px rgba(15, 23, 42, 0.26);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16mm 16mm 14mm;
+    }
+
+    .page--cover {
+      background: var(--tatap-canvas-mesh);
+      padding: 18mm 17mm 15mm;
+    }
+
+    /* Running Header & Footer */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 9px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+      margin-bottom: 14px;
+      flex-shrink: 0;
+    }
+
+    .page-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .page-header-left img {
+      height: 24px;
+      width: auto;
+    }
+
+    .page-header-meta {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #64748B;
+    }
+
+    .page-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .page-footer {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(15, 23, 42, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9.5px;
+      color: #64748B;
+      flex-shrink: 0;
+    }
+
+    .page-num {
+      font-weight: 800;
+      color: #0F172A;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Typography & Utility */
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #166534;
+    }
+
+    .sec-title {
+      font-size: 18.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: #0F172A;
+      margin-top: 2px;
+    }
+
+    .sec-lead {
+      font-size: 11px;
+      line-height: 1.5;
+      color: #334155;
+      margin-top: 4px;
+    }
+
+    .h3 {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0F172A;
+      margin-bottom: 4px;
+      letter-spacing: -0.01em;
+    }
+
+    .body-sm {
+      font-size: 10.5px;
+      line-height: 1.48;
+      color: #334155;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--tatap-font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .right {
+      text-align: right;
+    }
+
+    /* Co-Branding Header on Cover */
+    .cobrand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 20px;
+      padding: 14px 20px;
+      box-shadow: 0 10px 26px -12px rgba(15, 23, 42, 0.08);
+    }
+
+    .cobrand-logos {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .cobrand-divider {
+      width: 1px;
+      height: 36px;
+      background: rgba(15, 23, 42, 0.16);
+    }
+
+    .school-slot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .school-slot img {
+      width: 40px;
+      height: 40px;
+      display: block;
+    }
+
+    /* Bento Cards */
+    .bento {
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      border-radius: 16px;
+      padding: 13px 15px;
+    }
+
+    .bento--subtle {
+      background: #F8FAFC;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 14px;
+      padding: 11px 13px;
+    }
+
+    .bento--dark {
+      background: #0F172A;
+      color: #FFFFFF;
+      border-radius: 18px;
+      padding: 15px 18px;
+    }
+
+    .bento--lime {
+      background: var(--tatap-lime-gradient);
+      color: #0F172A;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .bento--coral {
+      background: #FEF2F2;
+      border: 1px solid rgba(220, 38, 38, 0.2);
+      border-radius: 14px;
+      padding: 11px 14px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      font-size: 9.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill--sage { background: #DCFCE7; color: #166534; }
+    .pill--amber { background: #FEF08A; color: #854D0E; }
+    .pill--coral { background: #FEE2E2; color: #991B1B; }
+    .pill--lime { background: #BEF264; color: #0F172A; }
+    .pill--dark { background: #0F172A; color: #FFFFFF; }
+
+    /* Tables */
+    table.tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10px;
+    }
+
+    table.tbl th {
+      background: #F1F5F9;
+      color: #0F172A;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-size: 9px;
+      padding: 7px 9px;
+      border-top: 1px solid rgba(15, 23, 42, 0.12);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.14);
+      text-align: left;
+    }
+
+    table.tbl td {
+      padding: 7px 9px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      vertical-align: top;
+      line-height: 1.4;
+      color: #1E293B;
+    }
+
+    table.tbl tr.row-highlight td {
+      background: #F7FEE7;
+      font-weight: 600;
+    }
+
+    table.tbl tr.row-total td {
+      background: #0F172A;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 10.5px;
+      border-bottom: 0;
+    }
+
+    table.tbl th.right,
+    table.tbl td.right {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Checklists */
+    .ul-check {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ul-check li {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 10px;
+      line-height: 1.42;
+      color: #334155;
+    }
+
+    .bento--dark .ul-check li {
+      color: #CBD5E1;
+    }
+
+    .ic {
+      width: 15px;
+      height: 15px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .ic--ok { background: #DCFCE7; color: #166534; }
+    .ic--lime { background: #BEF264; color: #0F172A; }
+    .ic--no { background: #FEE2E2; color: #991B1B; }
+
+    /* Signature Boxes */
+    .sig-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 6px;
+    }
+
+    .sig-box {
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 112px;
+      background: #FFFFFF;
+    }
+
+    .sig-line {
+      border-top: 1px solid #0F172A;
+      padding-top: 5px;
+      font-size: 10px;
+    }
+
+    /* Print Rules */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        background: #FFFFFF !important;
+      }
+
+      .doc-toolbar {
+        display: none !important;
+      }
+
+      .pages-wrap {
+        padding: 0 !important;
+        gap: 0 !important;
+      }
+
+      [contenteditable="true"] {
+        border-bottom: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+      }
+
+      .page {
+        width: 210mm !important;
+        height: 297mm !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        break-after: page;
+        page-break-after: always;
+        break-inside: avoid;
+      }
+
+      .page:last-of-type {
+        break-after: auto;
+        page-break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="doc-toolbar">
+    <div class="toolbar-left">
+      <span class="toolbar-badge">Track A · Swasta / SIT / Yayasan</span>
+      <span><strong>Template Proposal Penawaran TATAP</strong> — Klik teks bergaris putus-putus untuk mengisi nama sekolah/yayasan sebelum Cetak PDF.</span>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn-print" onclick="window.print()">Cetak / Simpan PDF (A4)</button>
+    </div>
+  </header>
+
+  <main class="pages-wrap">
+
+    <!-- ==================================================================== -->
+    <!-- HALAMAN 1: COVER FORMAL-MODERN GLOSSY BENTO SWISS                    -->
+    <!-- ==================================================================== -->
+    <section class="page page--cover">
+      <!-- Co-Branding Bar: [Logo TATAP] | [Logo Sekolah / Yayasan] -->
+      <div class="cobrand-bar">
+        <div class="cobrand-logos">
+          <img src="../brand-design-kit/assets/tatap-lockup-dark.svg" alt="TATAP" style="height: 36px; width: auto;" />
+          <div class="cobrand-divider" aria-hidden="true"></div>
+          <div class="school-slot">
+            <img src="../brand-design-kit/web-pwa/svg/tatap-school-placeholder.svg" alt="Placeholder Logo Sekolah" />
+            <div>
+              <div style="font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #64748B;">Mitra Pendidikan</div>
+              <div style="font-size: 12px; font-weight: 800; color: #0F172A;" contenteditable="true">[Nama Sekolah / Yayasan]</div>
+            </div>
+          </div>
+        </div>
+        <span class="pill pill--dark">TRACK A · SWASTA &amp; YAYASAN</span>
+      </div>
+
+      <!-- Main Hero Cover Card -->
+      <div style="display:flex; flex-direction:column; gap:16px; margin: 14px 0;">
+        <div class="bento--dark" style="padding: 28px 28px 26px; border-radius: 24px; position:relative; overflow:hidden;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+            <span class="pill pill--lime">PROPOSAL PENAWARAN IMPLEMENTASI</span>
+            <span class="pill" style="background:rgba(255,255,255,0.12); color:#E2E8F0;">Single-Tenant On-Premise · Sekali Beli</span>
+          </div>
+          <h1 style="font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; color: #FFFFFF;">
+            Smart School Gate &amp;<br />
+            <span style="color:#BEF264;">Academic Attendance System</span>
+          </h1>
+          <p style="font-size: 13px; line-height: 1.55; color: #CBD5E1; margin-top: 12px; max-width: 155mm;">
+            <strong style="color:#FFFFFF;">Sekali Tatap, Hadir Tercatat.</strong> Modernisasi keamanan gerbang, pencegahan bolos jam tengah, dan transparansi kehadiran berfoto ke WhatsApp orang tua—sebagai aset digital milik sekolah yang menaikkan daya tarik PPDB.
+          </p>
+
+          <div class="grid-3" style="margin-top: 20px;">
+            <div style="background:var(--tatap-lime-gradient); color:#0F172A; border-radius:16px; padding:14px 15px;">
+              <div style="font-size:9px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:#365314;">Kecepatan Gerbang</div>
+              <div class="num" style="font-size:32px; font-weight:800; letter-spacing:-0.04em; line-height:1.05; margin-top:4px;">&lt; 2 dtk</div>
+              <div style="font-size:10px; font-weight:600; margin-top:4px;">Target LAN 300–650 ms</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.14); border-radius:16px; padding:14px 15px;">
+              <div style="font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#94A3B8;">Keterlibatan Orang Tua</div>
+              <div class="num" style="font-size:32px; font-weight:800; letter-spacing:-0.04em; line-height:1.05; margin-top:4px; color:#FFFFFF;">0 App</div>
+              <div style="font-size:10px; color:#CBD5E1; margin-top:4px;">WA Foto + Magic Link</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.14); border-radius:16px; padding:14px 15px;">
+              <div style="font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#94A3B8;">Setup Turnkey</div>
+              <div class="num" style="font-size:32px; font-weight:800; letter-spacing:-0.04em; line-height:1.05; margin-top:4px; color:#FFFFFF;">&lt; 30 mnt</div>
+              <div style="font-size:10px; color:#CBD5E1; margin-top:4px;">Impor Excel Dapodik</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recipient Metadata Bento -->
+        <div class="bento" style="padding: 18px 20px;">
+          <div class="grid-2" style="gap: 16px;">
+            <div>
+              <div class="eyebrow">Diajukan Kepada Yth.</div>
+              <div style="font-size: 14px; font-weight: 800; margin-top: 4px;" contenteditable="true">[Nama Ketua Yayasan / Kepala Sekolah]</div>
+              <div style="font-size: 11px; color: #334155; margin-top: 2px;" contenteditable="true">[Jabatan — Ketua Yayasan / Kepala Sekolah]</div>
+              <div style="font-size: 11px; font-weight: 700; color: #0F172A; margin-top: 4px;" contenteditable="true">[Nama Sekolah / Yayasan Pendidikan]</div>
+              <div style="font-size: 10px; color: #64748B; margin-top: 2px;" contenteditable="true">[Alamat Sekolah, Kota / Kabupaten]</div>
+            </div>
+            <div style="border-left: 1px solid rgba(15,23,42,0.1); padding-left: 16px;">
+              <div class="eyebrow">Metadata Penawaran</div>
+              <table class="tbl" style="margin-top:6px;">
+                <tr>
+                  <td style="padding:3px 0; border:0; color:#64748B;">No. Proposal</td>
+                  <td style="padding:3px 0; border:0; font-weight:700;" class="mono"><span contenteditable="true">TATAP/PROP-A/2026/001</span></td>
+                </tr>
+                <tr>
+                  <td style="padding:3px 0; border:0; color:#64748B;">Tanggal Terbit</td>
+                  <td style="padding:3px 0; border:0; font-weight:700;"><span contenteditable="true">[DD Bulan 2026]</span></td>
+                </tr>
+                <tr>
+                  <td style="padding:3px 0; border:0; color:#64748B;">Estimasi Siswa</td>
+                  <td style="padding:3px 0; border:0; font-weight:700;" class="num"><span contenteditable="true">[mis. 750 Siswa · 2 Gerbang]</span></td>
+                </tr>
+                <tr>
+                  <td style="padding:3px 0; border:0; color:#64748B;">Masa Berlaku</td>
+                  <td style="padding:3px 0; border:0; font-weight:700;">30 Hari Kalender sejak tanggal terbit</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Value Strip -->
+        <div class="grid-3">
+          <div class="bento" style="padding: 12px 14px;">
+            <span class="pill pill--sage">Citra Sekolah Unggulan</span>
+            <p class="body-sm" style="margin-top:6px;">Layar Kiosk &amp; Dashboard <em>Glossy Bento Swiss</em> + white-label logo &amp; kop resmi sekolah menaikkan kepercayaan wali murid baru.</p>
+          </div>
+          <div class="bento" style="padding: 12px 14px;">
+            <span class="pill pill--amber">Tutup Celah Bolos JP</span>
+            <p class="body-sm" style="margin-top:6px;">Cross-check otomatis antara gerbang pagi dan sesi Jam Pelajaran; cetak PDF SP BK dalam 1 klik.</p>
+          </div>
+          <div class="bento" style="padding: 12px 14px;">
+            <span class="pill pill--dark">Aset Beli Putus</span>
+            <p class="body-sm" style="margin-top:6px;">Data biometrik 100% di server sekolah sendiri, tetap beroperasi saat internet mati, tanpa biaya per-siswa bulanan.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-footer">
+        <span><strong>TATAP</strong> — Cepat di Gerbang. Akurat di Kelas. Tenang di Rumah.</span>
+        <span>Dokumen Rahasia Komersial · Halaman <span class="page-num">01 / 05</span></span>
+      </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- HALAMAN 2: RINGKASAN EKSEKUTIF, 4 LAPIS & MANFAAT 8 ROLE             -->
+    <!-- ==================================================================== -->
+    <section class="page">
+      <div class="page-header">
+        <div class="page-header-left">
+          <img src="../brand-design-kit/assets/tatap-lockup-dark.svg" alt="TATAP" />
+          <span class="page-header-meta">Proposal Penawaran · Track A (Swasta / SIT / Yayasan)</span>
+        </div>
+        <span class="pill pill--dark">01 · Ringkasan Eksekutif</span>
+      </div>
+
+      <div class="page-body">
+        <div>
+          <div class="eyebrow">1. Ringkasan Eksekutif — Daya Tarik PPDB &amp; Keamanan Siswa</div>
+          <h2 class="sec-title">Mengubah Gerbang Sekolah Menjadi Bukti Nyata Kualitas &amp; Kedisiplinan</h2>
+          <p class="sec-lead">
+            Bagi sekolah swasta, Sekolah Islam Terpadu (SIT), dan Yayasan Pendidikan multi-jenjang, <strong>rasa aman orang tua</strong> dan <strong>kedisiplinan harian siswa</strong> merupakan faktor penentu reputasi serta keputusan pendaftaran PPDB. Mesin <em>fingerprint</em> konvensional sering menimbulkan antrean pagi dan gagal mengawasi keberadaan siswa setelah melewati gerbang. <strong>TATAP</strong> hadir sebagai sistem presensi biometrik modern berbasis server lokal milik sekolah yang menyatukan keamanan gerbang, ketertiban jam pelajaran, dan komunikasi instan ke WhatsApp orang tua tanpa instal aplikasi.
+          </p>
+        </div>
+
+        <!-- 4 Strategic Outcomes -->
+        <div class="grid-2">
+          <div class="bento--lime">
+            <div style="font-size:9.5px; font-weight:800; text-transform:uppercase; color:#365314;">Keunggulan 01 · Kecepatan &amp; Citra Modern</div>
+            <div class="h3" style="margin-top:3px;">Bebas Antrean Gerbang (&lt; 2 Detik / Siswa)</div>
+            <p class="body-sm">Didukung engine native Rust + ONNX + <span class="mono">pgvector</span> (target <strong>300–650 ms</strong> di jaringan lokal) pada 1 Mini PC Intel N100 untuk hingga <strong>2.500 siswa</strong>. Layar menyala hijau + suara sapaan otomatis + <em>fallback</em> Dynamic QR (berubah tiap 10 detik).</p>
+          </div>
+          <div class="bento">
+            <div style="font-size:9.5px; font-weight:800; text-transform:uppercase; color:#166534;">Keunggulan 02 · Ketenangan Wali Murid</div>
+            <div class="h3" style="margin-top:3px;">Zero-App WhatsApp &amp; Magic Link Berfoto</div>
+            <p class="body-sm">Dalam <strong>&lt; 10 detik</strong> sejak anak memindai wajah di gerbang masuk maupun pulang, orang tua menerima notifikasi WA beserta <em>Magic Link</em> tanpa login untuk melihat foto <em>timestamp</em> atau mengirim foto surat sakit.</p>
+          </div>
+          <div class="bento">
+            <div style="font-size:9.5px; font-weight:800; text-transform:uppercase; color:#991B1B;">Keunggulan 03 · Anti-Bolos Jam Tengah</div>
+            <div class="h3" style="margin-top:3px;">Validasi Gerbang × Jam Pelajaran &amp; Radar BK</div>
+            <p class="body-sm">Siswa yang masuk gerbang tetapi menghilang di kelas tanpa <em>Gate Pass</em> Piket otomatis ditandai <span class="mono" style="font-weight:700; color:#991B1B;">BOLOS_JP</span>, menambah poin pelanggaran BK, dan siap dicetak menjadi <strong>PDF Surat Panggilan Orang Tua</strong> dalam 1 klik.</p>
+          </div>
+          <div class="bento">
+            <div style="font-size:9.5px; font-weight:800; text-transform:uppercase; color:#0F172A;">Keunggulan 04 · Efisiensi Aset Jangka Panjang</div>
+            <div class="h3" style="margin-top:3px;">Sekali Beli On-Premise &amp; Offline-First</div>
+            <p class="body-sm">Data biometrik 100% disimpan di server milik sekolah (bukan cloud publik), tetap merekam absen saat internet mati (<span class="mono">IndexedDB</span> auto-sync), dan dilengkapi <em>auto-backup</em> harian pukul 23:00 ke Google Drive sekolah.</p>
+          </div>
+        </div>
+
+        <!-- 4 Layer State Machine -->
+        <div class="bento--subtle">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div class="h3" style="margin-bottom:0;">Alur 4 Lapis Validasi Kehadiran Harian</div>
+            <span class="pill pill--sage">Otomatis · Real-Time</span>
+          </div>
+          <div class="grid-4">
+            <div style="background:#FFFFFF; border-radius:10px; padding:9px 10px; border-top:3px solid #16A34A;">
+              <div class="mono" style="font-size:9px; font-weight:800; color:#166534;">LAPIS 01</div>
+              <div style="font-size:11px; font-weight:800; margin-top:2px;">Gerbang Masuk</div>
+              <div style="font-size:9.5px; color:#475569; margin-top:3px;">Scan wajah &lt; 2 dtk → WA foto otomatis ke orang tua.</div>
+            </div>
+            <div style="background:#FFFFFF; border-radius:10px; padding:9px 10px; border-top:3px solid #DC2626;">
+              <div class="mono" style="font-size:9px; font-weight:800; color:#991B1B;">LAPIS 02</div>
+              <div style="font-size:11px; font-weight:800; margin-top:2px;">Sesi Jam Pelajaran</div>
+              <div style="font-size:9.5px; color:#475569; margin-top:3px;">Cross-check otomatis → flag <span class="mono">BOLOS_JP</span> &amp; jurnal guru.</div>
+            </div>
+            <div style="background:#FFFFFF; border-radius:10px; padding:9px 10px; border-top:3px solid #CA8A04;">
+              <div class="mono" style="font-size:9px; font-weight:800; color:#854D0E;">LAPIS 03</div>
+              <div style="font-size:11px; font-weight:800; margin-top:2px;">Gate Pass Piket</div>
+              <div style="font-size:9.5px; color:#475569; margin-top:3px;">QR izin keluar sementara divalidasi satpam di gerbang.</div>
+            </div>
+            <div style="background:#FFFFFF; border-radius:10px; padding:9px 10px; border-top:3px solid #0F172A;">
+              <div class="mono" style="font-size:9px; font-weight:800; color:#0F172A;">LAPIS 04</div>
+              <div style="font-size:11px; font-weight:800; margin-top:2px;">Gerbang Pulang</div>
+              <div style="font-size:9.5px; color:#475569; margin-top:3px;">Scan kepulangan → notifikasi WA anak dalam perjalanan pulang.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8 Roles Summary Table -->
+        <div>
+          <div class="h3">Manfaat Langsung bagi Seluruh 8 Role Ekosistem Sekolah</div>
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th style="width:24%;">Peran (Role)</th>
+                <th>Nilai Operasional Utama dalam TATAP v1.0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Ketua Yayasan / Kepsek</strong></td>
+                <td>Executive Bento Dashboard (evaluasi kehadiran &amp; jurnal guru dalam 5 detik) + approval surat tugas/dispensasi dengan QR TTE dari HP.</td>
+              </tr>
+              <tr>
+                <td><strong>Waka Kesiswaan &amp; BK</strong></td>
+                <td>Early Warning Radar (alpha 2 hari beruntun &amp; <span class="mono">BOLOS_JP</span>), konversi poin tata tertib otomatis, &amp; cetak PDF SP 1–3 dalam 1 klik.</td>
+              </tr>
+              <tr>
+                <td><strong>Wali Kelas &amp; Guru Mapel</strong></td>
+                <td>Verifikasi izin sakit orang tua 1 klik (sinkron semua JP), presensi kelas cepat, dukungan <strong>Guru Inval</strong>, jurnal ajar ringkas 2–3 baris, &amp; ekspor rekap e-Rapor.</td>
+              </tr>
+              <tr>
+                <td><strong>Operator TU &amp; Piket/Satpam</strong></td>
+                <td>White-label logo/kop sekolah, impor Excel Dapodik, <em>Batch Face Enrollment</em> (&lt; 150 ms/foto), shift dinamis (Upacara/Jumat/Ramadan), &amp; kontrol Gate Pass.</td>
+              </tr>
+              <tr>
+                <td><strong>Siswa &amp; Orang Tua</strong></td>
+                <td>Kartu pelajar digital Dynamic QR (anti-screenshot) bagi siswa; notifikasi WA + Magic Link foto &amp; ajukan izin tanpa instal aplikasi bagi orang tua.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="page-footer">
+        <span>TATAP · Proposal Track A (Swasta / SIT / Yayasan)</span>
+        <span>Halaman <span class="page-num">02 / 05</span></span>
+      </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- HALAMAN 3: RUANG LINGKUP IN-SCOPE & SCOPE GUARDRAILS                 -->
+    <!-- ==================================================================== -->
+    <section class="page">
+      <div class="page-header">
+        <div class="page-header-left">
+          <img src="../brand-design-kit/assets/tatap-lockup-dark.svg" alt="TATAP" />
+          <span class="page-header-meta">Proposal Penawaran · Track A (Swasta / SIT / Yayasan)</span>
+        </div>
+        <span class="pill pill--sage">02 · Ruang Lingkup &amp; Guardrails</span>
+      </div>
+
+      <div class="page-body">
+        <div>
+          <div class="eyebrow">2. Ruang Lingkup Layanan (In-Scope v1.0) &amp; Prinsip Pendamping</div>
+          <h2 class="sec-title">Fokus Tajam pada Gerbang &amp; Presensi agar Langsung Diadopsi Tanpa Penolakan Guru</h2>
+          <p class="sec-lead">
+            Sesuai filosofi arsitektur TATAP, sistem ini diposisikan sebagai <strong>Companion System (Pendamping)</strong> bagi Dapodik dan e-Rapor Kemendikbud—bukan pengganti SIAKAD/LMS menyeluruh—sehingga bebas <em>feature bloat</em>, ringan dijalankan, dan cepat <em>go-live</em>.
+          </p>
+        </div>
+
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th style="width:28%;">Modul / Fitur</th>
+              <th style="width:18%;">Status</th>
+              <th>Cakupan Fungsional &amp; Manfaat Strategis</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Smart Gate Kiosk &amp; Biometrik</strong></td>
+              <td><span class="pill pill--sage">IN-SCOPE</span></td>
+              <td>Face Recognition &lt; 2 detik (LAN 300–650 ms), anti-spoofing, suara sapaan lokal, Dynamic QR TOTP 10 detik, &amp; mode Offline-First (<span class="mono">IndexedDB</span>).</td>
+            </tr>
+            <tr>
+              <td><strong>Manajemen Rombel &amp; Tahun Ajaran</strong></td>
+              <td><span class="pill pill--sage">IN-SCOPE</span></td>
+              <td>Impor massal Excel Dapodik/EMIS (<em>Single Source of Truth</em>), validasi duplikasi NISN/NIP, perwalian Guru Kelas, &amp; <em>Batch Promote</em> kenaikan kelas.</td>
+            </tr>
+            <tr>
+              <td><strong>Mapel, Roster JP &amp; Guru Inval</strong></td>
+              <td><span class="pill pill--sage">IN-SCOPE</span></td>
+              <td>Validasi jam masuk Guru Mapel, pembukaan sesi JP, deteksi otomatis <span class="mono">BOLOS_JP</span>, serta penugasan <strong>Guru Pengganti (Inval)</strong> saat guru asli berhalangan.</td>
+            </tr>
+            <tr>
+              <td><strong>Kalender Akademik &amp; Shift Jam</strong></td>
+              <td><span class="pill pill--sage">IN-SCOPE</span></td>
+              <td><em>Override</em> jam dinamis tanpa merusak roster reguler: Senin upacara (mis. 06:45), Jumat pulang cepat, hari libur nasional, dan jadwal khusus Ramadan.</td>
+            </tr>
+            <tr>
+              <td><strong>Jurnal Mengajar Digital (Ringkas)</strong></td>
+              <td><span class="pill pill--sage">IN-SCOPE</span></td>
+              <td>Pengganti LMS berat: guru mengisi 2–3 baris topik ajar saat menutup sesi JP sebagai bukti kinerja &amp; syarat administrasi sertifikasi.</td>
+            </tr>
+            <tr>
+              <td><strong>Poin Tata Tertib, BK &amp; Gate Pass</strong></td>
+              <td><span class="pill pill--sage">IN-SCOPE</span></td>
+              <td>Konversi otomatis keterlambatan/bolos ke poin BK, Early Warning Radar, generator PDF SP 1–3 / Surat Panggilan Orang Tua, &amp; QR Gate Pass keluar.</td>
+            </tr>
+            <tr>
+              <td><strong>Notifikasi WA, TTE QR &amp; Ekspor e-Rapor</strong></td>
+              <td><span class="pill pill--sage">IN-SCOPE</span></td>
+              <td>WA otomatis + Magic Link foto &amp; izin sakit, approval QR TTE Kepala Sekolah, white-label kop PDF, &amp; ekspor Excel rekap S/I/A siap e-Rapor.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Scope Boundary Guardrails Box -->
+        <div class="bento--dark" style="padding: 15px 18px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div>
+              <div style="font-size:9.5px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#BEF264;">Ketentuan Batas Lingkup (Scope Guardrails · v1.0)</div>
+              <div style="font-size:13.5px; font-weight:800; color:#FFFFFF; margin-top:2px;">Modul di Luar Paket Standar &amp; Opsi Enterprise Custom Add-on</div>
+            </div>
+            <span class="pill pill--lime">Zero Duplikasi Kerja</span>
+          </div>
+          <div class="grid-3" style="gap:10px; margin-top:6px;">
+            <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:10px 11px;">
+              <span class="pill pill--coral" style="margin-bottom:5px;">Out-of-Scope (Ditolak)</span>
+              <div style="font-size:11px; font-weight:800; color:#FFFFFF;">LMS, Nilai &amp; CBT Ujian</div>
+              <p style="font-size:9.5px; color:#CBD5E1; margin-top:4px; line-height:1.4;">Sekolah tetap menggunakan e-Rapor Kemendikbud / Google Classroom / Moodle agar guru tidak terbebani input nilai ganda.</p>
+            </div>
+            <div style="background:rgba(190,242,100,0.12); border:1px solid rgba(190,242,100,0.35); border-radius:12px; padding:10px 11px;">
+              <span class="pill pill--lime" style="margin-bottom:5px;">Enterprise Custom Add-on</span>
+              <div style="font-size:11px; font-weight:800; color:#BEF264;">Integrasi SPP &amp; e-Rapor Internal</div>
+              <p style="font-size:9.5px; color:#E2E8F0; margin-top:4px; line-height:1.4;">Bila Yayasan membutuhkan integrasi pembayaran SPP atau sistem rapor internal, disediakan sebagai <strong>proyek kustomisasi terpisah</strong> setelah sistem absensi inti aktif stabil.</p>
+            </div>
+            <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:10px 11px;">
+              <span class="pill pill--coral" style="margin-bottom:5px;">Out-of-Scope (Ditolak)</span>
+              <div style="font-size:11px; font-weight:800; color:#FFFFFF;">Perpustakaan &amp; Inventaris</div>
+              <p style="font-size:9.5px; color:#CBD5E1; margin-top:4px; line-height:1.4;">Di luar proposisi nilai <em>Smart School Gate</em> agar antarmuka tetap bersih, cepat, dan mudah dipahami seluruh warga sekolah.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hardware Specification Summary for Turnkey -->
+        <div class="bento--subtle">
+          <div class="h3">Ringkasan Spesifikasi Infrastruktur Server (Single-Tenant On-Premise)</div>
+          <div class="grid-2" style="margin-top:6px;">
+            <div>
+              <div style="font-size:10.5px; font-weight:800; color:#0F172A;">Paket A: Server Lokal Mini PC (Paling Direkomendasikan)</div>
+              <ul class="ul-check" style="margin-top:4px;">
+                <li><span class="ic ic--ok">✓</span><span>Mini PC Intel N100 / Core i5 Gen-11+, RAM 16GB DDR4, NVMe SSD 512GB (Ubuntu Server 24.04 LTS + Docker).</span></li>
+                <li><span class="ic ic--ok">✓</span><span>Kapasitas hingga <strong>2.500 siswa</strong>, verifikasi wajah &lt; 0,5 detik via LAN sekolah tanpa bergantung internet luar.</span></li>
+                <li><span class="ic ic--ok">✓</span><span>Kiosk Gerbang: 1–2 unit Tablet Android/Windows (min. RAM 4GB) atau Mini PC + Webcam HD 1080p Wide-Angle + Stand.</span></li>
+              </ul>
+            </div>
+            <div>
+              <div style="font-size:10.5px; font-weight:800; color:#0F172A;">Paket B: Alternatif Dedicated Cloud VPS</div>
+              <ul class="ul-check" style="margin-top:4px;">
+                <li><span class="ic ic--ok">✓</span><span>Spesifikasi minimum 4 vCPU, 8GB RAM, 160GB NVMe SSD (tetap Single-Tenant khusus 1 sekolah).</span></li>
+                <li><span class="ic ic--ok">✓</span><span>Syarat operasional: koneksi internet sekolah minimal 50 Mbps stabil.</span></li>
+                <li><span class="ic ic--ok">✓</span><span>Akses aman Cloudflare Tunnel (tanpa IP Public statis) + Auto-Backup malam hari ke Google Drive sekolah.</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-footer">
+        <span>TATAP · Proposal Track A (Swasta / SIT / Yayasan)</span>
+        <span>Halaman <span class="page-num">03 / 05</span></span>
+      </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- HALAMAN 4: RINCIAN INVESTASI, BUNDLING YAYASAN & AMC TAHUN KE-2      -->
+    <!-- ==================================================================== -->
+    <section class="page">
+      <div class="page-header">
+        <div class="page-header-left">
+          <img src="../brand-design-kit/assets/tatap-lockup-dark.svg" alt="TATAP" />
+          <span class="page-header-meta">Proposal Penawaran · Track A (Swasta / SIT / Yayasan)</span>
+        </div>
+        <span class="pill pill--lime">03 · Rincian Investasi</span>
+      </div>
+
+      <div class="page-body">
+        <div>
+          <div class="eyebrow">3. Pilihan Paket Investasi Resmi (Sekali Beli · Aset Sekolah)</div>
+          <h2 class="sec-title">Struktur Harga Transparan — Hemat Jangka Panjang Tanpa Biaya Per-Siswa</h2>
+          <p class="sec-lead">Seluruh angka investasi menggunakan format presisi (<span class="mono">tabular-nums</span>) dan dapat disesuaikan langsung berdasarkan estimasi kuota siswa serta jumlah titik gerbang sekolah.</p>
+        </div>
+
+        <!-- Master Package Pricing Table -->
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th style="width:27%;">Paket &amp; Skema</th>
+              <th style="width:45%;">Cakupan Layanan &amp; Perangkat</th>
+              <th class="right" style="width:28%;">Rentang Investasi Resmi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <strong>Paket 1 · Lisensi Software Perpetual</strong><br />
+                <span class="pill pill--dark" style="margin-top:3px;">Sekali Beli · Software Only</span>
+              </td>
+              <td>
+                Lisensi permanen <em>Hardware UUID-locked</em> (seluruh 8 Role &amp; modul In-Scope v1.0), Docker setup, white-label kop/logo, impor Dapodik, &amp; training. Cocok bila sekolah sudah memiliki Mini PC/VPS sendiri.
+              </td>
+              <td class="right">
+                <strong>Rp 7.500.000 – Rp 15.000.000</strong><br />
+                <span style="font-size:9px; color:#64748B;">/ sekolah (sesuai kuota siswa)</span>
+              </td>
+            </tr>
+            <tr class="row-highlight">
+              <td>
+                <strong>Paket 2 · Turnkey Hardware Bundling</strong><br />
+                <span class="pill pill--lime" style="margin-top:3px;">★ Rekomendasi · Terima Beres</span>
+              </td>
+              <td>
+                <strong>Lisensi Software Perpetual</strong> + <strong>1× Mini PC Server</strong> (Intel N100, RAM 16GB, SSD 512GB pre-installed &amp; stress-tested) + <strong>1–2× Kiosk Stand Gerbang</strong> siap pakai + setup &lt; 30 menit + training 8 Role.
+              </td>
+              <td class="right">
+                <strong style="font-size:11.5px;">Rp 15.000.000 – Rp 28.000.000</strong><br />
+                <span style="font-size:9px; color:#365314;">/ sekolah (plug &amp; play)</span>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>AMC &amp; WA Gateway Tahunan</strong><br />
+                <span class="pill pill--sage" style="margin-top:3px;">Mulai Tahun ke-2</span>
+              </td>
+              <td>
+                Garansi perbaikan bug, update penyesuaian format Dapodik/e-Rapor, pemeliharaan <em>cloud backup</em>, Dedicated WA Support Group, &amp; perpanjangan kuota API WhatsApp Gateway notifikasi orang tua.
+              </td>
+              <td class="right">
+                <strong>Rp 2.500.000 – Rp 4.500.000</strong><br />
+                <span style="font-size:9px; color:#64748B;">/ tahun (mulai Tahun ke-2)</span>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>Enterprise Custom Add-on</strong><br />
+                <span class="pill pill--amber" style="margin-top:3px;">Opsional · Project Terpisah</span>
+              </td>
+              <td>
+                Jasa kustomisasi khusus tingkat yayasan (mis. integrasi sistem pembayaran SPP atau e-Rapor internal yayasan) dengan penawaran &amp; jadwal terpisah setelah sistem absensi inti <em>live</em>.
+              </td>
+              <td class="right">
+                <strong>Penawaran Terpisah</strong><br />
+                <span style="font-size:9px; color:#64748B;">Berdasarkan dokumen BRD</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Editable Quotation Summary Table -->
+        <div class="bento" style="padding: 12px 14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
+            <div class="h3" style="margin-bottom:0;">Simulasi Penawaran Khusus — <span contenteditable="true">[Nama Sekolah / Yayasan]</span></div>
+            <span class="pill pill--dark">Editable Sebelum Cetak</span>
+          </div>
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th style="width:6%;">No</th>
+                <th style="width:52%;">Uraian Item Penawaran</th>
+                <th class="right" style="width:10%;">Qty</th>
+                <th class="right" style="width:16%;">Harga Satuan</th>
+                <th class="right" style="width:16%;">Subtotal (IDR)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="num">1</td>
+                <td><span contenteditable="true"><strong>Paket Turnkey Hardware Bundling TATAP v1.0</strong> (Lisensi Perpetual kuota s.d. 1.000 siswa + 1× Mini PC Server N100 + 2× Kiosk Stand)</span></td>
+                <td class="right"><span contenteditable="true">1 Unit</span></td>
+                <td class="right"><span contenteditable="true">Rp 22.000.000</span></td>
+                <td class="right"><span contenteditable="true"><strong>Rp 22.000.000</strong></span></td>
+              </tr>
+              <tr>
+                <td class="num">2</td>
+                <td><span contenteditable="true">Setup Server, White-Label Kop/Logo, Impor Dapodik, Batch Face Enrollment &amp; Training 8 Role</span></td>
+                <td class="right"><span contenteditable="true">1 Paket</span></td>
+                <td class="right"><span contenteditable="true">Termasuk</span></td>
+                <td class="right"><span contenteditable="true">Rp 0</span></td>
+              </tr>
+              <tr>
+                <td class="num">3</td>
+                <td><span contenteditable="true">Kuota WA Gateway &amp; Dedicated WA Support Group — Tahun ke-1</span></td>
+                <td class="right"><span contenteditable="true">1 Tahun</span></td>
+                <td class="right"><span contenteditable="true">Termasuk</span></td>
+                <td class="right"><span contenteditable="true">Rp 0</span></td>
+              </tr>
+              <tr class="row-total">
+                <td colspan="4" class="right">TOTAL INVESTASI TAHUN KE-1 (BELI PUTUS — ASET SEKOLAH)</td>
+                <td class="right" style="color:#BEF264;"><span contenteditable="true">Rp 22.000.000</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="font-size:9px; color:#64748B; margin-top:5px;">
+            *Estimasi perpanjangan AMC &amp; Kuota WA Gateway mulai Tahun ke-2: <strong>Rp 2.500.000 – Rp 4.500.000 / tahun</strong> (menyesuaikan volume siswa &amp; kuota pesan WA). Harga belum termasuk pajak apabila diperlukan faktur pajak.
+          </div>
+        </div>
+
+        <!-- Yayasan Multi-School Bundling & Referral -->
+        <div class="grid-2">
+          <div class="bento--lime" style="padding: 12px 14px;">
+            <div style="font-size:9px; font-weight:800; text-transform:uppercase; color:#365314;">Program Khusus Yayasan Multi-Jenjang</div>
+            <div class="h3" style="margin-top:2px;">Skema Diskon Bundling Lintas Unit Sekolah</div>
+            <ul class="ul-check" style="margin-top:5px;">
+              <li><span class="ic ic--ok">✓</span><span><strong>2 Unit Sekolah (mis. SMP + SMA/SMK):</strong> Diskon <strong>10%</strong> dari komponen Lisensi Software &amp; prioritas onboarding serentak.</span></li>
+              <li><span class="ic ic--ok">✓</span><span><strong>≥ 3 Unit Sekolah dalam 1 Yayasan:</strong> Diskon <strong>15%</strong> komponen Lisensi Software + standarisasi SOP &amp; kop laporan tingkat yayasan.</span></li>
+              <li><span class="ic ic--ok">✓</span><span>Setiap unit tetap memiliki isolasi data &amp; lisensi mandiri yang rapi.</span></li>
+            </ul>
+          </div>
+          <div class="bento--subtle" style="padding: 12px 14px;">
+            <div style="font-size:9px; font-weight:800; text-transform:uppercase; color:#0F172A;">Program Referensi &amp; Ketentuan Pembayaran</div>
+            <div class="h3" style="margin-top:2px;">Skema Termin Fleksibel &amp; Insentif Referensi</div>
+            <ul class="ul-check" style="margin-top:5px;">
+              <li><span class="ic ic--ok">✓</span><span><strong>Termin Pembayaran:</strong> DP <strong>50%</strong> saat persetujuan PO (pengadaan &amp; pre-install hardware), Pelunasan <strong>50%</strong> setelah uji fungsi &amp; serah terima di sekolah.</span></li>
+              <li><span class="ic ic--ok">✓</span><span><strong>Program Referensi Kepala Sekolah:</strong> Insentif komisi atau potongan perpanjangan AMC Tahun ke-2 untuk setiap rekomendasi sekolah yang terealisasi.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-footer">
+        <span>TATAP · Proposal Track A (Swasta / SIT / Yayasan)</span>
+        <span>Halaman <span class="page-num">04 / 05</span></span>
+      </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- HALAMAN 5: TIMELINE IMPLEMENTASI, SUPPORT & LEMBAR PERSETUJUAN / PO  -->
+    <!-- ==================================================================== -->
+    <section class="page">
+      <div class="page-header">
+        <div class="page-header-left">
+          <img src="../brand-design-kit/assets/tatap-lockup-dark.svg" alt="TATAP" />
+          <span class="page-header-meta">Proposal Penawaran · Track A (Swasta / SIT / Yayasan)</span>
+        </div>
+        <span class="pill pill--dark">04 · Implementasi &amp; Lembar PO</span>
+      </div>
+
+      <div class="page-body">
+        <div>
+          <div class="eyebrow">4. Timeline Implementasi Turnkey &amp; Pelatihan 8 Role</div>
+          <h2 class="sec-title">Go-Live Cepat Tanpa Mengganggu Jadwal Belajar Mengajar</h2>
+        </div>
+
+        <div class="grid-4">
+          <div class="bento--subtle">
+            <div class="mono" style="font-size:9px; font-weight:800; color:#166534;">H-3 s.d. H-1</div>
+            <div style="font-size:11px; font-weight:800; margin-top:2px;">Pre-Install Lab</div>
+            <p style="font-size:9.5px; color:#475569; margin-top:3px; line-height:1.4;">Perakitan Mini PC, instalasi Docker image, penguncian <span class="mono">product_uuid</span>, &amp; stress-test.</p>
+          </div>
+          <div class="bento--subtle">
+            <div class="mono" style="font-size:9px; font-weight:800; color:#166534;">HARI-H · &lt; 30 MNT</div>
+            <div style="font-size:11px; font-weight:800; margin-top:2px;">Instalasi &amp; Setup</div>
+            <p style="font-size:9.5px; color:#475569; margin-top:3px; line-height:1.4;">Koneksi LAN &amp; Kiosk Gerbang, Setup Wizard white-label logo, NPSN, kop PDF &amp; geofencing.</p>
+          </div>
+          <div class="bento--subtle">
+            <div class="mono" style="font-size:9px; font-weight:800; color:#166534;">HARI-H · 45 MNT</div>
+            <div style="font-size:11px; font-weight:800; margin-top:2px;">Impor &amp; Enrollment</div>
+            <p style="font-size:9.5px; color:#475569; margin-top:3px; line-height:1.4;">Impor Excel Dapodik, <em>Batch Face Enrollment</em> folder pas foto (&lt; 150 ms/foto), &amp; tes WA.</p>
+          </div>
+          <div class="bento--dark" style="padding:11px 13px; border-radius:14px;">
+            <div class="mono" style="font-size:9px; font-weight:800; color:#BEF264;">HARI-H &amp; LANJUTAN</div>
+            <div style="font-size:11px; font-weight:800; margin-top:2px;">Training 8 Role</div>
+            <p style="font-size:9.5px; color:#CBD5E1; margin-top:3px; line-height:1.4;">Pelatihan TU, Piket, BK, Wali Kelas, Guru + buka <strong>Dedicated WA Support Group</strong>.</p>
+          </div>
+        </div>
+
+        <!-- Support & Warranty Strip -->
+        <div class="bento" style="padding:10px 14px;">
+          <div class="grid-3">
+            <div>
+              <div style="font-size:10px; font-weight:800; color:#0F172A;">Dedicated WA Support Group</div>
+              <p style="font-size:9.5px; color:#475569; margin-top:2px;">Grup pendampingan khusus tim IT/TU &amp; Guru Piket sekolah selama jam operasional.</p>
+            </div>
+            <div>
+              <div style="font-size:10px; font-weight:800; color:#0F172A;">Garansi Perangkat &amp; Bug</div>
+              <p style="font-size:9.5px; color:#475569; margin-top:2px;">Garansi hardware resmi distributor (1 tahun) + perbaikan bug software tercakup penuh Tahun ke-1 &amp; masa AMC.</p>
+            </div>
+            <div>
+              <div style="font-size:10px; font-weight:800; color:#0F172A;">Auto-Backup &amp; SOP PDF</div>
+              <p style="font-size:9.5px; color:#475569; margin-top:2px;">Backup otomatis setiap pukul 23:00 ke Google Drive sekolah + buku panduan SOP 8 Role.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Purchase Order / Approval Sheet -->
+        <div class="bento" style="border: 1.5px solid #0F172A; padding: 14px 16px; flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(15,23,42,0.12); padding-bottom:8px; margin-bottom:10px;">
+              <div>
+                <div class="eyebrow" style="color:#0F172A;">Lembar Persetujuan Penawaran / Purchase Order (PO)</div>
+                <div style="font-size:13px; font-weight:800; color:#0F172A;">Konfirmasi Pemesanan Implementasi TATAP v1.0</div>
+              </div>
+              <span class="mono" style="font-size:10px; font-weight:700; color:#475569;" contenteditable="true">Ref: TATAP/PROP-A/2026/001</span>
+            </div>
+
+            <p class="body-sm" style="margin-bottom:8px;">
+              Dengan menandatangani lembar ini, Pihak Sekolah / Yayasan menyetujui ruang lingkup layanan In-Scope v1.0, ketentuan batas lingkup (<em>Scope Guardrails</em>), serta rincian investasi sebagaimana tercantum dalam proposal ini:
+            </p>
+
+            <table class="tbl" style="margin-bottom:10px;">
+              <tr>
+                <td style="width:28%; font-weight:700; background:#F8FAFC;">Nama Sekolah / Yayasan</td>
+                <td style="width:72%;"><span contenteditable="true">[Diisi Nama Resmi Sekolah / Yayasan]</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; background:#F8FAFC;">Alamat &amp; PIC Teknis/TU</td>
+                <td><span contenteditable="true">[Alamat Lokasi Pemasangan] · PIC TU/IT: [Nama &amp; No. WA]</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; background:#F8FAFC;">Paket yang Dipilih</td>
+                <td><span contenteditable="true">[ ] Paket 1 Perpetual Software &nbsp;&nbsp; [✓] Paket 2 Turnkey Hardware Bundling &nbsp;&nbsp; [ ] Bundling Yayasan (___ Unit)</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; background:#F8FAFC;">Nilai Investasi Disepakati</td>
+                <td class="num" style="font-weight:800;"><span contenteditable="true">Rp 22.000.000 (Termin: DP 50% · Pelunasan 50% pasca serah terima)</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; background:#F8FAFC;">Target Jadwal Instalasi</td>
+                <td><span contenteditable="true">[DD Bulan 2026] · Estimasi Setup &lt; 30 Menit + Training 8 Role</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; background:#F8FAFC;">Catatan Custom Add-on</td>
+                <td><span contenteditable="true">[Tidak ada / Dicatat terpisah untuk estimasi integrasi SPP pasca Go-Live]</span></td>
+              </tr>
+            </table>
+          </div>
+
+          <div class="sig-grid">
+            <div class="sig-box">
+              <div>
+                <div style="font-size:9.5px; color:#64748B;">Disetujui oleh (Pihak Pertama),</div>
+                <div style="font-size:11px; font-weight:800; color:#0F172A;" contenteditable="true">[Nama Sekolah / Yayasan]</div>
+              </div>
+              <div style="font-size:9px; color:#94A3B8; font-style:italic; margin:16px 0;">[Tanda Tangan &amp; Stempel Resmi Sekolah/Yayasan]</div>
+              <div class="sig-line">
+                <strong contenteditable="true">[Nama Ketua Yayasan / Kepala Sekolah]</strong><br />
+                <span style="color:#64748B;" contenteditable="true">Jabatan · Tanggal: ___ / ___ / 2026</span>
+              </div>
+            </div>
+
+            <div class="sig-box">
+              <div>
+                <div style="font-size:9.5px; color:#64748B;">Hormat kami (Pihak Kedua),</div>
+                <div style="font-size:11px; font-weight:800; color:#0F172A;">Tim Solusi Sekolah TATAP</div>
+              </div>
+              <div style="font-size:9px; color:#94A3B8; font-style:italic; margin:16px 0;">[Tanda Tangan Perwakilan Resmi TATAP]</div>
+              <div class="sig-line">
+                <strong contenteditable="true">[Nama Sales Specialist TATAP]</strong><br />
+                <span style="color:#64748B;" contenteditable="true">Sales Specialist B2B · WA: [+62 8xx-xxxx-xxxx]</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-footer">
+        <span>TATAP · Proposal Track A (Swasta / SIT / Yayasan) · Kontak: [sales@tatap.id]</span>
+        <span>Halaman <span class="page-num">05 / 05</span></span>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>
