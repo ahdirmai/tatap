@@ -32,7 +32,7 @@ export function Navbar() {
         <div className="mx-auto flex justify-center">
           <nav
             aria-label="Navigasi utama"
-            className="pointer-events-auto flex items-center justify-between gap-4 md:gap-6 rounded-full bg-white/85 backdrop-blur-md border border-slate-200 px-3 py-2 md:px-4 pill-shadow w-full max-w-4xl"
+            className="pointer-events-auto flex items-center justify-between gap-3 md:gap-4 rounded-full bg-white/85 backdrop-blur-md border border-slate-200 px-3 py-2 md:px-4 pill-shadow w-full max-w-5xl"
           >
             <a
               href="#beranda"
@@ -56,7 +56,7 @@ export function Navbar() {
                     <a
                       href={link.href}
                       aria-current={isActive ? 'page' : undefined}
-                      className={`inline-flex items-center rounded-full px-3 py-2 text-sm font-semibold transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      className={`inline-flex items-center whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         isActive
                           ? 'bg-[#0F172A] text-white'
                           : 'text-[#475569] hover:text-[#0F172A] hover:bg-slate-100'
@@ -74,7 +74,7 @@ export function Navbar() {
                 href={PORTAL_URL}
                 target={IS_EXTERNAL_PORTAL ? '_blank' : undefined}
                 rel={IS_EXTERNAL_PORTAL ? 'noopener noreferrer' : undefined}
-                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-[#0F172A] transition-[transform,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-slate-100 active:scale-[0.98]"
+                className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-[#0F172A] transition-[transform,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-slate-100 active:scale-[0.98]"
               >
                 <span>Masuk Sekolah</span>
                 {IS_EXTERNAL_PORTAL && (
@@ -83,7 +83,7 @@ export function Navbar() {
               </a>
               <a
                 href="#advisor"
-                className="inline-flex items-center justify-center rounded-full bg-[#BEF264] px-4 py-2 text-sm font-semibold text-[#0F172A] transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#D9F99D] active:scale-[0.98]"
+                className="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-[#BEF264] px-4 py-2 text-sm font-semibold text-[#0F172A] transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#D9F99D] active:scale-[0.98]"
               >
                 Cek Rekomendasi
               </a>

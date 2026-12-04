@@ -58,7 +58,22 @@ export const NAV_LINKS: NavLinkItem[] = [
   { id: 'manfaat', label: 'Manfaat', href: '#manfaat' },
   { id: 'layanan', label: 'Mode Layanan', href: '#layanan' },
   { id: 'advisor', label: 'Tanya AI', href: '#advisor' },
+  { id: 'demo', label: 'Demo', href: '#demo' },
   { id: 'faq', label: 'FAQ', href: '#faq' },
+];
+
+export interface DemoAccount {
+  role: string;
+  identity: string;
+  scope: string;
+}
+
+export const DEMO_PASSWORD = 'tatap2026!';
+
+export const DEMO_ACCOUNTS: DemoAccount[] = [
+  { role: 'Operator TU', identity: 'TU-001', scope: 'Data master, impor, kiosk' },
+  { role: 'Kepala Sekolah', identity: 'KEPSEK-001', scope: 'Dasbor eksekutif, persetujuan' },
+  { role: 'Siswa', identity: '0081234501', scope: 'Kartu QR, riwayat, izin' },
 ];
 
 export const HERO_PROOF_STATS = [

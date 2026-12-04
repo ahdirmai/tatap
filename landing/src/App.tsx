@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { DemoAccess } from './components/DemoAccess';
 import { FaqSection } from './components/FaqSection';
 import { FinalCta } from './components/FinalCta';
 import { Footer, type LegalDocType } from './components/Footer';
@@ -81,6 +82,7 @@ export function App() {
           <NeedsAdvisor preselectedMode={selectedMode} preselectNonce={preselectNonce} />
         </Suspense>
         <HowItWorks />
+        <DemoAccess />
         <FaqSection />
         <FinalCta />
       </main>
