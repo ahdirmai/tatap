@@ -230,7 +230,29 @@ async function handleAdvisorProxy(req, res) {
       return;
     }
 
-    const data = await upstream.json();
+    // Some OpenAI-compatible routers append SSE sentinels (`data: [DONE]`)
+    // even for non-streaming JSON responses; strip them before parsing.
+    const rawUpstream = await upstream.text();
+    // 9router appends the sentinel directly after the JSON object (no newline).
+    const cleanedUpstream = rawUpstream.replace(/\s*data:\s*\[DONE\]\s*$/i, '').trim();
+    let data = null;
+    try {
+      data = JSON.parse(cleanedUpstream);
+    } catch {
+      const lines = rawUpstream
+        .split(/\r?\n/)
+        .map((line) => line.replace(/^data:\s*/, '').trim())
+        .filter((line) => line !== '' && line !== '[DONE]');
+      for (let i = lines.length - 1; i >= 0; i -= 1) {
+        try {
+          data = JSON.parse(lines[i]);
+          break;
+        } catch {
+          // keep scanning
+        }
+      }
+    }
+
     const content = data?.choices?.[0]?.message?.content;
     if (typeof content !== 'string' || !content.trim()) {
       sendJson(res, 502, { error: 'EMPTY_UPSTREAM_REPLY', fallback: true });
@@ -242,8 +264,9 @@ async function handleAdvisorProxy(req, res) {
       model: data?.model || AI_ROUTER_MODEL,
       provider: 'live',
     });
-  } catch {
+  } catch (err) {
     clearTimeout(timer);
+    console.error('[advisor] upstream failed:', err?.message || err);
     sendJson(res, controller.signal.aborted ? 504 : 502, {
       error: controller.signal.aborted ? 'UPSTREAM_TIMEOUT' : 'UPSTREAM_UNREACHABLE',
       fallback: true,
