@@ -10,6 +10,7 @@ export interface AdvisorAnswers {
   serverPref: 'cloud_stable' | 'cloud_mixed' | 'onpremise' | '';
   serverRaw: string;
   primaryPain: string;
+  primaryPains: string[];
   procurementPath: string;
   preselectedMode?: ServiceModeId;
 }
@@ -136,6 +137,7 @@ export function createInitialAnswers(preselectedMode?: ServiceModeId): AdvisorAn
     serverPref: '',
     serverRaw: '',
     primaryPain: '',
+    primaryPains: [],
     procurementPath: '',
     preselectedMode,
   };
@@ -265,7 +267,13 @@ export function applyStepAnswer(
       break;
     }
     case 4: {
-      next.primaryPain = trimmed;
+      const pains = trimmed
+        .split(/[;\n]+/)
+        .map((item) => item.trim())
+        .filter((item) => item.length > 0)
+        .filter((item, index, list) => list.indexOf(item) === index);
+      next.primaryPains = pains;
+      next.primaryPain = pains.join('; ');
       break;
     }
     case 5: {

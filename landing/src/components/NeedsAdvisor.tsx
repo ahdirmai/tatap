@@ -59,6 +59,7 @@ export function NeedsAdvisor({ preselectedMode, preselectNonce }: NeedsAdvisorPr
     createInitialAnswers(preselectedMode)
   );
   const [inputValue, setInputValue] = useState<string>('');
+  const [painSelections, setPainSelections] = useState<string[]>([]);
   const [validationError, setValidationError] = useState<string>('');
   const [isTyping, setIsTyping] = useState<boolean>(false);
   const [dynamicChips, setDynamicChips] = useState<string[] | null>(null);
@@ -75,6 +76,7 @@ export function NeedsAdvisor({ preselectedMode, preselectNonce }: NeedsAdvisorPr
     setStepIndex(0);
     setAnswers(createInitialAnswers(preselectedMode));
     setInputValue('');
+    setPainSelections([]);
     setValidationError('');
     setIsTyping(false);
     setDynamicChips(null);
@@ -108,6 +110,7 @@ export function NeedsAdvisor({ preselectedMode, preselectNonce }: NeedsAdvisorPr
     setStepIndex(0);
     setAnswers(createInitialAnswers(preselectedMode));
     setInputValue('');
+    setPainSelections([]);
     setValidationError('');
     setIsTyping(false);
     setDynamicChips(null);
@@ -118,6 +121,16 @@ export function NeedsAdvisor({ preselectedMode, preselectNonce }: NeedsAdvisorPr
 
   const handleChipClick = (chip: string) => {
     if (isTyping || recommendation) return;
+
+    // Step 4 accepts multiple challenges; toggling must not advance the chat.
+    if (stepIndex === 4) {
+      setPainSelections((prev) =>
+        prev.includes(chip) ? prev.filter((item) => item !== chip) : [...prev, chip]
+      );
+      setValidationError('');
+      inputRef.current?.focus();
+      return;
+    }
 
     // On Step 0, jenjang prefix chips populate the input so the user can type their school name smoothly
     if (stepIndex === 0 && chip.endsWith(' ')) {
@@ -131,10 +144,18 @@ export function NeedsAdvisor({ preselectedMode, preselectNonce }: NeedsAdvisorPr
   };
 
   const submitAnswer = async (rawText: string) => {
-    const trimmed = rawText.trim();
+    const customText = rawText.trim();
+    const trimmed =
+      stepIndex === 4
+        ? [...painSelections, customText].filter((item) => item.length > 0).join('; ')
+        : customText;
 
     if (!trimmed) {
-      setValidationError('Silakan tulis jawaban singkat atau pilih salah satu opsi cepat.');
+      setValidationError(
+        stepIndex === 4
+          ? 'Pilih minimal satu tantangan atau tulis tantangan Anda sendiri.'
+          : 'Silakan tulis jawaban singkat atau pilih salah satu opsi cepat.'
+      );
       return;
     }
 
@@ -152,6 +173,7 @@ export function NeedsAdvisor({ preselectedMode, preselectNonce }: NeedsAdvisorPr
 
     setValidationError('');
     setInputValue('');
+    setPainSelections([]);
 
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
@@ -551,18 +573,37 @@ export function NeedsAdvisor({ preselectedMode, preselectNonce }: NeedsAdvisorPr
               {!recommendation ? (
                 <div className="p-6 bg-white flex flex-col gap-4">
                   {activeChips.length > 0 && (
-                    <div className="flex flex-wrap gap-2" role="group" aria-label="Pilihan jawaban cepat">
-                      {activeChips.map((chip) => (
-                        <button
-                          key={chip}
-                          type="button"
-                          disabled={isTyping}
-                          onClick={() => handleChipClick(chip)}
-                          className="rounded-full border border-slate-200 bg-[#F4F5F7] px-3 py-2 text-xs sm:text-sm font-semibold text-[#0F172A] transition-[transform,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#BEF264] hover:border-[#BEF264] active:scale-[0.98] disabled:opacity-50 cursor-pointer"
-                        >
-                          {chip.trim()}
-                        </button>
-                      ))}
+                    <div
+                      className="flex flex-wrap gap-2"
+                      role="group"
+                      aria-label={
+                        stepIndex === 4
+                          ? 'Pilih satu atau lebih tantangan utama'
+                          : 'Pilihan jawaban cepat'
+                      }
+                    >
+                      {activeChips.map((chip) => {
+                        const isSelected = stepIndex === 4 && painSelections.includes(chip);
+                        return (
+                          <button
+                            key={chip}
+                            type="button"
+                            disabled={isTyping}
+                            aria-pressed={stepIndex === 4 ? isSelected : undefined}
+                            onClick={() => handleChipClick(chip)}
+                            className={`rounded-full border px-3 py-2 text-xs sm:text-sm font-semibold transition-[transform,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:opacity-50 cursor-pointer ${
+                              isSelected
+                                ? 'border-[#0F172A] bg-[#BEF264] text-[#0F172A]'
+                                : 'border-slate-200 bg-[#F4F5F7] text-[#0F172A] hover:bg-[#BEF264] hover:border-[#BEF264]'
+                            }`}
+                          >
+                            {isSelected && (
+                              <Check className="mr-1 inline h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                            )}
+                            {chip.trim()}
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
 
@@ -589,11 +630,11 @@ export function NeedsAdvisor({ preselectedMode, preselectNonce }: NeedsAdvisorPr
                       <button
                         type="submit"
                         disabled={isTyping}
-                        aria-label="Kirim jawaban"
+                        aria-label={stepIndex === 4 ? 'Lanjut ke jalur pengadaan' : 'Kirim jawaban'}
                         className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0F172A] px-4 py-3 text-sm font-semibold text-white transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-slate-800 active:scale-[0.98] disabled:opacity-50 cursor-pointer shrink-0"
                       >
                         <Send className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                        <span className="hidden sm:inline">Kirim</span>
+                        <span className="hidden sm:inline">{stepIndex === 4 ? 'Lanjut' : 'Kirim'}</span>
                       </button>
                     </div>
 
@@ -607,7 +648,9 @@ export function NeedsAdvisor({ preselectedMode, preselectNonce }: NeedsAdvisorPr
                       </p>
                     ) : (
                       <p id="advisor-hint" className="text-xs text-[#52606F] px-2">
-                        {currentStep.hint}
+                        {stepIndex === 4
+                          ? 'Bisa pilih lebih dari satu, lalu tekan Lanjut.'
+                          : currentStep.hint}
                       </p>
                     )}
                   </form>
