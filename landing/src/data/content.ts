@@ -54,11 +54,14 @@ export interface TrendDay {
   alpha: number;
 }
 
+export const SHOW_DEMO_ACCESS =
+  (import.meta.env.VITE_SHOW_DEMO_ACCESS ?? 'true') === 'true';
+
 export const NAV_LINKS: NavLinkItem[] = [
   { id: 'manfaat', label: 'Manfaat', href: '#manfaat' },
   { id: 'layanan', label: 'Mode Layanan', href: '#layanan' },
   { id: 'advisor', label: 'Tanya AI', href: '#advisor' },
-  { id: 'demo', label: 'Demo', href: '#demo' },
+  ...(SHOW_DEMO_ACCESS ? [{ id: 'demo', label: 'Demo', href: '#demo' }] : []),
   { id: 'faq', label: 'FAQ', href: '#faq' },
 ];
 

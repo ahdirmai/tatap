@@ -1,8 +1,9 @@
 # TATAP — Brand Design Kit & Visual Identity Guidelines
 
-**Versi Dokumen:** `1.0` (Selaras `v1.0.0-GA` On-Premise Edition)  
+**Versi Dokumen:** `2.0` *(Diselaraskan ke BMC v2.0 Managed Service Edition + QA Gate `08` v1.3 + Scope Matrix `09` v1.1)*  
+**Status Produk:** Pra-Rilis · Target **`v1.0.0-GA`**  
 **Divisi:** Marketing (Brand & Social Media)  
-**Sinkronisasi Sistem:** `Docs/Development Docs/04_UI_UX_DESIGN_SYSTEM_GLOSSY_BENTO_SWISS.md`, `07_BUSINESS_MODEL_CANVAS.md`, `01_PRODUCT_REQUIREMENTS_AND_USER_STORIES.md`, `06_USER_MANUAL_AND_SOP_SEKOLAH.md`, & `09_SCOPE_BOUNDARY_AND_MODULE_MATRIX.md`  
+**Sinkronisasi Sistem:** `Docs/Development Docs/04_UI_UX_DESIGN_SYSTEM_GLOSSY_BENTO_SWISS.md`, `07_BUSINESS_MODEL_CANVAS.md` (v2.0), `08_RELEASE_NOTES_AND_QA_CHECKLIST.md` (v1.3), & `09_SCOPE_BOUNDARY_AND_MODULE_MATRIX.md` (v1.1)  
 **Token CSS Terkait:** [`brand-tokens.css`](./brand-tokens.css)  
 **Pratinjau Interaktif:** [`brand-kit-preview.html`](./brand-kit-preview.html)
 
@@ -13,64 +14,72 @@
 ### 1.1 Brand Essence
 > **Cepat di Gerbang. Akurat di Kelas. Tenang di Rumah.**
 
-**TATAP** berasal dari bahasa Indonesia *"tatap"* — tindakan paling alami manusia saat menyapa dan hadir. Di gerbang sekolah, siswa cukup menatap layar Kiosk selama **kurang dari 2 detik** tanpa antre, tanpa sentuh, dan tanpa kartu hilang; sistem langsung memverifikasi identitas secara biometrik, mengawasi konsistensi kehadiran hingga setiap Jam Pelajaran (JP), dan mengirim ketenangan nyata ke WhatsApp orang tua.
+**TATAP** berasal dari bahasa Indonesia *"tatap"* — tindakan paling alami manusia saat menyapa dan hadir. Di gerbang sekolah, siswa cukup menatap layar Kiosk untuk verifikasi wajah yang dirancang cepat (**target < 2 detik**) tanpa antre dan tanpa sentuh; sistem memvalidasi konsistensi kehadiran hingga setiap Jam Pelajaran (JP), serta mengirim ketenangan ke WhatsApp orang tua tanpa perlu menginstal aplikasi baru.
 
-### 1.2 Brand Positioning
-* **Kategori Produk:** *Smart School Gate & Academic Attendance Service* (Layanan Terkelola — 3 Mode: SaaS `app.tatapabsen.id`, Dedicated White-Label `[namasekolah].tatapabsen.id`, & Managed On-Premise).
-* **Posisi Ekosistem Sekolah:** **Sistem Pendamping (*Companion System*) Dapodik & e-Rapor Kemendikbud** yang berfokus tajam pada **Kehadiran, Keamanan Gerbang, dan Kedisiplinan Siswa** — bukan pengganti SIAKAD atau LMS.
-* **Model Layanan (Service, Bukan Jual Project):** Sekolah berlangganan **layanan operasional terkelola** (per semester / per tahun) tanpa harus membeli source code atau mengurus server sendiri. Tersedia 3 pilihan deployment dengan basis data terisolasi per sekolah: (1) **SaaS `app.tatapabsen.id`** (langsung pakai, tanpa white-label), (2) **Dedicated White-Label `[namasekolah].tatapabsen.id`** (logo, nama, & kop PDF sekolah di server terkelola TATAP), dan (3) **Managed On-Premise** (berjalan di Mini PC/server lokal sekolah tetap dengan pemeliharaan & dukungan penuh). Selama domain `tatapabsen.id` belum aktif, demo berjalan di Daytona preview URL.
+### 1.2 Brand Positioning (BMC v2.0 — Managed Service Edition)
+* **Kategori Produk:** *Smart School Gate & Academic Attendance Service* (**Managed Service / Layanan Terkelola**, *Jual Service, Bukan Jual Project*).
+* **Posisi Ekosistem Sekolah:** **Sistem Pendamping (*Companion System*) Dapodik & e-Rapor Kemendikbud** yang berfokus tajam pada **Kehadiran, Keamanan Gerbang, Kedisiplinan Siswa, dan Kepatuhan Privasi (UU PDP)** — bukan pengganti SIAKAD atau LMS.
+* **Model Layanan (1 Engine Single-Tenant, Isolasi Database per Sekolah, 3 Mode Deployment):**
+  1. **SaaS Siap Pakai (`app.tatapabsen.id`):** Berjalan di server terkelola TATAP tanpa white-label — aktivasi tercepat dan biaya layanan paling efisien.
+  2. **Dedicated White-Label (`[namasekolah].tatapabsen.id`):** Berjalan di server terkelola TATAP dengan subdomain, logo, warna aksen, dan kop PDF resmi sekolah.
+  3. **Managed On-Premise (Server & Domain Sekolah):** Berjalan di Mini PC/server lokal di gedung sekolah untuk kecepatan LAN penuh & penyimpanan data fisik di sekolah, tetap di bawah kontrak layanan aktif & lisensi offline **Ed25519** terkelola.
+* **Kebijakan Komunikasi Harga Publik:** Di landing page (`tatapabsen.id`), media sosial, One-Pager, dan WA Sales Card, **harga tidak ditampilkan dalam angka nominal tetap**. Seluruh calon sekolah diarahkan melalui **AI Needs Advisor di `tatapabsen.id` → WhatsApp** untuk mendapatkan estimasi layanan terstruktur (Biaya Aktivasi & Onboarding + Langganan Layanan Terkelola Semesteran/Tahunan + opsional hardware pass-through + opsional *Enterprise Custom Add-on*).
 * **Pembeda Utama (4 Pilar Produk):**
-  1. **Face Recognition < 2 Detik:** Mesin biometrik *in-process* (Rust + ONNX + `pgvector`) berkecepatan lokal 300ms–650ms, lengkap dengan *liveness anti-spoofing* dan *fallback* Dynamic QR TOTP 10 detik.
-  2. **Anti-Bolos Jam Tengah:** Validasi otomatis silang antara log gerbang pagi (`gate_logs`) dan presensi per Jam Pelajaran (`lesson_attendances`) dengan status otomatis `BOLOS_JP`, Gate Pass Piket, hingga Early Warning Radar & cetak Surat Peringatan (SP) BK dalam 1 klik.
-  3. **Zero-App WA Magic Link Orang Tua:** Notifikasi WhatsApp otomatis (< 10 detik) dilengkapi tautan unik tanpa login/instal aplikasi untuk melihat foto *timestamp* anak dan mengirim surat izin/sakit.
-  4. **Estetika Glossy Bento Swiss:** Antarmuka eksekutif modern yang langsung menaikkan citra sekolah unggulan di mata orang tua dan calon peserta didik baru (PPDB).
+  1. **Verifikasi Gerbang Cepat & Fleksibel:** Dirancang untuk verifikasi wajah cepat (**target < 2 detik**) melalui **Laravel 12 + Rust Biometric Service** (`YuNet` + `SFace 128-d` + `MiniFASNet v2`, *exact scan* `pgvector` tanpa HNSW), mekanisme deteksi *anti-spoofing* (PAD), *fallback* **Dynamic QR TOTP 10 detik** (diterbitkan sisi server), serta antrean *provisional* terenkripsi (`IndexedDB`, maks. 500 event / 24 jam) saat koneksi terputus.
+  2. **Anti-Bolos Jam Tengah (`BOLOS_JP`):** Validasi otomatis silang antara log gerbang pagi (`gate_events`) dan presensi per Jam Pelajaran (`teaching_sessions`), *Gate Pass* piket, hingga *Early Warning Radar* & generator PDF Surat Peringatan (SP 1–3) dengan **QR Verifikasi Internal**.
+  3. **Zero-App WA Magic Link Orang Tua:** Dirancang dengan target pengiriman notifikasi WhatsApp *real-time* via **WAHA** (khusus transaksional sekolah, nol blast marketing; *fallback* resmi Meta Cloud API) disertai *Magic Link* (valid 24 jam, sekali tukar sesi, isolasi lintas-anak) untuk cek foto kehadiran dan ajukan izin/sakit tanpa instal aplikasi.
+  4. **Estetika Glossy Bento Swiss & Kepatuhan UU PDP:** Antarmuka eksekutif modern untuk **10 Peran Kanonik (multi-role)**, dilengkapi **consent tertulis UU PDP**, retensi otomatis foto *capture* 30 hari, *audit log append-only*, serta backup terenkripsi harian.
 
 ### 1.3 Tagline Sistem
 | Tipe Tagline | Kalimat | Konteks Penggunaan |
 | :--- | :--- | :--- |
-| **Tagline Utama** | **Sekali Tatap, Hadir Tercatat.** | Hero landing page, bio media sosial, penutup video Reels/TikTok, cover Pitch Deck. |
-| **Sub-Tagline Produk** | **Gerbang Cerdas Sekolah Modern — Tanpa Antre, Tanpa Bolos, Tanpa Ribet.** | Deskripsi produk di proposal sekolah, brosur/one-pager, dan profil LinkedIn. |
-| **Alternatif (Kecepatan)** | **Absen Wajah < 2 Detik. Antrean Pagi Selesai.** | Kampanye video demo kecepatan & iklan segmen Kesiswaan/Piket. |
-| **Alternatif (Orang Tua & Yayasan)** | **Bukti Hadir Langsung ke WhatsApp, Citra Sekolah Naik Kelas.** | Konten PPDB, presentasi Ketua Yayasan & Sekolah Swasta/SIT. |
-| **Alternatif (Operator & BOS)** | **Sahabat Dapodik. Sekali Beli, Jadi Aset Sekolah.** | Konten komunitas Operator Dapodik, MKKS, dan pengadaan SIPLah/Dana BOS. |
+| **Tagline Utama** | **Sekali Tatap, Hadir Tercatat.** | Hero `tatapabsen.id`, bio media sosial, penutup Reels/TikTok, cover Pitch Deck. |
+| **Sub-Tagline Produk** | **Layanan Gerbang Cerdas & Presensi Akademik — Terima Beres Tanpa Tim IT Server.** | Deskripsi produk di proposal, One-Pager, dan profil LinkedIn. |
+| **Alternatif (Kecepatan)** | **Dirancang untuk Verifikasi Gerbang < 2 Detik. Antrean Pagi Terkendali.** | Kampanye video demo alur Kiosk & segmen Kesiswaan/Piket. |
+| **Alternatif (Orang Tua & Yayasan)** | **Bukti Hadir Langsung ke WhatsApp, Citra Sekolah Naik Kelas.** | Konten PPDB, presentasi Ketua Yayasan & Sekolah Swasta/SIT (mode White-Label). |
+| **Alternatif (Operator & Pengadaan)** | **Sahabat Dapodik & e-Rapor. Layanan Terkelola 3 Mode Server.** | Konten komunitas Operator Dapodik, MKKS, & pengadaan kontrak layanan sekolah/SIPLah. |
 
 ### 1.4 Brand Archetype
-* **Primary Archetype — *The Precision Architect* (Sage + Ruler):** Tegas, terstruktur, berbasis data akurat, rapi seperti desain Swiss, dan terpercaya untuk tata kelola institusi pendidikan.
-* **Secondary Archetype — *The Modern Guardian* (Caregiver):** Melindungi keselamatan siswa sejak gerbang masuk hingga pulang dan memberi ketenangan instan kepada orang tua tanpa membuat mereka repot menginstal aplikasi baru.
+* **Primary Archetype — *The Precision Architect* (Sage + Ruler):** Tegas, terstruktur, patuh pada tata kelola data & UU PDP, rapi seperti desain Swiss, dan terpercaya bagi institusi pendidikan.
+* **Secondary Archetype — *The Modern Guardian* (Caregiver):** Mengawal keselamatan siswa sejak gerbang masuk hingga pulang dan memberi ketenangan instan kepada orang tua tanpa membuat mereka repot menginstal aplikasi baru.
 
 ### 1.5 Tone of Voice Matrix (Per Segmen Audiens)
-Semua komunikasi TATAP menggunakan **Bahasa Indonesia profesional yang luwes, jernih, bebas jargon kosong, dan langsung pada bukti operasional**.
+Semua komunikasi TATAP menggunakan **Bahasa Indonesia profesional yang luwes, jujur terhadap status QA/scope, bebas jargon kosong, dan fokus pada alur operasional nyata**.
 
 | Segmen Audiens | Karakter Suara (*Tone*) | Fokus Manfaat yang Ditekankan | Contoh Kalimat yang Tepat | Hindari |
 | :--- | :--- | :--- | :--- | :--- |
-| **Kepala Sekolah & Ketua Yayasan** | Eksekutif, strategis, visioner, lugas (*respectful & data-first*) | Citra sekolah modern & daya tarik PPDB, evaluasi kedisiplinan dalam 5 detik (Swiss KPI), TTE QR digital, efisiensi aset jangka panjang (*perpetual license*). | *"Pantau 94% kehadiran siswa dan jurnal guru dalam 5 detik dari satu layar eksekutif—dengan aset server milik sekolah sendiri."* | Bahasa terlalu santai/slang; istilah teknis Rust/ONNX berlebihan tanpa dampak bisnis. |
-| **Waka Kesiswaan, Guru BK & Piket** | Tegas, solutif, empatik terhadap realitas lapangan | Penutupan celah bolos jam tengah (`BOLOS_JP`), kontrol Gate Pass izin keluar, poin tata tertib otomatis, cetak SP & panggilan orang tua 1 klik. | *"Siswa hadir di gerbang pagi tapi menghilang di jam ke-3? TATAP menandainya otomatis di Radar BK tanpa rekap manual."* | Menggurui cara mendidik siswa; nada menyalahkan sekolah atas kasus bolos. |
-| **Operator TU / Dapodik & Guru Mapel/Wali Kelas** | Rekan kerja yang praktis, meringankan beban (*helpful peer*) | Impor Excel Dapodik, Batch Face Enrollment dari pas foto rapor (< 150ms/foto), kalender shift dinamis, guru inval, ekspor rekap format e-Rapor, anti kerja 2x. | *"Tidak perlu ketik ulang data siswa. Impor Excel Dapodik, masukkan folder pas foto rapor, dan ekspor rekap akhir semester siap salin ke e-Rapor."* | Mengklaim aplikasi akan menggantikan Dapodik/e-Rapor atau menambah tugas input nilai baru. |
-| **Orang Tua / Wali Murid** | Hangat, menenangkan, transparan, sederhana (*reassuring*) | Notifikasi WhatsApp otomatis dengan foto bukti anak sampai sekolah/pulang, klik Magic Link tanpa instal aplikasi & tanpa lupa password. | *"Anak sudah sampai gerbang sekolah pukul 06.42. Cek foto buktinya langsung di WhatsApp—tanpa perlu unduh aplikasi baru."* | Bahasa birokratis yang kaku atau menakut-nakuti orang tua secara berlebihan. |
+| **Kepala Sekolah & Ketua Yayasan** | Eksekutif, strategis, transparan, lugas | Terima beres tanpa tim IT server, pilihan 3 mode layanan (SaaS / Subdomain White-Label / Managed On-Premise), citra PPDB *Glossy Bento Swiss*, evaluasi cepat 10 peran, QR verifikasi internal dokumen, & estimasi terukur lewat AI Needs Advisor. | *"Kelola kedisiplinan siswa dan jurnal guru dari satu dashboard modern—dengan layanan terkelola penuh, baik di subdomain sekolah Anda maupun server lokal."* | Menyebut harga tetap publik, menyebut "beli putus", atau menyebut QR sebagai TTE legal/PSrE. |
+| **Waka Kesiswaan, Guru BK & Piket** | Tegas, solutif, empatik pada dinamika lapangan | Penutupan celah bolos jam tengah (`BOLOS_JP`), *Gate Pass* izin keluar, *ledger* poin tata tertib ber-audit, generator PDF SP 1–3 dengan kode verifikasi internal. | *"Siswa scan di gerbang pagi tapi tidak ada di kelas jam ke-3? Sistem menandainya otomatis sebagai BOLOS_JP untuk tindak lanjut piket dan BK."* | Menggurui cara mendidik siswa atau mengklaim metrik akurasi sebelum lulus QA gate. |
+| **Operator TU / Dapodik & Guru (Mapel/Wali Kelas)** | Rekan kerja praktis yang meringankan kerja admin | Impor Excel/CSV Dapodik + review kandidat duplikat, *Data Master Workspace*, *batch promote*, kalender shift dinamis, guru *inval*, jurnal mengajar ringkas, ekspor rekap format e-Rapor, & dukungan WA Group selama kontrak aktif. | *"Cukup impor Excel Dapodik tanpa ketik ulang massal, kelola shift Ramadan/upacara, dan ekspor rekap akhir semester siap salin ke e-Rapor."* | Mengklaim aplikasi menggantikan Dapodik/e-Rapor atau menjanjikan input nilai/LMS. |
+| **Orang Tua / Wali Murid** | Hangat, menenangkan, menjaga privasi | Notifikasi WA transaksional otomatis saat anak masuk/pulang, buka *Magic Link* tanpa instal aplikasi & tanpa password, consent tertulis UU PDP, dan isolasi privasi per anak. | *"Terima kabar kehadiran anak langsung di WhatsApp lengkap dengan tautan aman untuk cek bukti foto dan kirim surat sakit—tanpa instal aplikasi baru."* | Bahasa birokratis kaku atau narasi *blast* promosi melalui WA gateway sekolah. |
 
 ---
 
-## 2. Messaging Guardrails (Kepatuhan Scope v1.0)
+## 2. Messaging Guardrails (Kepatuhan BMC v2.0, `08` v1.3 & `09` v1.1)
 
-Berdasarkan **`09_SCOPE_BOUNDARY_AND_MODULE_MATRIX.md`**, seluruh konten media sosial, *copy* iklan, *script* video, dan materi penawaran wajib mematuhi pagar klaim berikut:
+Seluruh konten media sosial, *copy* iklan, *script* video, collateral Sales, dan halaman `tatapabsen.id` **wajib mematuhi pagar klaim kanonik** berikut:
 
-### 2.1 Yang WAJIB & BOLEH Diklaim (In-Scope v1.0)
-* **Biometrik & Gerbang:** Face Recognition **< 2 detik** (*target internal 300ms–650ms di jaringan lokal LAN*), *anti-spoofing / liveness check* (FAR < 0,1%), suara sapaan otomatis, *fallback* **Dynamic QR Code TOTP** (berubah tiap 10 detik, anti-screenshot), serta **Offline-First** (tetap menyimpan presensi di Kiosk saat internet putus).
-* **Akademik & Kedisiplinan:** Dukungan **8 Role** ekosistem sekolah, manajemen rombel & kenaikan kelas massal (*batch promote*), roster jadwal JP, kalender akademik & shift jam dinamis (upacara Senin, Jumat pulang cepat, jadwal Ramadan), penugasan **Guru Pengganti (*Inval*)**, **Jurnal Mengajar Digital ringkas** (2–3 baris topik ajar), deteksi otomatis **Bolos Jam Tengah (`BOLOS_JP`)**, **Gate Pass** izin keluar sementara, **Poin Tata Tertib & Generator PDF SP 1–3 / Surat Panggilan Orang Tua**, serta persetujuan surat tugas/dispensasi dengan **QR TTE Kepala Sekolah**.
-* **Interoperabilitas & Kepemilikan:** **Impor Excel Dapodik**, **Batch Face Enrollment** dari folder pas foto (< 150ms/foto) atau rekam kamera 3 detik, **Ekspor Rekap Sakit/Izin/Alpha format e-Rapor Kemendikbud**, **Notifikasi WA otomatis (< 10 detik) + Magic Link Orang Tua**, **Setup < 30 menit** (Docker turnkey), kapasitas hingga **2.500 siswa** pada 1 Mini PC N100/Core i5, *auto-backup* malam hari, dan proteksi lisensi *Hardware UUID*.
-* **Struktur Komunikasi Paket Layanan (Tanpa Nominal Kaku di Publik):**
-  * **SaaS Siap Pakai (`app.tatapabsen.id`):** Langsung aktif di server TATAP tanpa white-label; biaya layanan paling efisien.
-  * **Dedicated White-Label (`[namasekolah].tatapabsen.id`):** Subdomain, logo, dan kop PDF resmi sekolah di atas server terkelola TATAP.
-  * **Managed On-Premise:** Berjalan di Mini PC / server & domain milik sekolah, tetap dikelola & diperbarui penuh oleh tim TATAP.
-  * **Aturan CTA:** Landing page (`tatapabsen.id`) dan media sosial tidak memajang tabel harga nominal kaku — prospek diarahkan melalui **AI Needs Advisor → Chat WhatsApp** untuk mendapatkan rekomendasi paket & estimasi sesuai jumlah siswa dan jumlah gerbang.
+### 2.1 Larangan Klaim Benchmark Prematur & Model Bisnis Lama
+| Kategori Larangan | Yang DILARANG Ditulis / Diklaim | Pengganti Kanonik yang WAJIB Dipakai |
+| :--- | :--- | :--- |
+| **Model Bisnis Lama** | *"Beli Putus"*, *"Perpetual License"*, *"Sekali Beli"*, *"Mulai Rp 7,5–15 jt"*, *"Turnkey Rp 15–28 jt"*, *"AMC Rp 2,5–4,5 jt"*, *"Tanpa biaya langganan"*. | **Managed Service / Layanan Terkelola** dengan 3 mode deployment (**SaaS `app.tatapabsen.id`**, **Dedicated White-Label `[namasekolah].tatapabsen.id`**, **Managed On-Premise**). Tanpa harga nominal publik; arahkan ke **AI Needs Advisor di `tatapabsen.id` → WhatsApp**. |
+| **Benchmark Prematur (`08` v1.3 & `09` §4.5)** | Mengklaim angka uji seolah sudah lulus QA (`FAR < 0,1%`, `300–650 ms LAN`, `< 150 ms/foto`, `anti-spoofing teruji`, `WA < 10 detik teruji`, `v1.0 Ready`). | Status rilis: **Belum dirilis (target `v1.0.0-GA`)**. Gunakan frasa **"dirancang untuk / target rancangan"** (mis. *"dirancang untuk verifikasi gerbang cepat (target < 2 detik)"*, *"target pengiriman notifikasi real-time"*, *"dilengkapi mekanisme deteksi anti-spoofing"*) dan fokus pada alur fungsional nyata. |
+| **Fakta Teknis Usang** | *"8 Role"*, *"QR TTE Kepala Sekolah"*, *"Laravel for Rust"*, *"Single Binary"*, *"512-d HNSW"*, *"Face recognition offline"*, *"GPS self-attendance v1.0"*. | **10 Peran Kanonik (multi-role)**; **QR Verifikasi Internal Dokumen (bukan TTE legal / PSrE)**; **Laravel 12 + Rust Biometric Service (YuNet + SFace 128-d + MiniFASNet v2, exact scan `pgvector` tanpa HNSW) + React 19/Inertia 2 + Valkey 8 dalam Docker Compose**; **Offline Kiosk = antrean *provisional* terenkripsi `IndexedDB` (maks. 500 event / 24 jam) tanpa face matching offline & tanpa nama di layar publik (`ADR-006`)**; **GPS Self-Attendance di luar v1.0.0-GA (post-GA)**. |
 
-### 2.2 Yang DILARANG Diklaim sebagai Fitur Bawaan (Out-of-Scope v1.0)
-| Topik Terlarang di Klaim v1.0 | Aturan Komunikasi Marketing & Sosmed |
-| :--- | :--- |
-| **Manajemen Nilai, Ujian (CBT), Tugas & LMS / Pengganti e-Rapor** | **DILARANG KERAS** menyebut TATAP sebagai LMS, aplikasi ujian, atau pengganti e-Rapor. Jika ditanya di kolom komentar/DM, jawab: *"TATAP fokus 100% pada gerbang, presensi, dan kedisiplinan agar guru tidak kerja dua kali; rekap kehadiran akhir semester langsung siap diekspor ke e-Rapor Kemendikbud."* |
-| **Pembayaran SPP & Keuangan Sekolah** | **DILARANG** menampilkan fitur SPP sebagai fitur standar dalam paket dasar v1.0. Jika Yayasan Swasta menanyakan integrasi SPP, arahkan dengan tepat: *"Untuk kebutuhan yayasan, integrasi sistem pembayaran SPP tersedia sebagai **Enterprise Custom Add-on** terpisah setelah sistem absensi inti berjalan."* |
-| **Perpustakaan & Inventaris Aset Sekolah** | **DILARANG** menjanjikan modul perpustakaan, peminjaman buku, atau inventaris barang. |
-| **Input Master Data Manual dari Nol** | Hindari narasi "isi data siswa satu per satu". Selalu tekankan prinsip *Single Source of Truth*: impor dari Excel Dapodik/EMIS. |
+### 2.2 Disiplin Lingkup Modul (`09_SCOPE_BOUNDARY_AND_MODULE_MATRIX.md` v1.1)
+* **IN-SCOPE Target `v1.0.0-GA`:**
+  * Data Master Workspace (search, saved views, data health, bulk action, review potensi duplikat, import Dapodik Excel/CSV, batch promote).
+  * **10 Peran Kanonik (multi-role):** `Super Admin`, `Operator TU`, `Kepala Sekolah`, `Wali Kelas`, `Guru Mapel`, `Guru Piket`, `Guru BK`, `Satpam`, `Siswa`, `Orang Tua`.
+  * Kiosk Face Recognition + Dynamic QR TOTP (10 detik, diterbitkan sisi server; kartu cetak PVC tidak memuat secret TOTP / QR bypass statis).
+  * Roster JP, Deteksi Otomatis Bolos Jam Tengah (`BOLOS_JP`), Gate Pass, Kalender Akademik & Shift Dinamis (upacara, Jumat cepat, libur, Ramadan), Guru Pengganti (*Inval*), Jurnal Mengajar Ringkas.
+  * *Ledger* Poin Pelanggaran & Generator SP 1–3 dengan QR Verifikasi Internal, Approval Dokumen (bukan TTE legal), Koreksi Presensi Ber-audit, Ekspor Rekap e-Rapor.
+  * Notifikasi WA transaksional (WAHA self-host + fallback resmi Meta Cloud API; **nol blast marketing**) + Magic Link (valid 24 jam, sekali tukar, isolasi lintas-anak), PWA guru/siswa.
+  * Kepatuhan & Operasional: **Consent tertulis UU PDP (`PRIV-01/02`)**, retensi foto *capture* 30 hari, *audit log append-only*, Device Registry & Pairing, lisensi offline **Ed25519**, dan backup terenkripsi harian.
+* **OUT-OF-SCOPE v1.0 (Dilarang Dijanjikan sebagai Fitur Bawaan):**
+  * Manajemen Nilai, Ujian/CBT & Tugas (LMS / Pengganti e-Rapor) — *Ditolak*.
+  * Manajemen SPP / Keuangan Sekolah — *Hanya ditawarkan sebagai **Enterprise Custom Add-on** terpisah setelah layanan presensi inti berjalan stabil*.
+  * Perpustakaan & Inventaris Aset — *Ditolak*.
+  * TTE Legal tersertifikasi PSrE/BSrE, Face Matching Offline, Aplikasi Mobile Native, GPS Self-Attendance (post-GA), & Multi-sekolah dalam satu database instalasi — *Di luar v1.0.0-GA*.
 
 ---
 
@@ -79,172 +88,79 @@ Berdasarkan **`09_SCOPE_BOUNDARY_AND_MODULE_MATRIX.md`**, seluruh konten media s
 ### 3.1 Konsep Visual Logo TATAP
 Logo **TATAP** menggabungkan tiga unsur fungsional produk dalam satu simbol geometris bergaya **Glossy Bento Swiss**:
 1. **Squircle Bento Container (`rx="16"` pada grid `64×64`):** Merepresentasikan kartu Bento yang modern, ramah disentuh di layar Kiosk, dan berbingkai kokoh seperti gerbang sekolah.
-2. **4 Sudut Viewfinder Biometrik:** Empat siku presisi yang secara instan dikenali sebagai bingkai deteksi wajah (*Face Recognition*) di kamera Kiosk.
-3. **Monogram "T" Gerbang + Scan Beam Lime Glossy:** Palang atas huruf **"T"** berwarna **Lime Glossy** (`#D9F99D → #BEF264`) melambangkan sekaligus *garis pindai biometrik < 2 detik* dan *ambang gerbang sekolah modern*, dipisahkan oleh celah presisi Swiss (`3.5px`) di atas pilar vertikal kokoh — menghasilkan siluet monogram **T** sekaligus abstraksi tatapan wajah yang bersih.
-4. **Wordmark Geometris Custom (`TATAP`):** Dibangun dari kurva vektor presisi (tanpa ketergantungan font sistem) dengan *optical kerning* ketat ala International Typographic Style.
+2. **4 Sudut Viewfinder Biometrik:** Empat siku presisi yang dikenali instan sebagai bingkai deteksi wajah pada Kiosk.
+3. **Monogram "T" Gerbang + Scan Beam Lime Glossy:** Palang atas huruf **"T"** berwarna **Lime Glossy** (`#D9F99D → #BEF264`) melambangkan *garis pindai biometrik* dan *ambang gerbang sekolah modern*, dipisahkan oleh celah presisi Swiss (`3.5px`) di atas pilar vertikal kokoh.
+4. **Wordmark Geometris Custom (`TATAP`):** Kurva vektor presisi tanpa ketergantungan font sistem dengan *optical kerning* ala International Typographic Style.
 
-### 3.2 Daftar Aset Vektor Resmi (`assets/`)
+### 3.2 Daftar Aset Vektor Resmi (`assets/` & `web-pwa/`)
 | File SVG | Varian | Permukaan Penggunaan | Catatan Teknis |
 | :--- | :--- | :--- | :--- |
-| [`assets/tatap-icon-dark.svg`](./assets/tatap-icon-dark.svg) | Icon Dark (Swiss Ink `#0F172A` + Lime Beam) | Kanvas terang (`#F4F5F7`, `#FFFFFF`), avatar media sosial, watermark sudut konten. | Varian ikon primer. Kontras internal 14,7:1. |
-| [`assets/tatap-icon-light.svg`](./assets/tatap-icon-light.svg) | Icon Light (Lime Glossy `#BEF264` + Swiss Ink) | Latar gelap (`#0F172A`), overlay video Reels/TikTok gelap, slide gelap. | Menjaga visibilitas tinggi di atas foto/video teras sekolah. |
-| [`assets/tatap-lockup-dark.svg`](./assets/tatap-lockup-dark.svg) | Horizontal Lockup Dark (`198×64`) | Website, header dokumen presentasi terang, carousel cover terang, email. | Varian lockup primer untuk mayoritas aset marketing. |
-| [`assets/tatap-lockup-light.svg`](./assets/tatap-lockup-light.svg) | Horizontal Lockup Light (`198×64`) | Cover Pitch Deck gelap, Reels cover gelap, *end-card* video demo. | Wordmark putih murni `#FFFFFF` + ikon Lime Glossy. |
-| [`assets/tatap-mark-mono.svg`](./assets/tatap-mark-mono.svg) | Monochrome Outline Mark (`64×64`) | Kop proposal cetak hitam-putih, dokumen pengadaan SIPLah/BOS, faktur/PDF cetak TU. | 100% solid `#0F172A`, nol gradien — tajam pada printer laser 300 dpi. |
-| [`assets/favicon.svg`](./assets/favicon.svg) | Favicon Optical Bold (`64×64`) | Tab browser aplikasi web sekolah, link preview, shortcut Kiosk. | Stroke viewfinder & monogram dipertebal secara optik agar tetap tajam di `16×16px`. |
+| [`assets/tatap-icon-dark.svg`](./assets/tatap-icon-dark.svg) | Icon Dark (`#0F172A` + Lime Beam) | Kanvas terang (`#F4F5F7`, `#FFFFFF`), avatar medsos, watermark sudut. | Varian ikon primer (kontras 14,7:1). |
+| [`assets/tatap-icon-light.svg`](./assets/tatap-icon-light.svg) | Icon Light (`#BEF264` + Swiss Ink) | Latar gelap (`#0F172A`), overlay video gelap, slide eksekutif gelap. | Visibilitas tinggi di atas foto/video. |
+| [`assets/tatap-lockup-dark.svg`](./assets/tatap-lockup-dark.svg) | Horizontal Lockup Dark (`198×64`) | `tatapabsen.id`, header dokumen terang, carousel, One-Pager. | Varian lockup primer. |
+| [`assets/tatap-lockup-light.svg`](./assets/tatap-lockup-light.svg) | Horizontal Lockup Light (`198×64`) | Cover Pitch Deck gelap, Reels cover gelap, stiker Mini PC Dark. | Wordmark `#FFFFFF` + ikon Lime Glossy. |
+| [`assets/tatap-mark-mono.svg`](./assets/tatap-mark-mono.svg) | Monochrome Outline Mark (`64×64`) | Kop proposal cetak B&W, dokumen pengadaan SIPLah/BOS, PDF cetak TU. | 100% solid `#0F172A`, nol gradien. |
+| [`assets/favicon.svg`](./assets/favicon.svg) | Favicon Optical Bold (`64×64`) | Tab browser aplikasi & `tatapabsen.id`, PWA shortcut. | Stroke dipertebal secara optik untuk `16×16px`. |
+| [`web-pwa/svg/tatap-school-placeholder.svg`](./web-pwa/svg/tatap-school-placeholder.svg) | School Crest Placeholder (`128×128`) | Default sebelum Setup Wizard White-Label & Kartu Demo Kit. | Selaras bahasa bentuk Glossy Bento Swiss. |
 
-### 3.3 Clear Space & Ukuran Minimum
-* **Zona Bebas (*Clear Space*):** Sisakan ruang kosong minimal **`0.25×` tinggi ikon (`16px` pada skala dasar `64px`)** di keempat sisi logo (setara tinggi palang huruf `T` pada wordmark). Tidak boleh ada teks, tepi kartu, atau badge yang masuk ke zona ini.
-* **Ukuran Minimum Digital:**
-  * Icon Only: minimal **`24×24px`** (untuk `16×16px` wajib gunakan `favicon.svg`).
-  * Horizontal Lockup: minimal lebar **`104px`** (tinggi `~34px`).
-* **Ukuran Minimum Cetak (Proposal/Brosur/Kartu Nama):**
-  * Icon Only: minimal **`8 mm × 8 mm`**.
-  * Horizontal Lockup: minimal lebar **`28 mm`**.
+### 3.3 Clear Space, Ukuran Minimum & Do/Don't
+* **Clear Space:** Minimal **`0.25×` tinggi ikon** (`16px` pada skala dasar `64px`) di keempat sisi logo.
+* **Ukuran Minimum:** Digital min. `24×24px` (icon; gunakan `favicon.svg` untuk `16px`) / lebar `104px` (lockup). Cetak min. `8×8 mm` (icon) / lebar `28 mm` (lockup).
+* **Do:** Pilih varian sesuai kontras latar (`dark` untuk terang, `light` untuk gelap, `mono` untuk cetak B&W).
+* **Don't:** Jangan meregangkan proporsi, mengganti warna *Lime Beam* di luar token resmi, menaruh teks putih di atas Lime, atau menambahkan efek *glow/stroke* tambahan.
 
-### 3.4 Do & Don't Penggunaan Logo
-* **DO (Lakukan):**
-  * Gunakan `tatap-lockup-dark.svg` pada kanvas `#F4F5F7` atau kartu `#FFFFFF`.
-  * Gunakan `tatap-lockup-light.svg` di atas latar `#0F172A` atau foto gerbang yang sudah diberi *scrim* gelap minimal `rgba(15, 23, 42, 0.65)`.
-  * Gunakan `tatap-mark-mono.svg` untuk semua dokumen cetak hitam-putih sekolah/BOS.
-* **DON'T (Hindari):**
-  * Jangan meregangkan (*stretch*), memiringkan, atau mengubah rasio aspek logo.
-  * Jangan mengganti warna *Lime Beam* dengan warna di luar token resmi (misalnya biru neon atau merah) kecuali mode *monochrome*.
-  * Jangan meletakkan `tatap-icon-light.svg` (Lime) langsung di atas latar putih polos tanpa konteks kontras.
-  * Jangan menambahkan *drop shadow* pekat, *glow* berlebihan, atau *stroke* luar tambahan pada wordmark.
-
-### 3.5 Aturan Co-Branding & White-Label Bersama Logo Sekolah
-Sesuai **US-01 (Setup Wizard & White-Label)**, aplikasi TATAP dirancang untuk mengutamakan kebanggaan identitas masing-masing sekolah:
-1. **Di Dalam Aplikasi & Kop Laporan PDF Sekolah:**
-   * **Logo Sekolah + Nama Sekolah + NPSN** selalu menempati posisi **primer** (kiri atas header & tengah kop PDF resmi).
-   * Tanda TATAP hanya hadir secara elegan di footer/halaman login sebagai *endorsement* kecil: `[tatap-icon-dark 16px] Didukung oleh TATAP` (opasitas 70%, teks `11px` `#64748B`).
-2. **Pada Materi Co-Marketing / Studi Kasus / Demo Kit Sekolah:**
-   * Gunakan pemisah garis vertikal Swiss (`1px solid rgba(15, 23, 42, 0.16)`, tinggi `32px`) di antara kedua logo: **`[Logo TATAP] | [Logo Sekolah / Yayasan]`**.
-   * Tinggi optik kedua logo wajib disetarakan (jangan membuat logo TATAP lebih besar daripada lambang sekolah/yayasan).
-   * Pada dokumen cetak hitam-putih sekolah, gunakan `tatap-mark-mono.svg`.
+### 3.4 Aturan Co-Branding & White-Label (`TATAP_WHITE_LABEL=false|true`)
+1. **Mode SaaS (`app.tatapabsen.id`, `TATAP_WHITE_LABEL=false`):** Identitas TATAP tampil konsisten di header aplikasi, sementara nama & NPSN sekolah tampil jelas pada kop laporan sekolah.
+2. **Mode Dedicated White-Label (`[namasekolah].tatapabsen.id`) & Managed On-Premise (`TATAP_WHITE_LABEL=true`):** **Logo Sekolah + Nama Sekolah + NPSN** selalu menempati posisi **primer** (header login, aplikasi, kartu pelajar, & kop PDF). Tanda TATAP tampil ringkas di footer sebagai `[tatap-icon-dark 16px] Didukung oleh TATAP` (`11px`, `#64748B`, opasitas 70%).
+3. **Co-Marketing / Proposal / Demo Kit:** Gunakan pemisah vertikal Swiss `1px solid rgba(15,23,42,0.16)` dengan tinggi optik setara: **`[Logo TATAP] | [Logo Sekolah / Yayasan]`**.
 
 ---
 
 ## 4. Color & Typography System (100% Sinkron Glossy Bento Swiss)
 
-Seluruh nilai warna dan tipografi di bawah ini diturunkan langsung dari `04_UI_UX_DESIGN_SYSTEM_GLOSSY_BENTO_SWISS.md` dan tersedia sebagai variabel CSS di [`brand-tokens.css`](./brand-tokens.css).
+Seluruh token diturunkan langsung dari `04_UI_UX_DESIGN_SYSTEM_GLOSSY_BENTO_SWISS.md` dan tersedia di [`brand-tokens.css`](./brand-tokens.css).
 
-### 4.1 Palet Warna Resmi
-| Nama Token Visual | CSS Variable | Kode HEX / Nilai | Fungsi Utama & Aturan Kontras |
+### 4.1 Palet Warna Resmi (Proporsi 65 / 20 / 10 / 5)
+| Nama Token Visual | CSS Variable | Kode HEX | Fungsi Utama |
 | :--- | :--- | :--- | :--- |
-| **Cool Light Grey (Kanvas Utama)** | `--tatap-canvas` | `#F4F5F7` | Latar belakang utama aplikasi, carousel, pitch deck, dan halaman web (dapat dipadukan *mesh pastel* halus di area header). |
-| **Bento White (Permukaan Kartu)** | `--tatap-surface` | `#FFFFFF` | Permukaan modul kartu Bento (`rounded-3xl`), batas `1px solid rgba(255,255,255,0.8)`, bayangan `0 10px 30px -10px rgba(15,23,42,0.06)`. |
-| **Swiss Ink (Teks Primer & Dark Surface)** | `--tatap-ink` / `--tatap-surface-dark` | `#0F172A` | Judul, angka Swiss KPI, kapsul navigasi aktif, dan permukaan kartu gelap berwibawa. |
-| **Slate Metadata** | `--tatap-ink-muted` | `#64748B` | Label kartu, keterangan waktu, metadata tabel, dan teks pendukung `12px–13px`. |
-| **Lime Glossy (Aksen Primer)** | `--tatap-lime-soft` / `--tatap-lime` | `#D9F99D` / `#BEF264` | Highlight KPI positif, CTA utama, indikator *progress*, dan *scan beam* Kiosk. **Wajib dipasangkan teks `#0F172A`** (kontras ~14,7:1; **jangan** pakai teks putih di atas Lime). |
-| **Sage Pastel (Hadir / On-Time)** | `--tatap-sage-bg` / `--tatap-sage-text` | `#DCFCE7` / `#166534` | Status *Hadir / On-Time*, indikator *Rust Biometric Engine Online*, dan konfirmasi sukses gerbang. |
-| **Lemon Amber (Terlambat / Izin)** | `--tatap-amber-bg` / `--tatap-amber-text` | `#FEF08A` / `#854D0E` | Status *Terlambat*, pengajuan *Izin/Sakit*, dan badge *Gate Pass* aktif. |
-| **Soft Coral (Alpha / Bolos JP)** | `--tatap-coral-bg` / `--tatap-coral-text` | `#FEE2E2` / `#991B1B` | Peringatan *Alpha*, status merah **`BOLOS_JP`** (bolos jam tengah), dan Early Warning Radar BK. |
+| **Cool Light Grey (Kanvas)** | `--tatap-canvas` | `#F4F5F7` | Kanvas utama aplikasi, carousel, One-Pager, & deck (dengan *mesh pastel* halus). |
+| **Bento Surface White** | `--tatap-surface` | `#FFFFFF` | Permukaan kartu `rounded-3xl` (`24px`), batas `rgba(255,255,255,0.8)`, shadow `0 10px 30px -10px rgba(15,23,42,0.06)`. |
+| **Swiss Ink (Primer & Dark)** | `--tatap-ink` / `--tatap-surface-dark` | `#0F172A` | Teks utama, angka Swiss KPI, kapsul aktif, & kartu eksekutif gelap. |
+| **Slate Metadata** | `--tatap-ink-muted` | `#64748B` | Label kartu, metadata `12px–13px`, dan catatan footer. |
+| **Lime Glossy (Aksen Primer)** | `--tatap-lime-soft` / `--tatap-lime` | `#D9F99D` / `#BEF264` | Sorotan utama, CTA, indikator progress, & viewfinder Kiosk. **Wajib teks `#0F172A`** (kontras 14,7:1). |
+| **Sage Pastel (Hadir)** | `--tatap-sage-bg` / `--tatap-sage-text` | `#DCFCE7` / `#166534` | Status *Hadir / On-Time* & indikator layanan aktif. |
+| **Lemon Amber (Terlambat/Izin)** | `--tatap-amber-bg` / `--tatap-amber-text` | `#FEF08A` / `#854D0E` | Status *Terlambat*, *Izin/Sakit*, *Gate Pass*, & antrean *provisional* offline. |
+| **Soft Coral (Alpha/Bolos JP)** | `--tatap-coral-bg` / `--tatap-coral-text` | `#FEE2E2` / `#991B1B` | Status *Alpha*, deteksi **`BOLOS_JP`**, & *Early Warning Radar BK*. |
 
-#### Proporsi Komposisi Warna (Aturan 65 / 20 / 10 / 5)
-* **65% Netral Terang:** `#F4F5F7` + `#FFFFFF` — menjaga ruang napas luas, bersih, dan tidak melelahkan mata di layar tablet maupun feed Instagram.
-* **20% Swiss Ink (`#0F172A` + `#64748B`):** Ketegasan tipografi, hierarki data, dan tombol/kapsul aktif.
-* **10% Lime Glossy (`#D9F99D` / `#BEF264`):** Titik fokus mata (*focal point*) pada angka kecepatan, tombol aksi, dan sorotan keunggulan.
-* **5% Semantic Pastels (Sage / Amber / Coral):** Hanya untuk status kehadiran, radar peringatan, dan bukti perbandingan agar makna warna tidak tercemar oleh dekorasi sembarangan.
-
-### 4.2 Sistem Tipografi
-* **Font Utama:** **`Plus Jakarta Sans`** (prioritas utama untuk karakter lokal Indonesia modern & geometris) dengan alternatif setara **`Inter`**.
-* **Font Teknis / Data Log (Opsional):** `JetBrains Mono` untuk kode status (`BOLOS_JP`, `GATE_PASS`, `product_uuid`, latency `420ms`).
-* **Aturan Wajib Angka:** Selalu aktifkan **`font-variant-numeric: tabular-nums`** pada seluruh angka KPI, persentase, jam masuk, dan tabel agar digit sejajar vertikal presisi.
-
-| Level Tipografi | Ukuran | Weight | Tracking | Line-Height | Contoh Penggunaan |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Swiss KPI Display** | `48px – 64px` | `700 (Bold)` | `-0.04em` | `1.0` | `< 2 dtk`, `94%`, `2.500`, `0 Antrean` |
-| **Headline (H1)** | `32px – 36px` | `700 (Bold)` | `-0.03em` | `1.12` | Judul cover carousel, slide utama Pitch Deck |
-| **Section Title (H2)** | `22px – 24px` | `700 (Bold)` | `-0.02em` | `1.2` | Judul kartu Bento, sub-bab proposal |
-| **Card Title (H3)** | `16px – 18px` | `600 (SemiBold)` | `-0.01em` | `1.3` | Judul fitur, nama siswa pada kartu Kiosk |
-| **Body Copy** | `14px – 15px` | `400 / 500` | `0em` | `1.55` | Penjelasan fitur, copy caption kartu |
-| **Label & Metadata** | `12px – 13px` | `500 / 600` | `+0.02em` | `1.35` | Badge status pastel, timestamp, sub-label `#64748B` |
-
-### 4.3 Bentuk, Elevasi & Aksen Khas
-* **Sudut Kartu Bento:** `24px` (`rounded-3xl` / `--tatap-radius-card`); kartu bersarang di dalam bento memakai `16px` (`--tatap-radius-inner`).
-* **Floating Pill Navigation & Tag:** Kapsul penuh (`rounded-full` / `9999px`), permukaan `#FFFFFF/80` dengan `backdrop-blur-md` (`12px`), item aktif kapsul hitam `#0F172A` teks putih.
-* **Dot-Matrix Chart & Live Status Pulse:** Elemen dekoratif fungsional khas TATAP adalah **grid titik kehadiran (Dot-Matrix)** dan **titik hijau aktif (Sage `#16A34A`)** yang melambangkan *Rust Biometric Engine Online* — hindari ilustrasi kartun vektor generik!
+### 4.2 Tipografi & Bentuk Khas
+* **Font Utama:** `Plus Jakarta Sans` (asset lokal `landing/public/fonts/plus-jakarta-sans-var.woff2`) dengan alternatif `Inter`, dan `JetBrains Mono` untuk label teknis (`BOLOS_JP`, `GATE_PASS`, `PROVISIONAL`).
+* **Swiss KPI Display:** `48px – 64px`, `font-weight: 700/800`, `letter-spacing: -0.04em`, wajib **`font-variant-numeric: tabular-nums`**.
+* **Komponen Khas:** Kartu Bento `rounded-3xl` (`24px`), *Floating Pill Navigation* (`rounded-full`, `#FFFFFF/80`, `backdrop-blur-md`), dan *Dot-Matrix Attendance Chart*.
 
 ---
 
 ## 5. Visual Application & Template Specifications
 
-Seluruh desain konten media sosial dan kolateral penjualan menggunakan struktur **Bento Grid** yang modular agar produksi cepat dan konsisten lintas tim.
+### 5.1 Spesifikasi Template Sosial Media (`Template A` – `Template E`)
+* **Template A — Reels / TikTok / Shorts Cover (`9:16` · `1080×1920`):** Safe zone atas `220px`, bawah `420px`, kanan `160px`; judul 5–7 kata dengan sorotan Lime Glossy di area tengah `1080×1080`; badge fungsional (tanpa klaim benchmark prematur).
+* **Template B — Carousel Bento Swiss (`4:5` · `1080×1350` & `1:1` · `1080×1080`):** Kanvas `#F4F5F7`, padding `64px`, gutter `20px`; maks. 1 ide + 2 kartu Bento per slide; slide penutup Lime Glossy mengarah ke **AI Needs Advisor di `tatapabsen.id` → WhatsApp (`DEMO TATAP`)**.
+* **Template C — Comparison Card (`4:5` & `1:1`):** Bandingkan **kategori metode** (*Fingerprint Konvensional* vs *SIAKAD Berat/Manual* vs *TATAP Managed Service 3 Mode*), dilarang menyebut merek kompetitor atau nominal harga kaku.
+* **Template D — Swiss KPI / Feature Spotlight (`1:1` & `4:5`):** Fokus pada target rancangan/kapasitas & fitur kanonik (`Target < 2 dtk`, `10 Peran`, `3 Mode Server`, `0 App Ortu`).
+* **Template E — WA Magic Link & Kiosk Showcase Frame:** Gunakan identitas fiktif (*Raka Pratama*, *Nadya Putri*) demi kepatuhan privasi UU PDP; layar offline Kiosk **tidak pernah menampilkan nama/kelas siswa** (hanya status *provisional* terenkripsi).
 
-### 5.1 Spesifikasi Template Sosial Media
-
-#### Template A — Reels / TikTok / Shorts Cover (`9:16` · `1080 × 1920 px`)
-* **Safe Zone Wajib:**
-  * Margin atas bebas UI: `220px`; Margin bawah bebas caption/tombol: `420px`; Margin kanan bebas tombol like/share: `160px`; Margin kiri: `80px`.
-  * Area tengah **`1080 × 1080px` (`y: 420–1500px`)** harus memuat judul utama dan objek visual agar tetap utuh saat terpotong menjadi *grid thumbnail 3:4 / 1:1* di profil Instagram!
-* **Struktur Layout:**
-  1. Latar gelap `#0F172A` atau foto/frame video asli Kiosk gerbang dengan *gradient scrim* gelap di atas & bawah.
-  2. **Floating Pill Tag** di atas area aman: misal `● FACE REC < 2 DETIK` (Lime Glossy `#BEF264`, teks `#0F172A`).
-  3. **Swiss Headline (maks. 5–7 kata, 2 baris):** huruf tebal putih dengan 1 frasa kunci di-highlight kotak/teks **Lime Glossy**.
-  4. **Kiosk Viewfinder Overlay** di sekitar wajah/tablet atau kartu mini **Bento Proof Badge** (`420ms · OFFLINE-READY`) di bagian bawah area aman.
-  5. Lockup `tatap-lockup-light.svg` kecil di pojok atas kiri (`y: 230px`).
-
-#### Template B — Carousel Bento Swiss (`4:5` · `1080 × 1350 px` & `1:1` · `1080 × 1080 px`)
-* **Kanvas:** `#F4F5F7` dengan *subtle pastel mesh* di sudut atas. Padding luar tetap **`64px`**, jarak antar kartu Bento (**gutter**) **`20px`**.
-* **Slide 1 (Cover):**
-  * Top Bar miniatur **Floating Pill** menampilkan logo `tatap-lockup-dark.svg` + pill kategori (`ANTI-BOLOS JP` / `SAHABAT DAPODIK`) + indikator slide `01/06`.
-  * Headline utama 2–3 baris di kiri atas (`Plus Jakarta Sans Bold`, `#0F172A`).
-  * 2–3 modul Bento asimetris di bawahnya: 1 kartu **KPI raksasa** (misal `0` Antrean atau `< 2 dtk`), 1 kartu **Status Pill / Mini Mockup UI**, dan 1 kapsul ajakan geser (`Geser →`).
-* **Slide 2–5 (Isi Edukasi / Alur SOP):**
-  * Maksimal **1 ide inti + 2 kartu Bento** per slide agar tidak padat teks.
-  * Gunakan kartu putih `#FFFFFF` untuk informasi normal, kartu `#0F172A` untuk fakta/kontras tajam, dan badge warna pastel (Sage/Amber/Coral) untuk menunjukkan transisi status (`HADIR_GERBANG → BOLOS_JP → RADAR BK`).
-* **Slide Terakhir (CTA Conversion):**
-  * Kartu **Lime Glossy (`--tatap-lime-gradient`)** dominan berisi ajakan jelas (*"Jadwalkan Live Demo Gratis di Sekolah Anda"*), tombol pill hitam `#0F172A` (*"DM / Klik Link di Bio"*), dan *trust strip* di bawah (`Sekali Beli · Server Lokal · Siap Dapodik & e-Rapor`).
-
-#### Template C — Comparison Card (`4:5` & `1:1` — *TATAP vs Fingerprint / SaaS Berlangganan*)
-* **Layout 2 Kolom Bento Berdampingan:**
-  * **Kolom Kiri (Cara Lama — Kartu `#FFFFFF` sedikit diredam + Badge Soft Coral `#FEE2E2`):** Fokus pain-point faktual (antre jari 10–15 menit, jari basah/kotor gagal scan, bisa bolos setelah jam ke-1, atau biaya SaaS per siswa tiap bulan).
-  * **Kolom Kanan (Dengan TATAP — Kartu `#0F172A` + Header/Accent Lime Glossy `#BEF264` & Badge Sage `#DCFCE7`):** Kontras bukti nyata (`< 2 detik`, *touchless*, deteksi `BOLOS_JP` otomatis, WA Magic Link tanpa aplikasi, *perpetual license* aset sekolah).
-* **Aturan Etika Perbandingan:** Bandingkan **metode/kategori** (*fingerprint konvensional* / *absensi manual* / *model langganan per siswa*), jangan pernah menyebut atau menjelekkan merek kompetitor secara spesifik.
-
-#### Template D — Swiss KPI Spotlight (`1:1` & `4:5`)
-* Dirancang khusus untuk *shareable stat* di LinkedIn, grup MKKS, dan Instagram Feed:
-  * Satu angka Swiss raksasa **`120px–160px`** (`-0.04em`, `tabular-nums`) di dalam kartu Lime Glossy atau Swiss Ink (contoh: **`< 2 dtk`**, **`2.500`**, **`10 dtk`**, **`< 30 mnt`**).
-  * 1 kalimat konteks pendek (maks. 12 kata) + mini *Dot-Matrix* atau badge status di bawahnya.
-
-#### Template E — WA Magic Link & Kiosk Showcase Frame
-* Mockup bingkai HP (tampilan pesan WhatsApp orang tua + kartu Magic Link bersih dengan foto *timestamp* & tombol `Ajukan Izin/Sakit`) atau bingkai Tablet Kiosk (frame kamera menyala hijau `#BEF264` + slide-up profil siswa `Nama · Kelas · 06:42 WIB`).
-* Wajib menyamarkan/menggunakan foto & nama siswa fiktif untuk perlindungan privasi anak (*child privacy compliance*).
+### 5.2 Arahan Visual untuk 6 Aset Sales Collateral (`Docs/Marketing/sales-collateral/`)
+1. **Pitch Deck 15 Menit (`16:9`):** 3 mode layanan (*SaaS `app.tatapabsen.id`*, *Dedicated White-Label `[namasekolah].tatapabsen.id`*, *Managed On-Premise*), 10 peran kanonik, alur 4 lapis, privasi UU PDP, dan jalur **AI Needs Advisor → WhatsApp** (tanpa angka harga publik).
+2. **Proposal Penawaran Track A (Swasta / SIT / Yayasan · `A4`):** Co-branding sekolah/yayasan + **slot estimasi terstruktur `[Diisi Sales sesuai jumlah siswa, mode layanan, & titik gerbang]`** untuk Aktivasi/Onboarding, Langganan Semesteran/Tahunan, Opsional Hardware Pass-Through, & Opsional Enterprise Custom Add-on.
+3. **Proposal & Spek Teknis Track B (BOS / SIPLah / Negeri · `A4`, siap cetak B&W via `tatap-mark-mono.svg`):** Pemisahan item kontrak layanan terkelola vs opsional pengadaan perangkat Kiosk pass-through, kepatuhan *companion system* Dapodik/e-Rapor & UU PDP, serta slot estimasi terstruktur.
+4. **One-Pager Perbandingan 3 Kolom (`one-pager-perbandingan.html`, PDF `< 2 MB` + PNG `4:5`):** Matriks Bento **Fingerprint Konvensional vs Sistem SIAKAD Berat/Manual vs TATAP Managed Service** + 3 mode deployment + CTA **AI Needs Advisor `tatapabsen.id` → WA (`DEMO TATAP`)**.
+5. **Identitas Visual Demo Kit Portabel (`demo-kit-print-pack.html`, 4 lembar A4 cetak):** *(a)* Stiker Mini PC & Tiang Kiosk (Dark & Lime), *(b)* Kiosk Live Demo Welcome Screen `16:9` & `9:16`, *(c)* Kartu Pelajar Demo PVC CR80 `85.6×54mm` depan-belakang (**nol secret TOTP / nol QR bypass statis** sesuai `PRINT-01`), *(d)* Table Tent A5 QR simulasi WA Magic Link (`tatapabsen.id`).
+6. **WhatsApp Sales Cards (`wa-sales-cards/`, PNG `9:16` & `4:5`):** 3 keunggulan inti, 3 mode layanan, badge `Dapodik & e-Rapor Ready`, tanpa angka nominal harga, & CTA **AI Needs Advisor `tatapabsen.id` / Live Demo 15 Menit (`DEMO TATAP`)**.
 
 ---
 
-### 5.2 Arahan Visual untuk Sales Collateral (Selaras `SALES_COLLATERAL_AND_HANDOFF_SPEC.md`)
-Agar pengalaman calon klien konsisten dari media sosial hingga ruang rapat Kepala Sekolah, tim Sales & Desain mengacu pada standar 6 aset kolateral B2B berikut:
-
-1. **Cover & Master Pitch Deck 15 Menit (`16:9` · `1920 × 1080 px`):**
-   * **Cover Utama:** Latar `#0F172A` (varian eksekutif Yayasan/Kepsek) atau `#F4F5F7` (varian siang/cetak), lockup TATAP di kiri atas, judul Swiss bold di kiri tengah, dan komposisi 3 kartu Bento di sisi kanan (`< 2 Detik`, `0 Aplikasi Ortu`, `30 Menit Setup`).
-   * **10–12 Master Slide Modular:** Maksimal 3 kartu Bento per slide di atas kanvas `#F4F5F7`, mencakup pain point gerbang & bolos JP, alur 4 lapis kehadiran, mockup Kiosk & Executive Dashboard, arsitektur On-Premise/Offline-First, perbandingan jalur Swasta vs BOS/SIPLah, serta slide harga.
-   * **Slide Harga & Paket:** Sorot **Paket Turnkey Bundling (Rp 15–28 jt)** dengan kartu `#0F172A` + badge `REKOMENDASI TERIMA BERES` (Lime Glossy), berdampingan dengan **Lisensi Software Perpetual (Rp 7,5–15 jt)** dan catatan transparan **AMC Tahun ke-2 (Rp 2,5–4,5 jt/thn)**.
-2. **Template Proposal Penawaran — Track A (Swasta / SIT / Yayasan · `A4` Portrait):**
-   * Cover formal-modern *Glossy Bento Swiss* dengan slot co-branding `[Logo TATAP] | [Logo Yayasan/Sekolah]`.
-   * Menekankan citra sekolah unggulan/PPDB, keamanan siswa, transparansi WA Magic Link, opsi bundling multi-jenjang yayasan, timeline setup 30 menit + training 8 role, dan lembar persetujuan/PO.
-3. **Kop & Template Proposal Teknis — Track B (Pengadaan SIPLah / Dana BOS / Negeri · `A4` `210 × 297 mm`):**
-   * **Margin:** Atas/Bawah `20 mm`, Kiri/Kanan `20 mm`; siap cetak warna & hitam-putih.
-   * **Header Kop:** Lockup `tatap-lockup-dark.svg` (PDF warna) atau `tatap-mark-mono.svg` + judul `TATAP` (cetak B&W TU/SPJ BOS) di kiri; nomor surat, tanggal, & jalur pengadaan di kanan, dipisahkan hairline `1pt solid #0F172A` + strip Lime `#BEF264` (`3pt`).
-   * **Struktur Siap Audit RAB:** Pisahkan secara visual item **Lisensi Software Perpetual** vs **Hardware Turnkey** (Mini PC Intel N100 RAM 16GB SSD 512GB, Tablet Kiosk, Stand, Webcam Wide-Angle), tegaskan kepatuhan *companion system* Dapodik & e-Rapor, serta angka biaya wajib `tabular-nums` rata kanan.
-4. **One-Pager Perbandingan 3 Kolom (`A4` PDF `< 2 MB` + Digital `4:5`):**
-   * Matriks Bento 3 kolom (**TATAP** vs **Fingerprint Konvensional** vs **SaaS Berlangganan Per-Siswa**) membandingkan kecepatan antrean, deteksi `BOLOS_JP`, WA berfoto tanpa aplikasi, ketahanan *offline*, kepemilikan data & biaya 3 tahun, serta Poin BK & ekspor e-Rapor.
-5. **Identitas Visual Demo Kit Portabel (Print-Ready + UI Asset):**
-   * **Stiker/Skin Branding** (`tatap-lockup-light.svg` / `tatap-icon-dark.svg`) untuk bodi Mini PC & Kiosk Stand.
-   * **Kiosk Idle/Welcome Screen (`16:9` / `9:16`):** Latar `#0F172A` + bingkai viewfinder Lime Glossy bertuliskan `"TATAP Live Demo — Scan < 2 Detik"`.
-   * **Kartu Pelajar Demo (PVC/Lanyard):** Tata letak Swiss bersih untuk uji simulasi *Dynamic QR TOTP* 10 detik.
-   * **Table Tent A5 (Cetak):** Berisi QR simulasi **WA Magic Link Orang Tua** agar Kepala Sekolah dapat langsung memindai dari HP beliau saat sesi demo.
-6. **WhatsApp Sales Card & Digital Flyer (`9:16` & `4:5` · PNG/JPG Ringan):**
-   * Jembatan visual 1 layar dari DM/Komentar Sosmed ke chat WA Sales: 3 keunggulan utama, penjangkaran nilai *"Mulai Rp 7,5 Jt — Sekali Beli"*, badge `Dapodik & e-Rapor Ready`, dan tombol visual CTA **Live Demo 15 Menit**.
-
----
-
-## 6. Checklist Quality Control Aset Sebelum Publikasi
-Sebelum mempublikasikan desain apa pun (sosmed maupun kolateral), pastikan 6 poin berikut lolos:
-1. [ ] **Token Warna 100% Akurat:** Kanvas `#F4F5F7`, kartu `#FFFFFF`, aksen `#D9F99D`/`#BEF264`, teks `#0F172A` (nol teks putih di atas Lime).
-2. [ ] **Angka Presisi (`tabular-nums`):** Semua statistik KPI memakai tracking `-0.04em` dan rata rapi.
-3. [ ] **Patuh Scope v1.0:** Tidak ada janji modul LMS/Nilai/Perpustakaan/SPP bawaan.
-4. [ ] **Clear Space Logo Terjaga:** Varian logo sesuai kontras latar (`dark` untuk terang, `light` untuk gelap, `mono` untuk cetak B&W).
-5. [ ] **Safe Zone Platform Aman:** Khusus Reels/TikTok, teks inti tidak tertutup tombol kanan atau caption bawah.
-6. [ ] **Privasi Siswa Terjaga:** Foto wajah/nama siswa/nomor WA orang tua pada mockup memakai data fiktif atau sudah mendapat izin resmi.
+## 6. Checklist Quality Control Sebelum Publikasi
+1. [ ] **Token Warna & Tipografi Akurat:** Glossy Bento Swiss (`#F4F5F7`, `#FFFFFF`, `#BEF264`, `#0F172A`, `tabular-nums`, nol teks putih di atas Lime).
+2. [ ] **Patuh BMC v2.0:** Nol istilah *"beli putus / perpetual / Rp 7,5 jt / AMC"*; 3 mode layanan terkelola jelas; tanpa nominal harga publik (arahkan ke AI Needs Advisor `tatapabsen.id` → WA).
+3. [ ] **Patuh `08` v1.3 & `09` v1.1:** Nol klaim benchmark lulus uji prematur (`300–650ms`, `FAR < 0,1%`, `< 150ms/foto`, `v1.0 Ready`); pakai frasa *target rancangan / dirancang untuk*.
+4. [ ] **Fakta Teknis Kanonik:** 10 peran (multi-role), QR Verifikasi Internal (bukan TTE legal), Laravel 12 + Rust Biometric (YuNet + SFace 128-d + MiniFASNet v2, exact scan `pgvector`) + Docker Compose, Offline = antrean *provisional* `IndexedDB` maks. 500/24j tanpa face matching offline, tanpa klaim GPS v1.0, & tegaskan consent UU PDP + retensi 30 hari.
+5. [ ] **Privasi & Keamanan Cetak:** Data siswa fiktif & nol secret TOTP / QR bypass statis pada kartu PVC CR80 (`PRINT-01`).

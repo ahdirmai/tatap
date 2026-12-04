@@ -55,24 +55,24 @@ Sesuai keputusan Founder:
 | :--- | :--- |
 | **Palet Warna** | Kanvas flat `#F4F5F7`, Kartu Bento `#FFFFFF` (`rounded-3xl`, border penuh 4 sisi `1px solid #E2E8F0`), Swiss Ink `#0F172A`, Slate `#475569` / `#64748B`, Lime Glossy `#BEF264` / `#D9F99D` (teks wajib `#0F172A`), Badge Semantik Sage `#DCFCE7`/`#166534`, Amber `#FEF08A`/`#854D0E`, Coral `#FEE2E2`/`#991B1B`. **Tanpa background gradient.** |
 | **Tipografi** | Satu font: **`Plus Jakarta Sans`** (`tabular-nums` aktif, tanpa italic, bobot maksimal Bold `700`, skala ketat Tailwind `text-xs`..`text-6xl`, sentence case, tanpa tanda hubung di tengah kalimat, `text-wrap: balance` pada judul & `pretty` pada paragraf). |
-| **Navigasi** | **Floating Translucent Pill Bar** di atas tengah (identik `.navpill` dashboard): Lockup `TATAP`, tautan `Fitur`, `Pilihan Layanan`, `Tanya AI`, `FAQ`, plus 1 tombol aksi `Konsultasi Layanan`. |
+| **Navigasi** | **Floating Translucent Pill Bar** di atas tengah (identik `.navpill` dashboard): Lockup `TATAP`, tautan `Manfaat`, `Mode Layanan`, `Tanya AI`, `Demo` (hanya saat `VITE_SHOW_DEMO_ACCESS=true`), `FAQ`, plus tombol `Masuk Sekolah` dan `Cek Rekomendasi`. |
 | **Hero Visual** | Cuplikan UI nyata bergaya Dashboard Eksekutif `P1`, Kiosk Gerbang `K1`, dan Notifikasi WA Magic Link `O1`. |
 | **Motion** | Kurva `cubic-bezier(0.22, 1, 0.36, 1)`, durasi `500ms` (`transform` & `opacity` saja), scroll reveal 1x via `IntersectionObserver`, patuh `prefers-reduced-motion`. |
-| **Tagline Reveal (Wajib)** | Bagian tipografi besar di tengah halaman di mana tiap kata menyala satu per satu saat digulir: *"Sekali tatap di gerbang pagi, hadir tercatat sampai ruang kelas, dan ketenangan langsung tiba di genggaman orang tua."* |
+| **Tagline** | Dihapus pada audit 2026-12-04: section scroll-reveal panjang tidak menambah informasi dan memperberat halaman. Nilai utama sudah dibawa H1 dan hero subheadline. |
 
 ---
 
 ## 4. Struktur Bagian Halaman (`tatapabsen.id`)
 
 1. **Floating Pill Navbar** (`tatapabsen.id`)
-2. **Hero Section (Above the Fold):** Headline + subheadline (`max-w-[680px]`) + **1 Primary CTA** (`Cek rekomendasi layanan sekolah Anda` → scroll halus ke AI Needs Advisor) + Proof Strip + Live Glossy Bento Showcase (Dashboard `P1` + Kiosk `K1` + WA Magic Link `O1`)
+2. **Hero Section (Above the Fold):** Headline `Sekali tatap. Hadir sampai kelas.` + satu kalimat subheadline + **1 Primary CTA** (`Cek kebutuhan sekolah` → scroll ke AI Needs Advisor) + Proof Strip + Live Glossy Bento Showcase (Dashboard `P1` + Kiosk `K1` + WA Magic Link `O1`)
 3. **Problem to Solution (2 Kolom Bento):** Gerbang antre & bolos jam tengah vs Alur 4 lapis TATAP
 4. **4 Pilar Manfaat (Bento Grid Asimetris):** Kepsek (`P1`), Piket & BK (`G1`/`B1`), Operator TU (`T3`/`T4`/`T8`), Orang Tua (`O1`–`O4`)
-5. **Mandatory Tagline Reveal Section:** Word by word scroll highlight
 6. **3 Mode Layanan Terkelola (`app.tatapabsen.id` · `[namasekolah].tatapabsen.id` · `On-Premise`):** Perbandingan kartu Bento 3 kolom tanpa nominal harga kaku, masing-masing tombol CTA membuka AI Advisor dengan konteks paket terpilih
-7. **AI Needs Advisor Section (Interactive Chat Box):** Percakapan interaktif 5–6 pertanyaan → kartu rekomendasi otomatis → tombol CTA langsung ke **Chat WhatsApp** dengan pesan ringkasan lengkap
+6. **AI Needs Advisor Section (Interactive Chat Box):** Percakapan interaktif 5–6 pertanyaan → kartu rekomendasi otomatis → tombol CTA langsung ke **Chat WhatsApp** dengan pesan ringkasan lengkap
 8. **Cara Kerja (3 Langkah):** Konsultasi & demo 15 menit → Aktivasi layanan & impor Dapodik → Operasional penuh dengan pendampingan
-9. **FAQ (8 Pertanyaan Kunci):** Menjawab perbedaan 3 mode layanan, koneksi internet mati, Dapodik/e-Rapor, privasi data wajah, tanpa aplikasi orang tua, hingga pengadaan anggaran sekolah
+7. **Demo Access (opsional, flag env):** Kartu kredensial `TU-001`, `KEPSEK-001`, `0081234501` dengan sandi demo; hanya dirender bila `VITE_SHOW_DEMO_ACCESS=true` (staging/Daytona), tidak untuk domain produksi.
+8. **FAQ (6 Pertanyaan Kunci):** Perbedaan 3 mode, kiosk tanpa internet, Dapodik/e-Rapor, privasi biometrik, tanpa aplikasi orang tua, dan lama penerapan
 10. **Final CTA + Footer Lengkap:** Tautan kebijakan privasi biometrik, syarat layanan, portal masuk sekolah (`app.tatapabsen.id`), dan hak cipta `tatapabsen.id`
 
 ---
@@ -81,5 +81,6 @@ Sesuai keputusan Founder:
 - **Index:** `index, follow`
 - **Title:** `TATAP | Layanan Presensi Wajah & Gerbang Sekolah Modern`
 - **Description:** `Layanan presensi gerbang wajah cepat, deteksi bolos jam pelajaran, dan notifikasi WhatsApp orang tua. Tersedia mode app.tatapabsen.id, subdomain sekolah, dan On Premise.`
-- **Schema JSON-LD:** `SoftwareApplication` + `FAQPage` + `Organization`
+- **Schema JSON-LD:** `Organization` + `WebSite` + `SoftwareApplication` + `FAQPage` (6 pertanyaan, sama dengan yang tampil)
+- **SEO tambahan:** canonical `https://tatapabsen.id/`, OG PNG 1200×630, `robots.txt`, `sitemap.xml`, `<noscript>` berisi H1 dan ringkasan.
 - **Aksesibilitas & Kualitas:** Skip link, focus ring 2px, 0 dead links, validasi input, custom 404, favicon resmi TATAP, dan responsif penuh di desktop/tablet/ponsel.

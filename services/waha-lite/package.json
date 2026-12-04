@@ -1,0 +1,14 @@
+{
+  "name": "tatap-waha-lite",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Minimal WAHA-compatible WhatsApp gateway (Baileys) for TATAP staging.",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.0.1",
+    "qrcode": "^1.5.4"
+  }
+}

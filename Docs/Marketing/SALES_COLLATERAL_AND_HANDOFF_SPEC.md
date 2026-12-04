@@ -1,138 +1,142 @@
-# Spesifikasi Sales Collateral & SLA Lead Handoff — TATAP
+# Spesifikasi Sales Collateral & SLA Lead Handoff — TATAP (v2.0 · Managed Service Edition)
 
-**Dokumen Penyelarasan:** Sales Specialist (B2B EdTech) → Head of Marketing & Social Media Specialist  
-**Proyek:** TATAP (*Smart School Gate & Academic Attendance System* — Single-Tenant On-Premise)  
-**Referensi Produk:**  
-- `Docs/Development Docs/01_PRODUCT_REQUIREMENTS_AND_USER_STORIES.md`  
-- `Docs/Development Docs/02_SYSTEM_ARCHITECTURE_AND_ADR.md`  
+**Dokumen Penyelarasan:** Sales Specialist (B2B EdTech) → Head of Marketing, Social Media Specialist & Product Owner  
+**Proyek:** TATAP — *Smart School Gate & Academic Attendance Service* (Single-Tenant Managed Service)  
+**Status Rilis Produk:** *Belum dirilis* — target **`v1.0.0-GA`** (menunggu kelulusan gate QA P0 pada hardware acuan N100 + dataset dewasa ber-consent)  
+**Referensi Kanonik:**  
+- `Docs/Development Docs/01_PRODUCT_REQUIREMENTS_AND_USER_STORIES.md` (v1.1)  
 - `Docs/Development Docs/04_UI_UX_DESIGN_SYSTEM_GLOSSY_BENTO_SWISS.md`  
-- `Docs/Development Docs/05_DEPLOYMENT_AND_SERVER_SETUP_RUNBOOK.md`  
-- `Docs/Development Docs/06_USER_MANUAL_AND_SOP_SEKOLAH.md`  
-- `Docs/Development Docs/07_BUSINESS_MODEL_CANVAS.md`  
-- `Docs/Development Docs/09_SCOPE_BOUNDARY_AND_MODULE_MATRIX.md`
+- `Docs/Development Docs/07_BUSINESS_MODEL_CANVAS.md` (v2.0 — Managed Service Edition)  
+- `Docs/Development Docs/08_RELEASE_NOTES_AND_QA_CHECKLIST.md` (v1.3)  
+- `Docs/Development Docs/09_SCOPE_BOUNDARY_AND_MODULE_MATRIX.md` (v1.1)
 
 ---
 
 ## 1. Kebutuhan Sales Collateral di Brand Design Kit
 
-Agar seluruh materi di **Brand Design Kit** langsung siap pakai untuk kunjungan lapangan B2B sekolah (Kepala Sekolah, Waka Kesiswaan, Bendahara BOS, Ketua Yayasan, hingga forum MKKS), seluruh aset collateral wajib mempertahankan identitas visual produk **Glossy Bento Swiss**:
-- **Palet Inti:** Kanvas `#F4F5F7`, Kartu Bento `#FFFFFF` (`rounded-3xl`), Teks Primer Swiss Ink `#0F172A`, Aksen Primer Lime Glossy `#D9F99D` / `#BEF264`, Status Hadir Sage Pastel `#DCFCE7` (`#166534`), Terlambat/Izin Lemon Amber `#FEF08A` (`#854D0E`), dan Alpha/Bolos JP Soft Coral `#FEE2E2` (`#991B1B`).
-- **Tipografi:** `Plus Jakarta Sans` atau `Inter` dengan `tabular-nums` aktif; angka statistik besar bergaya Swiss KPI (`48px–64px`, bold, tracking rapat) untuk menonjolkan bukti kecepatan & efisiensi.
+Seluruh aset collateral B2B sekolah wajib menggunakan identitas visual **Glossy Bento Swiss** (`brand-tokens.css` + font lokal `Plus Jakarta Sans` + logo SVG resmi TATAP) serta **100% patuh pada BMC v2.0 (Managed Service) dan pagar klaim QA `08` v1.3 / `09` v1.1 §4.5**.
 
 ### 1.1 Daftar Aset B2B Wajib dalam Brand Design Kit
 
 | No | Aset Collateral | Format & Ukuran | Audiens & Konteks Pemakaian | Elemen & Layout Kunci yang Harus Diakomodasi |
 | :--- | :--- | :--- | :--- | :--- |
-| **1** | **Pitch Deck 15 Menit (Cover & Master Slide)** | 16:9 (Editable Deck + PDF) | Presentasi langsung di ruang Kepala Sekolah, Yayasan, atau seminar MKKS/PGRI | Cover executive, 10–12 master slide modular: (a) Pain point gerbang & bolos JP, (b) Big-Number KPI Swiss (`< 2 Detik`, `0 Aplikasi Ortu`, `30 Menit Setup`), (c) Alur 4 lapis kehadiran, (d) Mockup Kiosk & Executive Bento Dashboard, (e) Arsitektur On-Premise/Offline-First, (f) Tabel Paket Harga, (g) Jalur Pengadaan Swasta vs BOS/SIPLah, (h) Slide Closing & Jadwal Implementasi. |
-| **2** | **Template Proposal Penawaran — Track A (Swasta / SIT / Yayasan)** | A4 Portrait (Editable Doc + PDF) | SMP/SMA/SMK Swasta, Sekolah Islam Terpadu, Yayasan Multi-Sekolah (keputusan cepat) | Cover formal-modern (*Glossy Bento Swiss*), Ringkasan Eksekutif (citra sekolah unggulan & keamanan siswa), Ruang Lingkup Layanan (In-Scope & Companion Dapodik), Rincian Investasi (Perpetual vs Turnkey + opsi diskon bundling multi-jenjang/yayasan), Tabel AMC Tahun ke-2, Timeline Setup 30 Menit + Training 8 Role, dan Lembar Persetujuan/PO. |
-| **3** | **Template Proposal & Spesifikasi Teknis — Track B (Jalur Dana BOS / SIPLah / Negeri)** | A4 Portrait (Editable Doc + PDF) | Kepala Sekolah Negeri, Bendahara BOS, Waka Sarpras, Operator Dapodik, Mitra CV Rekanan SIPLah | Format administratif siap audit: Surat Pengantar Penawaran, Pemisahan item **Lisensi Software Perpetual** vs **Perangkat Hardware Turnkey** (Mini PC Intel N100 RAM 16GB SSD 512GB, Tablet Kiosk, Stand, Webcam Wide-Angle) untuk memudahkan pencatatan aset/RAB, Kepatuhan Interoperabilitas **Dapodik & e-Rapor** (bukan pengganti sistem pemerintah), Jaminan On-Premise & Garansi/AMC, serta Alur Pemesanan via Katalog SIPLah / CV Rekanan. |
-| **4** | **One-Pager Perbandingan: TATAP vs Fingerprint vs SaaS Langganan** | A4 Portrait (PDF ringan < 2 MB) + Versi Digital 4:5 | Dikirim via WhatsApp sebagai *pre-read* sebelum demo atau *leave-behind* saat rapat komite/yayasan | Matriks 3 kolom berdesain Bento bersih yang membandingkan: Kecepatan Antrean Pagi, Deteksi Bolos Jam Tengah (JP), Notifikasi WA Berfoto Tanpa Aplikasi, Ketahanan Offline/Internet Mati, Kepemilikan Data & Biaya 3 Tahun (Beli Putus vs Langganan Per-Siswa), serta Poin BK & Rekap e-Rapor. |
-| **5** | **Identitas Visual Demo Kit Portabel** | Print-ready (Stiker/Acrylic/PVC) + UI Asset (16:9 / 9:16) | Presentasi *live* di sekolah dengan 1 Mini PC + 1 Tablet Kiosk | (a) Stiker/skin branding **TATAP** untuk bodi Mini PC & Kiosk Stand, (b) Tampilan *Idle/Welcome Screen* Kiosk Mode khusus demo (`"TATAP Live Demo — Scan < 2 Detik"`), (c) Desain **Kartu Pelajar Demo (PVC/Lanyard)** untuk simulasi *Dynamic QR TOTP*, dan (d) *Table Tent* A5 berisi QR simulasi **WhatsApp Magic Link Orang Tua** agar Kepsek bisa langsung scan dari HP beliau. |
-| **6** | **WhatsApp Sales Card & Digital Flyer** | 9:16 & 4:5 (PNG/JPG ringan) | Jembatan cepat dari DM/Komentar Sosmed ke chat WA Sales | Ringkasan 1 layar berisi 3 nilai utama, indikasi paket harga ("Mulai Rp 7,5 Jt — Sekali Beli"), badge `Dapodik & e-Rapor Ready`, serta ruang CTA jadwal **Live Demo 15 Menit**. |
+| **1** | **Pitch Deck 15 Menit (12 Slide Modular)** | 16:9 (Editable HTML + PDF Print-Ready) | Presentasi langsung ke Kepala Sekolah, Waka Kesiswaan, Ketua Yayasan, atau forum MKKS/PGRI | Cover eksekutif, 12 slide modular mengikuti alur demo 15 menit: masalah sekolah, 4 lapis validasi kehadiran, rancangan biometrik cepat + offline *provisional* jujur (`ADR-006`), deteksi `BOLOS_JP` & BK, Zero-App WA Magic Link + kepatuhan UU PDP, Executive Bento Dashboard + QR Verifikasi Internal (bukan TTE legal), Sahabat Dapodik/e-Rapor & 10 Peran Kanonik, 3 Mode Deployment Managed Service, struktur layanan **tanpa nominal harga kaku** (arahan **AI Needs Advisor di `tatapabsen.id` → WhatsApp**), jalur pengadaan Track A vs Track B, dan ajakan Live Demo 15 Menit. |
+| **2** | **Template Proposal Layanan — Track A (Swasta / SIT / Yayasan Multi-Sekolah)** | A4 Portrait (Editable HTML + PDF) | SMP/SMA/SMK Swasta, Sekolah Islam Terpadu, Yayasan Multi-Sekolah | Cover *Glossy Bento Swiss* dengan co-branding `[Logo TATAP] | [Logo Sekolah/Yayasan]` (`tatap-school-placeholder.svg`), Ringkasan Eksekutif (citra PPDB & terima beres tanpa tim IT server), Pilihan 3 Mode Deployment (rekomendasi **Dedicated White-Label `[namasekolah].tatapabsen.id`** atau **Managed On-Premise**), Scope In-Scope & Guardrails (`09` v1.1), **Slot Estimasi Terstruktur** (`[Diisi Sales]`) untuk Biaya Aktivasi/Onboarding, Langganan Layanan Semesteran/Tahunan, Opsional Hardware Pass-Through, & Opsional Enterprise Custom Add-on + paket Yayasan Multi-Sekolah, Timeline Onboarding & Training 10 Peran, serta Lembar Persetujuan Layanan. |
+| **3** | **Template Proposal & Spesifikasi Teknis — Track B (Jalur Dana BOS / SIPLah / Negeri)** | A4 Portrait (Editable HTML + PDF · Warna & B&W 300 dpi) | Kepala Sekolah Negeri, Bendahara BOS, Waka Sarpras, Operator Dapodik, Mitra Rekanan SIPLah | Kop resmi siap cetak warna (`tatap-lockup-dark.svg`) & hitam-putih (`tatap-mark-mono.svg`), Surat Pengantar Penawaran formal, Pemisahan tegas **Slot Estimasi RAB Terstruktur** (Biaya Aktivasi & Onboarding, Langganan Layanan Terkelola Semesteran/Tahunan, Opsional Pengadaan Hardware Kiosk Pass-Through, Opsional Enterprise Custom Add-on), Spesifikasi Hardware Acuan (Mini PC N100 16GB RAM NVMe SSD Ubuntu 24.04 LTS, Tablet Android 10+ 4GB RAM), Pernyataan Interoperabilitas **Companion System Dapodik & e-Rapor**, Kepatuhan UU PDP & Keamanan (`08` v1.3), serta Alur Pengadaan Resmi via SIPLah / Rekanan BOS. |
+| **4** | **One-Pager Perbandingan (TATAP Managed Service vs Fingerprint vs SIAKAD Berat/Manual)** | A4 Portrait (PDF ringan) + Versi Digital 4:5 | *Pre-read* WhatsApp sebelum demo atau bahan rapat komite/yayasan | Matriks perbandingan berfokus pada nilai layanan terkelola (terima beres tanpa tim IT server, 4 lapis kehadiran & anti-bolos JP, Zero-App WA Magic Link, sahabat Dapodik/e-Rapor, kepatuhan UU PDP). **Tanpa nominal harga tetap**; CTA ke `tatapabsen.id` (AI Needs Advisor) → WhatsApp. |
+| **5** | **Identitas Visual Demo Kit Portabel** | Print-ready + Layar Kiosk | Presentasi *live* di sekolah / seminar MKKS | Branding Mini PC/Kiosk Stand, layar *idle* Kiosk Mode khusus demo, kartu pelajar simulasi Dynamic QR TOTP 10 detik, dan *Table Tent* A5 berisi QR menuju **AI Needs Advisor `tatapabsen.id`** / uji coba alur Magic Link. |
+| **6** | **WhatsApp Sales Card & Digital Flyer** | 9:16 & 4:5 (PNG/JPG ringan) | Jembatan cepat dari DM/Komentar Sosmed ke chat WA Sales | Ringkasan 3 nilai inti + 3 mode layanan + badge `Companion Dapodik & e-Rapor` + CTA **AI Needs Advisor (`tatapabsen.id`) → Live Demo 15 Menit** (**tanpa nominal harga tetap**). |
 
 ---
 
-### 1.2 Poin Bukti Kunci (Key Proof Points) — Wajib Konsisten di Seluruh Materi
+### 1.2 Poin Bukti & Fakta Produk Kanonik (Patuh `08` v1.3 & `09` v1.1 §4.5)
 
-Seluruh desain Brand Kit, copywriting media sosial, dan pitch Sales wajib merujuk pada angka dan fakta produk yang terverifikasi berikut:
+> **ATURAN WAJIB ANTI-KLAIM BENCHMARK PREMATUR (`08` v1.3 & `09` v1.1 §4.5):**  
+> Status rilis produk saat ini adalah **`Belum dirilis` (target `v1.0.0-GA`)**. Seluruh materi pemasaran, pitch deck, dan proposal **DILARANG** menyatakan angka benchmark sebagai hasil lulus uji sebelum gate QA P0 pada hardware acuan Mini PC N100 + dataset wajah dewasa ber-consent dinyatakan `PASS`.
+> - **DILARANG mengklaim sebagai hasil lulus uji:** `FAR < 0,1%`, `300–650 ms LAN teruji`, `< 150 ms/foto teruji`, `anti-spoofing teruji`, `WA < 10 detik teruji`, `v1.0 Ready`.
+> - **WAJIB gunakan frasa rancangan/target:** *"dirancang untuk verifikasi gerbang cepat (target < 2 detik)"*, *"target pengiriman notifikasi real-time"*, *"mekanisme deteksi anti-spoofing"*, dan fokus pada **alur fungsional nyata**.
 
-1. **Verifikasi Wajah Super Cepat `< 2 Detik` (Target LAN `300–650 ms`):**
-   - Didukung *native binary* **Laravel for Rust + ONNX Runtime + PostgreSQL `pgvector`**.
-   - 1 unit server Mini PC Intel N100 (RAM 16GB, SSD 512GB) sanggup melayani hingga **2.500 siswa** tanpa antrean gerbang pagi.
-2. **Validasi Akademik Berlapis & Anti-Bolos Jam Tengah:**
-   - Sinkronisasi otomatis: **Absen Gerbang Masuk → Absen per Jam Pelajaran (JP) → Gate Pass Izin Keluar → Absen Pulang**.
-   - Siswa yang terdata masuk gerbang tetapi absen di kelas tanpa *Gate Pass* otomatis ditandai **`BOLOS_JP`**, poin pelanggaran BK langsung bertambah, dan **PDF Surat Peringatan / Panggilan Orang Tua** tercetak dalam 1 klik.
-3. **Zero-App Parent Engagement (WA + Magic Link):**
-   - Orang tua tidak perlu menginstal aplikasi atau mengingat kata sandi.
-   - Pesan WhatsApp otomatis terkirim saat anak *scan* gerbang disertai **Magic Link** unik untuk melihat foto *timestamp* kehadiran serta mengajukan izin/sakit dengan melampirkan foto surat dokter.
-4. **Aset Milik Sekolah, Data Aman & Tetap Jalan Saat Offline:**
-   - Model **Single-Tenant On-Premise** (beli putus, tanpa iuran bulanan per siswa yang membebani sekolah).
-   - Data biometrik & presensi 100% tersimpan di server sekolah (bukan cloud publik multi-tenant), dilengkapi *auto-backup* malam hari ke Google Drive sekolah.
-   - **Offline-First Kiosk (`IndexedDB`):** Jika internet/Wi-Fi sekolah mati, Kiosk tetap mencatat presensi dan otomatis menyinkronkan saat koneksi kembali normal.
-5. **Dapodik & e-Rapor Ready — Setup `< 30 Menit`:**
-   - Instalasi standar berbasis Docker (< 30 menit) + *Setup Wizard* white-label (logo, NPSN, kop PDF, QR TTE Kepala Sekolah).
-   - Impor massal data siswa/guru/rombel dari **Excel Dapodik**, *Batch Face Enrollment* dari folder pas foto rapor (`< 150 ms/foto`), fitur *Batch Promote* kenaikan kelas, serta ekspor Excel rekap Sakit/Izin/Alpha semester siap salin ke **e-Rapor Kemendikbud**.
-6. **Siap Realita Operasional Sekolah Indonesia (8 Role):**
-   - Mendukung **Kalender & Shift Jam Dinamis** (Senin upacara, Jumat pulang cepat, libur nasional, jadwal Ramadan), **Penugasan Guru Pengganti (*Inval*)**, **Jurnal Mengajar Ringkas** (2–3 baris bukti kinerja/sertifikasi), serta **Dynamic QR Kartu Pelajar** (TOTP berubah tiap 10 detik, anti-*screenshot*) & geofencing anti-*Mock Location*.
+Fakta produk dan arsitektur kanonik yang wajib konsisten di seluruh materi:
 
----
-
-### 1.3 Struktur Mode Layanan Resmi (Single Source of Truth — Service Model)
-
-Merujuk pada `07_BUSINESS_MODEL_CANVAS.md` v2.0 & `LANDING_PAGE_BRIEF.md`, TATAP dipasarkan sebagai **layanan terkelola (Managed Service — bukan jual putus project/source code)** dalam 3 mode deployment dengan basis data terisolasi per sekolah:
-
-| Mode Layanan | Domain & Server | White-Label & Cakupan | Segmen Ideal |
-| :--- | :--- | :--- | :--- |
-| **1. SaaS Siap Pakai** | `app.tatapabsen.id` (server terkelola TATAP) | Branding standar TATAP (tanpa white-label); SSL, backup harian, update Dapodik/e-Rapor, & monitoring WA Gateway otomatis. | Sekolah yang ingin langsung aktif cepat dengan efisiensi biaya maksimal tanpa beli server. |
-| **2. Dedicated White-Label** *(Paling Populer)* | `[namasekolah].tatapabsen.id` (server terkelola TATAP, instance terisolasi) | **White-label penuh** (logo sekolah, nama sekolah, warna aksen, kop PDF resmi); terima beres tanpa urus server/Docker. | SMP/SMA/SMK Swasta, SIT, & sekolah unggulan yang menjaga citra institusi. |
-| **3. Managed On-Premise** | Domain & Mini PC/server milik sekolah | **White-label penuh**, 100% data fisik di gedung sekolah, kecepatan LAN penuh & tahan internet mati; tetap di bawah kontrak layanan pemeliharaan & lisensi aktif. | Sekolah Negeri / Yayasan besar (> 1.000 siswa) dengan kebijakan penyimpanan data lokal. |
-| **4. Enterprise Custom Add-on** *(Terpisah)* | Mengikuti mode inti sekolah/yayasan | Integrasi khusus yayasan (mis. sistem pembayaran SPP) hanya dikerjakan setelah layanan presensi inti berjalan stabil. | Yayasan Multi-Sekolah dengan kebutuhan khusus. |
-
-> **Pedoman Komunikasi Harga (Landing Page, Sosmed & Sales):**
-> - Di **landing page (`tatapabsen.id`) dan media sosial**, **jangan mencantumkan angka harga nominal kaku**. Arahkan calon prospek ke **AI Needs Advisor (Chat AI) → CTA WhatsApp** agar menerima rekomendasi mode layanan yang pas dan ringkasan kualifikasi otomatis dikirim ke tim Sales.
-> - Penawaran biaya layanan (biaya aktivasi/onboarding + paket layanan semesteran/tahunan) diberikan oleh Sales Specialist setelah kualifikasi kapasitas siswa, jumlah titik gerbang, dan pilihan mode server selesai.
-> - *Catatan Staging:* Sebelum domain `tatapabsen.id` aktif, demo langsung disajikan melalui **Daytona default preview URL**.
+1. **Model Layanan Terkelola (Managed Service — 3 Mode Deployment, 1 Engine Single-Tenant):**
+   - TATAP **tidak menjual putus source code atau menyerahkan proyek lepas**; sekolah berlangganan layanan operasional ujung ke ujung yang dikelola penuh tim TATAP dengan **isolasi basis data per sekolah**:
+     - **SaaS Siap Pakai (`app.tatapabsen.id`):** Berjalan di server terkelola TATAP tanpa white-label; aktivasi tercepat & biaya layanan paling efisien.
+     - **Dedicated White-Label (`[namasekolah].tatapabsen.id`):** Subdomain, logo, warna aksen, dan kop PDF resmi sekolah di server terkelola TATAP.
+     - **Managed On-Premise (Server & Domain Sekolah):** Berjalan di Mini PC/server lokal di gedung sekolah untuk kecepatan LAN penuh & penyimpanan data fisik di sekolah, tetap di bawah kontrak layanan aktif & lisensi offline **Ed25519** terkelola (*grace period* 14 hari mode *read-only*, tanpa *hard-brick*).
+   - *Catatan Staging:* Selama domain produksi `tatapabsen.id` belum aktif, lingkungan demo berjalan di Daytona preview URL.
+2. **Arsitektur & Stack Teknis Kanonik (`08` v1.3):**
+   - **Laravel 12 + Rust Biometric Service (Axum + ONNX Runtime: YuNet + SFace 128-d + MiniFASNet v2, exact scan `pgvector` tanpa HNSW) + React 19 / Inertia 2 + PostgreSQL 16 (`pgvector`) + Valkey 8**, didistribusikan dalam satu paket **Docker Compose**.
+   - **DILARANG** menyebut istilah lama (*"Laravel for Rust"*, *"single binary"*, *"512-d"*, *"HNSW"*, *"Redis"*, *"SCRFD"*, *"MobileFaceNet"*).
+3. **Verifikasi Gerbang Cepat & Offline Jujur (`ADR-006`):**
+   - Dirancang untuk verifikasi wajah cepat di gerbang (**target < 2 detik**, dirancang untuk kapasitas hingga 2.500 siswa pada perangkat acuan Mini PC N100) dengan mekanisme deteksi *anti-spoofing* dan *fallback* **Dynamic QR Code TOTP** (berubah tiap 10 detik, anti-*screenshot*).
+   - **Offline Kiosk Jujur (`ADR-006`):** **TIDAK ada face matching offline.** Saat jaringan putus, Kiosk menyimpan **antrean *provisional* terenkripsi di `IndexedDB` (maks. 500 event / 24 jam)** tanpa menampilkan nama/kelas di layar publik, lalu disinkronkan dan direview oleh petugas setelah koneksi pulih.
+4. **Validasi 4 Lapis Kehadiran & 10 Peran Kanonik (Multi-Role):**
+   - Alur: **Gerbang Masuk → Sesi Jam Pelajaran (JP) → Gate Pass Piket → Gerbang Pulang**.
+   - Otomatis menandai **`BOLOS_JP`** bila siswa tercatat masuk gerbang namun tidak hadir di kelas tanpa Gate Pass/izin sah; terhubung ke *ledger* poin pelanggaran BK dan generator PDF **SP 1–3 dengan kode verifikasi internal**.
+   - Mendukung **10 Peran Kanonik** (satu staf dapat memegang multi-role): `super_admin` (dukungan *time-limited* vendor), `operator_tu`, `kepala_sekolah`, `wali_kelas`, `guru_mapel`, `guru_piket`, `guru_bk`, `satpam`, `siswa`, dan `orang_tua`.
+5. **QR Verifikasi Internal Dokumen (Bukan TTE Legal):**
+   - Persetujuan surat tugas/dispensasi oleh Kepala Sekolah dan penerbitan SP 1–3 oleh Guru BK menghasilkan PDF dengan **QR Verifikasi Internal Dokumen** (dapat dicek di halaman verifikasi sekolah) disertai keterangan tegas **bukan TTE legal / PSrE**.
+6. **Zero-App WA Magic Link, Kepatuhan UU PDP & Keamanan Data:**
+   - Notifikasi WhatsApp transaksional (target pengiriman *real-time* melalui gateway self-host **WAHA** default, dengan **fallback resmi Meta Cloud API**) + **Magic Link 24 jam** sekali pakai terisolasi per anak untuk cek bukti hadir, ajukan izin/sakit, dan kelola consent tanpa instal aplikasi.
+   - **Kepatuhan WA:** WAHA digunakan khusus pesan transaksional sekolah (**nol blast marketing**); risiko ToS gateway unofficial dijelaskan transparan kepada sekolah dengan opsi fallback Meta Cloud API resmi.
+   - **Privasi UU PDP (`PRIV-01/02`):** Wajib **consent biometrik tertulis** sebelum enrollment; pencabutan consent langsung menghapus embedding & sampel serta menghentikan notifikasi WA; **retensi foto capture otomatis 30 hari**; **audit log append-only** untuk seluruh koreksi presensi & aksi sensitif; serta **backup harian terenkripsi (`age`)**.
+7. **Sahabat Operator TU & Guru (Companion System Dapodik & e-Rapor):**
+   - Impor Excel/CSV Dapodik (*Single Source of Truth*), Data Master Workspace (pencarian, *saved views*, *data health*, review kandidat duplikat manual), *Batch Promote* kenaikan kelas, Kalender Akademik & Shift Dinamis (Upacara/Jumat/Ramadan), **Guru Pengganti (*Inval*)**, **Jurnal Mengajar Ringkas**, dan ekspor rekap Sakit/Izin/Alpha format **e-Rapor Kemendikbud**.
+   - Mendukung **PWA installable** untuk staf & siswa (tanpa perlu app store / aplikasi mobile native).
 
 ---
 
-### 1.4 Scope Guardrails Wajib (`09_SCOPE_BOUNDARY_AND_MODULE_MATRIX.md`)
+### 1.3 Struktur Layanan & Kebijakan Komunikasi Harga (BMC v2.0)
 
-Seluruh tim Marketing (Brand Design Kit, copy konten media sosial, skrip iklan, hingga Sales Pitch) **wajib menjaga disiplin batas lingkup** berikut:
+Merujuk pada `07_BUSINESS_MODEL_CANVAS.md` (v2.0), TATAP menerapkan struktur layanan terkelola berikut **tanpa memajang tabel harga nominal kaku di kanal publik**:
 
-- **Positioning Wajib:** TATAP adalah **Sistem Pendamping (*Companion System*)** bagi **Dapodik** dan **e-Rapor Kemendikbud** yang berfokus tajam pada **Keamanan Gerbang, Kehadiran Berlapis, Jurnal Mengajar Ringkas, dan Kedisiplinan BK**—**bukan** aplikasi SIAKAD/LMS *all-in-one*.
-- **Single Source of Truth:** Tekankan bahwa Operator TU tidak perlu input data master dari nol—cukup impor file Excel Dapodik/EMIS terbaru.
+| Komponen Layanan | Deskripsi Cakupan | Aturan Penyampaian (Publik vs Proposal) |
+| :--- | :--- | :--- |
+| **1. Biaya Aktivasi & Onboarding Layanan** *(One-Time Setup)* | Provisioning instance SaaS / subdomain White-Label atau instalasi Docker Managed On-Premise, Setup Wizard 6 langkah, pendampingan impor Excel Dapodik, bantuan enrollment wajah awal (pasca consent UU PDP), & pelatihan **10 Peran**. | **Publik/Deck:** Dijelaskan secara struktur tanpa angka nominal.<br>**Proposal:** Diisi Sales pada slot estimasi terstruktur sesuai mode deployment & kesiapan data sekolah. |
+| **2. Langganan Layanan Terkelola** *(Recurring — Semesteran / Tahunan)* | Berjenjang sesuai kapasitas siswa dan pilihan mode (**SaaS `app.tatapabsen.id`** · **Dedicated White-Label `[namasekolah].tatapabsen.id`** · **Managed On-Premise**). Mencakup pemeliharaan engine, pembaruan format Dapodik/e-Rapor, backup harian terenkripsi, monitoring SLA, Dedicated WA Support Group, & operasional WA Gateway. | **Publik/Deck:** Arahkan prospek ke **AI Needs Advisor di `tatapabsen.id` → WhatsApp**.<br>**Proposal:** Diisi Sales pada slot estimasi terstruktur (opsi periode Semesteran / Tahunan & paket Yayasan Multi-Sekolah). |
+| **3. Opsional Pengadaan Hardware Kiosk** *(Pass-Through)* | Opsional hanya jika sekolah membutuhkan bantuan pengadaan perangkat (Mini PC acuan Intel N100 16GB RAM NVMe SSD 512GB Ubuntu 24.04 LTS, Tablet Kiosk Android 10+ 4GB RAM, Stand, Webcam, aksesoris LAN). | **Publik/Deck:** Disebutkan sebagai opsi fleksibel (*pass-through*).<br>**Proposal Track B (BOS/SIPLah):** Dipisahkan tegas dari pos Layanan Software untuk tertib administrasi RAB/ARKAS. |
+| **4. Opsional Enterprise Custom Add-on** *(Project Terpisah)* | Integrasi khusus tingkat yayasan (mis. integrasi pembayaran SPP atau sistem rapor internal yayasan) yang dikerjakan terpisah setelah layanan presensi inti berjalan stabil. | **Publik/Deck & Proposal:** Dicatat sebagai proyek terpisah dengan estimasi & jadwal tersendiri (eskalasi ke Product Owner). |
+
+> **Larangan Keras Kebijakan Harga:**  
+> - **DILARANG** mencantumkan nominal harga tetap di One-Pager, WA Sales Card, Pitch Deck publik, media sosial, maupun landing page.  
+> - **DILARANG** menggunakan istilah lama *"Beli Putus"*, *"Perpetual License"*, *"AMC"*, atau *"tanpa biaya langganan"*.
+
+---
+
+### 1.4 Scope Guardrails Wajib (`09_SCOPE_BOUNDARY_AND_MODULE_MATRIX.md` v1.1)
 
 | Status | Modul / Topik | Aturan Komunikasi Marketing & Sales |
 | :--- | :--- | :--- |
-| **IN-SCOPE** *(Wajib Ditonjolkan)* | Rombel & Tahun Ajaran (*Batch Promote*), Mapel & Roster JP, Kalender & Shift Dinamis (Upacara/Jumat/Ramadan), Guru Pengganti (*Inval*), Jurnal Mengajar Ringkas (2–3 baris), Poin Tata Tertib & BK + Generator SP PDF, Ekspor Rekap Kehadiran Siap e-Rapor. | Boleh ditampilkan penuh di Visual Deck, Konten Sosmed, dan Live Demo sebagai pembeda utama dari mesin *fingerprint* biasa. |
-| **OUT-OF-SCOPE — DITOLAK** | **Manajemen Nilai, Ujian/CBT & Tugas (LMS/Rapor).** | **DILARANG** diklaim atau dijanjikan sebagai fitur TATAP. Jelaskan secara positif: *"TATAP sengaja tidak menduplikasi e-Rapor Kemendikbud atau Google Classroom/Moodle agar guru tidak menolak karena kerja input ganda."* |
-| **OUT-OF-SCOPE — CUSTOM ADD-ON** | **Manajemen SPP / Keuangan Sekolah.** | **DILARANG** dipromosikan sebagai fitur bawaan v1.0. Jika prospek/yayasan meminta saat DM, komentar, atau demo, catat sebagai **Enterprise Custom Add-on** (penawaran biaya & jadwal terpisah setelah sistem absensi inti *live*), lalu teruskan catatannya ke **Product Owner**. |
-| **OUT-OF-SCOPE — DITOLAK** | **Perpustakaan & Inventaris Aset Sekolah.** | **DILARANG** dijanjikan; di luar proposisi nilai *Smart School Gate*. |
+| **IN-SCOPE v1.0.0-GA** | Data Master Workspace, Rombel & Tahun Ajaran (*Batch Promote*), Mapel & Roster, Kalender & Shift Dinamis, Guru Inval, Jurnal Mengajar Ringkas, Poin BK + SP 1–3 (kode verifikasi internal), Ekspor e-Rapor, Kiosk Face + Dynamic QR 10 dtk, Gate Pass, Approval Dokumen (QR verifikasi internal, bukan TTE legal), WA (WAHA + fallback Cloud API) + Magic Link, Koreksi Ber-audit, Consent UU PDP & Retensi 30 hari, Audit Log, Device Pairing, Lisensi Ed25519 & Backup terenkripsi, PWA staf/siswa. | Boleh ditampilkan penuh di Pitch Deck, Proposal, Konten Sosmed, dan Demo sebagai nilai inti layanan. |
+| **POST-GA (DIKELUARKAN DARI v1.0)** | **GPS Self-Attendance (`F-25`/`S2`).** | **DILARANG** dipromosikan atau dijanjikan sebagai fitur paket v1.0.0-GA. |
+| **OUT-OF-SCOPE — DITOLAK** | **Manajemen Nilai/Ujian (CBT)/LMS**, **Perpustakaan & Inventaris**, **TTE Legal (PSrE/BSrE)**, **Face Matching Offline**, **Penggabungan Akun Otomatis**, **Aplikasi Mobile Native (App Store/Play Store)**, **Blast Marketing WAHA**, & **Multi-Sekolah dalam 1 Instalasi/DB**. | **DILARANG KERAS** diklaim atau dijanjikan. Tekankan alasan positif: menjaga fokus, legalitas UU PDP, dan mencegah penolakan guru akibat input ganda. |
+| **OUT-OF-SCOPE — CUSTOM ADD-ON** | **Manajemen SPP / Keuangan Sekolah.** | **DILARANG** diklaim sebagai fitur bawaan v1.0. Jika Yayasan meminta saat DM/demo, catat dengan tag `[FLAG: CUSTOM-ADDON-SPP]` sebagai **Enterprise Custom Add-on** terpisah pasca Go-Live dan teruskan ke **Product Owner**. |
 
 ---
 
 ## 2. Standar CTA & SLA Lead Handoff (Sosmed → Sales)
 
-### 2.1 Standar CTA & Penandaan Sumber (Attribution)
+### 2.1 Standar CTA & Funnel Konversi (AI Needs Advisor → WhatsApp)
 
-Setiap konten organik maupun berbayar yang diproduksi Social Media Specialist diarahkan ke satu pintu konversi utama (**WhatsApp Business resmi TATAP** atau **Form Kualifikasi Singkat** yang otomatis meneruskan ke WA) dengan **Keyword Trigger** agar tim Sales langsung mengetahui konteks minat prospek:
+Seluruh konten media sosial mengarahkan prospek ke **AI Needs Advisor di `tatapabsen.id`** (untuk mendapat rekomendasi mode layanan SaaS / Dedicated White-Label / Managed On-Premise secara otomatis) yang langsung tersambung ke **WhatsApp Business resmi TATAP** dengan *Keyword Trigger*:
 
 | Pilar Konten Sosmed | Rekomendasi CTA | Keyword Trigger WA |
 | :--- | :--- | :--- |
-| **Demo Kecepatan `< 2 Detik` / Kiosk Gerbang** | *"Mau uji coba langsung di ruang Kepala Sekolah? Klik link WA ketik `DEMO TATAP`."* | `DEMO TATAP` |
-| **Edukasi Anti-Bolos JP / Poin BK / WA Ortu** | *"Unduh perbandingan TATAP vs Fingerprint + jadwal demo 15 menit."* | `BROSUR TATAP` |
-| **Edukasi Pengadaan BOS / SIPLah / Operator Dapodik** | *"Minta draft spesifikasi RAB & panduan pengadaan lewat SIPLah/Dana BOS."* | `SIPLAH BOS` |
-| **Konten Yayasan Multi-Sekolah / Sekolah Unggulan** | *"Konsultasi paket Turnkey & bundling lintas jenjang untuk Yayasan."* | `YAYASAN TATAP` |
+| **Demo Alur Gerbang Cepat & Kiosk** | *"Cek mode layanan yang pas di `tatapabsen.id` (AI Needs Advisor) atau klik WA ketik `DEMO TATAP`."* | `DEMO TATAP` |
+| **Edukasi Anti-Bolos JP / Poin BK / WA Ortu** | *"Dapatkan One-Pager TATAP & jadwalkan Live Demo 15 menit via `tatapabsen.id` / WA."* | `BROSUR TATAP` |
+| **Edukasi Pengadaan BOS / SIPLah / Operator Dapodik** | *"Minta draf spesifikasi teknis & panduan layanan jalur BOS/SIPLah via WA."* | `SIPLAH BOS` |
+| **Konten Yayasan Multi-Sekolah / White-Label** | *"Konsultasi Dedicated White-Label (`[namasekolah].tatapabsen.id`) & Enterprise SLA Yayasan."* | `YAYASAN TATAP` |
 
 ---
 
 ### 2.2 Data Minimum Kualifikasi Prospek (Mandatory Handoff Payload)
 
-Sebelum Social Media Specialist menyerahkan prospek dari DM/Komentar/Form/WA Sosmed ke Sales Specialist (atau saat Sales melengkapi kualifikasi awal), **6 data minimum wajib** berikut harus terkumpul:
+Sebelum Social Media Specialist menyerahkan prospek dari DM/Komentar/Form/AI Needs Advisor ke Sales Specialist, **6 data minimum wajib** (+ preferensi mode layanan) berikut harus terkumpul:
 
 | No | Field Wajib | Format / Pilihan Standar | Fungsi bagi Sales |
 | :--- | :--- | :--- | :--- |
 | **1** | **Nama Sekolah / Yayasan** | Teks lengkap (mis. *SMPIT Al-Falah Bekasi* / *SMAN 2 Sleman*) | Validasi profil sekolah, NPSN, & cek duplikasi pipeline. |
-| **2** | **Jenjang Pendidikan** | `SD` / `SMP` / `SMA` / `SMK` / `SIT` / `Yayasan Multi-Jenjang` | Menyesuaikan skenario demo (mis. urgensi anti-bolos JP tinggi di SMP/SMA/SMK). |
-| **3** | **Estimasi Jumlah Siswa** | `< 300` / `300–700` / `700–1.500` / `> 1.500` | Menentukan tier harga Perpetual/Turnkey & rekomendasi jumlah Kiosk (1 vs 2+ gerbang). |
-| **4** | **Kota / Kabupaten** | Nama Kota/Kabupaten & Provinsi | Menentukan skema **Live Demo On-Site (Demo Kit Portabel)** vs **Live Demo Online (Kamera Real-Time)** serta peluang klaster MKKS. |
-| **5** | **Nama & Jabatan PIC** | Nama + Nomor WA + Jabatan (`Kepsek` / `Ketua Yayasan` / `Waka Kesiswaan` / `Waka Sarpras` / `Bendahara BOS` / `Operator TU` / `Guru BK` / `Lainnya`) | Penentuan tingkat otoritas keputusan (*Decision Maker* vs *Influencer*) & prioritas lead. |
-| **6** | **Jalur Anggaran / Pengadaan** | `Mandiri Swasta / Yayasan` / `Dana BOS / SIPLah / Komite Negeri` / `Belum Tahu` | Menentukan template proposal (Track A vs Track B) & timeline *closing*. |
+| **2** | **Jenjang Pendidikan** | `SD` / `SMP` / `SMA` / `SMK` / `SIT` / `Yayasan Multi-Jenjang` | Menyesuaikan skenario demo (urgensi anti-bolos JP di SMP/SMA/SMK). |
+| **3** | **Estimasi Jumlah Siswa** | `< 300` / `300–700` / `700–1.500` / `> 1.500` | Menentukan tier kapasitas layanan, mode deployment optimal, & jumlah titik Kiosk. |
+| **4** | **Kota / Kabupaten** | Nama Kota/Kabupaten & Provinsi | Menentukan skema **Live Demo On-Site** vs **Live Demo Online** & pemetaan MKKS. |
+| **5** | **Nama & Jabatan PIC** | Nama + No. WA + Jabatan (`Kepsek` / `Ketua Yayasan` / `Waka Kesiswaan` / `Waka Sarpras` / `Bendahara BOS` / `Operator TU` / `Guru BK`) | Menentukan otoritas keputusan (*Decision Maker* vs *Influencer*) & tier prioritas. |
+| **6** | **Jalur Anggaran & Mode Layanan** | Anggaran: `Swasta/Yayasan` vs `BOS/SIPLah/Komite Negeri` · Mode: `SaaS` / `Dedicated White-Label` / `Managed On-Premise` / `Belum Tahu` | Menentukan template proposal (Track A vs Track B) & komposisi estimasi layanan. |
 
 **Field Tambahan (Opsional tapi Dianjurkan):**
-- **Sumber Kanal & Konten Pemicu:** (mis. *Reels Demo < 2 Detik*, *TikTok Operator Dapodik*, *Grup FB/WA MKKS*).
-- **Catatan Kebutuhan Khusus / Scope Flag:** (mis. *"Tanya apakah bisa sekalian tagihan SPP"* → beri tag `[FLAG: CUSTOM-ADDON-SPP]` agar Sales langsung memakai guardrail & melaporkan ke Product Owner).
+- **Sumber Kanal & Konten Pemicu:** (mis. *AI Needs Advisor `tatapabsen.id`*, *Reels Gerbang*, *Grup Operator Dapodik*).
+- **Catatan Kebutuhan Khusus / Scope Flag:** (mis. `[FLAG: CUSTOM-ADDON-SPP]` atau `[FLAG: PERLU-HARDWARE-KIOSK]`).
 
 #### Format Standar Tiket Handoff (Sosmed → Sales)
 ```text
 [LEAD HANDOFF — TATAP]
 Prioritas  : HOT / WARM / NURTURE
-Sumber     : [Instagram DM / TikTok / Form / WA Keyword]
+Sumber     : [AI Needs Advisor / IG DM / TikTok / Form / WA Keyword]
 Sekolah    : [Nama Sekolah / Yayasan] ([Jenjang])
 Lokasi     : [Kota/Kabupaten]
 Jml Siswa  : [Estimasi]
 PIC        : [Nama] — [Jabatan] ([No. WA])
 Anggaran   : [Swasta/Yayasan | BOS/SIPLah | Belum Tahu]
+Mode Minat : [SaaS | Dedicated White-Label | Managed On-Premise | Konsultasi]
 Catatan    : [Pain point utama / Scope Flag jika ada]
 ```
 
@@ -140,78 +144,84 @@ Catatan    : [Pain point utama / Scope Flag jika ada]
 
 ### 2.3 Klasifikasi Prioritas Lead & SLA Respons Tim
 
-Jam operasional standar SLA: **Senin–Jumat, 08:00–17:00 WIB** & **Sabtu, 08:00–13:00 WIB**. Lead yang masuk di luar jam operasional dihitung mulai pukul **08:00 WIB** hari kerja berikutnya.
+Jam operasional standar SLA: **Senin–Jumat, 08:00–17:00 WIB** & **Sabtu, 08:00–13:00 WIB**. Lead di luar jam operasional dihitung mulai pukul **08:00 WIB** hari kerja berikutnya.
 
 | Tier Lead | Kriteria Kualifikasi | SLA Handoff (Sosmed → Sales) | SLA Respons Pertama Sales | Target Aksi & Cadence Follow-Up |
 | :--- | :--- | :--- | :--- | :--- |
-| **HOT (P1)** | • **Decision Maker langsung** (Kepsek, Ketua Yayasan, Waka Kesiswaan/Sarpras, Bendahara BOS) **DAN** meminta jadwal demo / proposal harga / jalur SIPLah.<br>• Yayasan Multi-Sekolah atau sekolah dengan **≥ 300 siswa** yang siap implementasi dalam ≤ 60 hari. | **≤ 15 menit** (langsung push ke WA/kanal Sales) | **≤ 30 menit** (jam kerja) | Kunci jadwal **Live Demo 15 Menit** dalam ≤ 48 jam; kirim *One-Pager* sebagai pengantar. Follow-up: **H+1, H+3, H+7**. |
-| **WARM (P2)** | • **Influencer internal** (Operator TU, Guru BK, Guru Mapel, Tim IT) yang aktif bertanya teknis/harga/brosur untuk diajukan ke pimpinan.<br>• Decision Maker yang masih membandingkan dengan fingerprint/SaaS lain atau berencana beli 2–4 bulan lagi. | **≤ 1 jam** (jam kerja) | **≤ 2 jam** (jam kerja) | Kirim *One-Pager Perbandingan* + Video Demo < 2 detik; bantu PIC menjadwalkan **Live Demo 15 Menit** bersama Kepala Sekolah/Waka. Follow-up: **H+2, H+5, H+10**. |
-| **NURTURE (P3)** | • Pertanyaan generik tanpa identitas sekolah/PIC lengkap (*"berapa harganya?"*, *"keren"*).<br>• Sekolah Negeri yang baru masuk siklus anggaran ARKAS/RKAS semester depan.<br>• Bukan pengambil keputusan/bukan staf sekolah (orang tua/siswa/umum). | Rekap *batch* harian pukul **16:30 WIB** *(Sosmed lakukan balasan kualifikasi awal terlebih dahulu)* | **≤ 1 hari kerja (24 jam)** *(khusus yang telah memiliki kontak PIC sekolah valid)* | Masukkan ke daftar *Nurture* (undangan demo grup MKKS/Operator, studi kasus sekolah, & *re-engagement* **30–45 hari** sebelum jendela pencairan Dana BOS/tahun ajaran baru). |
+| **HOT (P1)** | • **Decision Maker langsung** (Kepsek, Ketua Yayasan, Waka Kesiswaan/Sarpras, Bendahara BOS) **DAN** meminta jadwal demo / estimasi layanan / jalur SIPLah.<br>• Yayasan Multi-Sekolah atau sekolah ≥ 300 siswa yang siap evaluasi implementasi ≤ 60 hari. | **≤ 15 menit** (langsung push ke WA/kanal Sales) | **≤ 30 menit** (jam kerja) | Kunci jadwal **Live Demo 15 Menit** dalam ≤ 48 jam; kirim *One-Pager* sebagai pengantar. Follow-up: **H+1, H+3, H+7**. |
+| **WARM (P2)** | • **Influencer internal** (Operator TU, Guru BK, Guru Mapel, Tim IT) yang aktif bertanya alur/estimasi/spek untuk diajukan ke pimpinan.<br>• Decision Maker yang masih membandingkan mode layanan atau merencanakan adopsi 2–4 bulan lagi. | **≤ 1 jam** (jam kerja) | **≤ 2 jam** (jam kerja) | Kirim *One-Pager Perbandingan* + arahkan simulasi rekomendasi mode layanan; bantu PIC menjadwalkan **Live Demo 15 Menit** bersama Kepala Sekolah/Waka. Follow-up: **H+2, H+5, H+10**. |
+| **NURTURE (P3)** | • Pertanyaan generik tanpa identitas sekolah/PIC lengkap (*"berapa harganya?"*, *"info dong"*).<br>• Sekolah Negeri menunggu siklus RKAS/ARKAS semester depan.<br>• Bukan staf/pengambil keputusan sekolah. | Rekap *batch* harian pukul **16:30 WIB** *(Sosmed arahkan ke AI Needs Advisor `tatapabsen.id` / kualifikasi awal dulu)* | **≤ 1 hari kerja (24 jam)** *(jika kontak PIC sekolah valid)* | Masuk daftar *Nurture* (undangan demo kolektif MKKS/Operator & *re-engagement* **30–45 hari** sebelum jendela anggaran semester/tahun ajaran baru). |
 
 ---
 
 ### 2.4 Draf Skrip Pesan Pembuka WhatsApp Business (Konversi → Live Demo 15 Menit)
 
-#### Skrip A — Hot Lead Swasta / Sekolah Islam Terpadu / Yayasan
-*(Gunakan untuk Kepala Sekolah, Waka Kesiswaan, atau Ketua Yayasan)*
+> **Aturan Skrip:** Jangan sebut nominal harga kaku atau klaim benchmark lulus uji (`FAR`, `ms` teruji) di pesan pembuka. Fokus pada **3 Mode Layanan Terkelola**, **alur fungsional nyata**, dan **undangan Live Demo 15 Menit**.
 
-> Assalamu'alaikum / Selamat pagi/siang Bapak/Ibu **[Nama PIC]**, terima kasih telah menghubungi **TATAP** melalui **[Kanal Sosmed]**. Saya **[Nama Sales]** dari tim solusi sekolah TATAP.
+#### Skrip A — Hot Lead Swasta / Sekolah Islam Terpadu / Yayasan
+*(Untuk Kepala Sekolah, Waka Kesiswaan, atau Ketua Yayasan)*
+
+> Assalamu'alaikum / Selamat pagi/siang Bapak/Ibu **[Nama PIC]**, terima kasih telah menghubungi **TATAP** melalui **[Kanal Sosmed / AI Needs Advisor `tatapabsen.id`]**. Saya **[Nama Sales]** dari tim layanan sekolah TATAP.
 >
-> Untuk **[Nama Sekolah/Yayasan]** (estimasi **[Jumlah Siswa]** siswa), TATAP dirancang khusus agar gerbang pagi bebas antrean dengan **scan wajah < 2 detik**, otomatis mendeteksi siswa **bolos jam tengah (antar-JP)** lengkap dengan poin BK, serta langsung mengirim **foto bukti kehadiran ke WhatsApp orang tua tanpa instal aplikasi**. Karena sistem dipasang di server lokal sekolah (**beli putus / aset sekolah**), data 100% milik sekolah dan tetap berjalan meski internet mati.
+> Untuk **[Nama Sekolah/Yayasan]** (estimasi **[Jumlah Siswa]** siswa), TATAP hadir sebagai **layanan presensi terkelola ujung ke ujung** — jadi sekolah tinggal terima beres tanpa perlu repot mengurus tim IT server sendiri. Tersedia mode **Dedicated White-Label (`[namasekolah].tatapabsen.id`)** lengkap dengan logo & kop resmi sekolah, **SaaS siap pakai**, hingga **Managed On-Premise** di server lokal sekolah.
 >
-> Agar Bapak/Ibu bisa melihat kecepatannya secara nyata, bolehkah kami jadwalkan **Live Demo singkat 15 menit** langsung di ruang Bapak/Ibu menggunakan **Demo Kit Portabel** kami *(atau via Zoom Live Camera jika luar kota)*?
+> Sistem dirancang untuk verifikasi wajah cepat di gerbang (target `< 2 detik`), mendeteksi otomatis siswa **bolos jam tengah (`BOLOS_JP`)** lengkap dengan poin BK, serta mengirim notifikasi WhatsApp & **Magic Link** ke orang tua tanpa perlu instal aplikasi — semuanya dirancang patuh **consent tertulis UU PDP**.
 >
-> Kira-kira di **[Hari/Opsi 1, mis. Rabu pukul 09.30]** atau **[Hari/Opsi 2, mis. Kamis pukul 13.00]** mana yang paling nyaman untuk Bapak/Ibu?
+> Agar Bapak/Ibu dapat melihat langsung alur gerbang, dashboard eksekutif, hingga notifikasi WA-nya, bolehkah kami jadwalkan **Live Demo singkat 15 menit** *(on-site dengan Demo Kit atau via Zoom)*?
+>
+> Kira-kira di **[Opsi Hari 1, mis. Rabu pukul 09.30]** atau **[Opsi Hari 2, mis. Kamis pukul 13.00]** mana yang paling nyaman untuk Bapak/Ibu?
 
 ---
 
 #### Skrip B — Lead Jalur Sekolah Negeri (Dana BOS / SIPLah / Operator / MKKS)
-*(Gunakan untuk Kepsek Negeri, Bendahara BOS, Waka Sarpras, atau Operator Dapodik)*
+*(Untuk Kepsek Negeri, Bendahara BOS, Waka Sarpras, atau Operator Dapodik)*
 
-> Selamat pagi/siang Bapak/Ibu **[Nama PIC]** dari **[Nama Sekolah]**. Terima kasih atas ketertarikannya pada **TATAP**. Saya **[Nama Sales]** dari tim TATAP.
+> Selamat pagi/siang Bapak/Ibu **[Nama PIC]** dari **[Nama Sekolah]**. Terima kasih telah menghubungi **TATAP**. Saya **[Nama Sales]** dari tim solusi sekolah TATAP.
 >
-> Sebagai informasi awal, TATAP diposisikan sebagai **sistem pendamping resmi bagi Dapodik dan e-Rapor Kemendikbud**—jadi Operator TU cukup impor Excel Dapodik tanpa input ulang, dan rekap Sakit/Izin/Alpha akhir semester langsung siap salin ke e-Rapor. Sistemnya **beli putus (Perpetual License)** sehingga tidak membebani sekolah dengan iuran bulanan per siswa, dan pengadaannya dapat difasilitasi melalui jalur **Dana BOS / SIPLah** maupun paket *Turnkey* terima beres (Mini PC + Kiosk Gerbang).
+> Sebagai informasi awal, TATAP diposisikan tegas sebagai **sistem pendamping (*companion system*) bagi Dapodik dan e-Rapor Kemendikbud** — jadi Operator TU cukup impor Excel Dapodik tanpa input ulang dari nol, dan rekap Sakit/Izin/Alpha akhir semester langsung siap diekspor ke format e-Rapor.
 >
-> Supaya Bapak/Ibu beserta tim (Kepala Sekolah / Waka Kesiswaan / Bendahara BOS) dapat langsung menguji akurasi scan `< 2 detik` dan fitur anti-bolos jam pelajaran, kami siap menyelenggarakan **Live Demo 15 menit** sekaligus menyiapkan draf **spesifikasi teknis RAB** sesuai jumlah siswa **[Nama Sekolah]**.
+> Layanan TATAP dikelola penuh secara profesional (pemeliharaan sistem, pembaruan format Dapodik/e-Rapor, backup harian terenkripsi, & dukungan grup WA) dengan skema **kontrak layanan semesteran/tahunan** — tersedia opsi **SaaS**, **Dedicated White-Label**, maupun **Managed On-Premise** di server lokal sekolah. Pengadaannya dapat disesuaikan melalui jalur **SIPLah / Rekanan BOS** dengan pemisahan rapi antara pos layanan software dan opsional pengadaan perangkat Kiosk.
 >
-> Apakah berkenan kami jadwalkan pada **[Opsi Hari 1]** atau **[Opsi Hari 2]**?
+> Apakah berkenan kami jadwalkan **Live Demo 15 menit** bersama Bapak/Ibu dan tim (Kepsek / Waka Kesiswaan / Bendahara BOS) sekaligus menyiapkan draf estimasi & spesifikasi teknis RAB untuk **[Nama Sekolah]**? Di **[Opsi Hari 1]** atau **[Opsi Hari 2]** mana yang paling memungkinkan?
 
 ---
 
 #### Skrip C — Warm Lead dari Komentar/DM "Minta Harga / Brosur" (Data Belum Lengkap)
-*(Gunakan untuk melengkapi 6 field kualifikasi sekaligus mendorong ke jadwal Demo)*
+*(Tanpa nominal harga kaku; kualifikasi 3 data inti + arahkan ke Demo 15 Menit)*
 
 > Halo Bapak/Ibu **[Nama PIC]**, terima kasih sudah menghubungi **TATAP**! Saya **[Nama Sales]** siap membantu.
 >
-> Sebagai gambaran singkat, TATAP menggunakan skema **sekali beli (Perpetual License)** mulai **Rp 7,5 jt – Rp 15 jt** (software) atau **Paket Turnkey Terima Beres** (termasuk Mini PC Server + Kiosk Stand siap pakai) di kisaran **Rp 15 jt – Rp 28 jt**, menyesuaikan jumlah siswa dan jumlah titik gerbang—jadi tanpa biaya langganan per-siswa setiap bulan. *(Terlampir 1-halaman perbandingan TATAP vs mesin fingerprint biasa).*
+> TATAP menggunakan model **Layanan Terkelola (*Managed Service*)** semesteran/tahunan dengan 3 pilihan mode (**SaaS `app.tatapabsen.id`**, **Dedicated White-Label `[namasekolah].tatapabsen.id`**, atau **Managed On-Premise** di server sekolah), sehingga estimasi biayanya menyesuaikan kapasitas siswa, mode server yang dipilih, dan jumlah titik gerbang (ditambah opsional pengadaan hardware bila sekolah belum memiliki perangkat Kiosk). *(Terlampir One-Pager ringkasan alur TATAP).*
 >
-> Agar saya bisa mengirimkan estimasi paket yang paling pas untuk sekolah Bapak/Ibu, boleh dibantu info singkat berikut?
+> Agar saya bisa menyiapkan estimasi layanan yang paling efisien untuk sekolah Bapak/Ibu *(atau Bapak/Ibu juga bisa mencoba simulasi cepat di AI Needs Advisor `tatapabsen.id`)*, boleh dibantu 3 info singkat ini?
 > 1. **Nama Sekolah & Kota/Kabupaten:**
-> 2. **Estimasi Jumlah Siswa:**
-> 3. **Rencana Jalur Pengadaan:** (Dana Yayasan/Swasta atau BOS/SIPLah)
+> 2. **Estimasi Jumlah Siswa & Jumlah Gerbang:**
+> 3. **Preferensi Jalur Pengadaan:** (Swasta/Yayasan atau BOS/SIPLah)
 >
-> Jika cocok, kami juga dengan senang hati mengadakan **Live Demo 15 menit** agar tim sekolah bisa langsung mencoba fitur scan wajah `< 2 detik` dan notifikasi WA ke orang tua.
+> Setelah itu, kami siap mengadakan **Live Demo 15 menit** agar tim sekolah bisa menguji langsung alurnya!
 
 ---
 
-#### Skrip D — Guardrail Response (Jika Prospek Menanyakan Fitur SPP atau LMS/Ujian)
-*(Wajib dipakai baik oleh Admin Sosmed maupun Sales untuk menjaga Scope Boundary)*
+#### Skrip D — Guardrail Response (Jika Prospek Menanyakan Fitur SPP, LMS/Ujian, TTE Legal, atau GPS)
+*(Menjaga disiplin Scope Boundary `09` v1.1 & kepatuhan QA `08` v1.3)*
 
 > Terima kasih pertanyaannya, Bapak/Ibu **[Nama PIC]**.
 >
-> Untuk versi utama TATAP saat ini, kami memang memfokuskan sistem secara tajam pada **Gerbang Pintar (`< 2 detik`), Validasi Kehadiran per Jam Pelajaran (Anti-Bolos), Jurnal Mengajar Ringkas, Poin BK, dan Notifikasi WA Orang Tua**—sebagai *pendamping* **Dapodik & e-Rapor** agar guru tidak terbebani input nilai ganda dan sekolah bisa langsung *go-live* dalam 30 menit.
+> Untuk versi utama TATAP (`v1.0`), kami memfokuskan layanan secara tajam pada **Keamanan Gerbang, Validasi Kehadiran per Jam Pelajaran (Anti-Bolos `BOLOS_JP`), Jurnal Mengajar Ringkas, Poin BK, dan Notifikasi WA Orang Tua** — sebagai *pendamping* **Dapodik & e-Rapor** agar guru tidak terbebani input ganda dan tim sekolah cepat beradaptasi.
 >
-> Khusus kebutuhan **[integrasi pembayaran SPP / modul khusus yayasan]**, kami tetap bisa mencatatnya sebagai **Enterprise Custom Add-on** dengan penawaran biaya dan jadwal pengembangan terpisah setelah sistem gerbang & presensi utama berjalan stabil di sekolah Bapak/Ibu.
+> Terkait pertanyaan Bapak/Ibu:
+> - **Integrasi SPP / Keuangan Yayasan:** Dicatat sebagai **Enterprise Custom Add-on** dengan penawaran & jadwal pengembangan terpisah setelah layanan presensi inti berjalan stabil.
+> - **LMS / Input Nilai / Perpustakaan / TTE Legal (PSrE):** Tidak masuk lingkup v1.0 agar tidak menduplikasi e-Rapor Kemendikbud atau LMS yang sudah dipakai sekolah *(dokumen TATAP menggunakan QR Verifikasi Internal, bukan TTE legal PSrE)*.
+> - **Absen GPS Mandiri:** Dijadwalkan untuk fase pasca-GA (di luar cakupan inti v1.0).
 >
-> Boleh kita jadwalkan **Live Demo 15 menit** terlebih dahulu untuk sistem kehadiran intinya, sambil kami catat kebutuhan kustomisasi **[SPP/Yayasan]** tersebut untuk tim produk kami?
+> Boleh kita jadwalkan **Live Demo 15 menit** untuk layanan inti gerbang & presensi terlebih dahulu, sambil kami catat kebutuhan khusus sekolah Bapak/Ibu untuk tim produk kami?
 
 ---
 
 ## 3. Koordinasi & Feedback Loop Lintas Tim
 
 1. **Sinkronisasi Mingguan (Sales ↔ Social Media Specialist ↔ Head of Marketing):**
-   - Sales Specialist menyetor ringkasan **3 keberatan (*objection*) prospek terbanyak** dan **rasio konversi per Keyword Trigger** setiap Jumat pukul 15:00 WIB sebagai bahan optimasi konten *Reels/TikTok/Carousel* minggu berikutnya.
-2. **Eskalasi Scope & Custom Add-on (Sales → Product Owner):**
-   - Setiap permintaan di luar lingkup v1.0 yang memiliki nilai komersial (khususnya tagihan SPP atau integrasi sistem internal yayasan multi-sekolah) dicatat dengan tag `[FLAG: CUSTOM-ADDON]` dan dilaporkan ke **Product Owner** untuk estimasi kelayakan tanpa menjanjikan komitmen jadwal sepihak ke klien.
-3. **Konten Testimoni & Bukti Lapangan:**
-   - Setiap kegiatan *Live Demo* di sekolah atau forum MKKS (dengan izin sekolah) didokumentasikan video singkat 15–30 detik (fokus momen *scan hijau < 2 detik* & reaksi Kepala Sekolah melihat WA *Magic Link* masuk ke HP) untuk diserahkan ke Social Media Specialist sebagai aset *social proof*.
+   - Sales Specialist melaporkan **3 keberatan prospek terbanyak**, distribusi minat **3 mode deployment** (SaaS vs Dedicated White-Label vs Managed On-Premise), serta konversi dari **AI Needs Advisor `tatapabsen.id`** setiap Jumat pukul 15:00 WIB.
+2. **Eskalasi Scope, Custom Add-on & Kepatuhan Klaim (Sales → Product Owner):**
+   - Permintaan di luar lingkup v1.0 (khususnya integrasi SPP yayasan) dicatat dengan tag `[FLAG: CUSTOM-ADDON]` ke Product Owner tanpa menjanjikan jadwal sepihak.
+   - Pembaruan klaim performa/akurasi pada materi Sales hanya boleh dilakukan **setelah** Product Owner & QA mengonfirmasi kelulusan gate QA P0 di `08_RELEASE_NOTES_AND_QA_CHECKLIST.md`.

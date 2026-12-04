@@ -11,7 +11,7 @@ import { NotFound } from './components/NotFound';
 import { PillarsSection } from './components/PillarsSection';
 import { ProblemSolution } from './components/ProblemSolution';
 import { ServiceModes } from './components/ServiceModes';
-import type { ServiceModeId } from './data/content';
+import { SHOW_DEMO_ACCESS, type ServiceModeId } from './data/content';
 
 const NeedsAdvisor = lazy(() =>
   import('./components/NeedsAdvisor').then((module) => ({ default: module.NeedsAdvisor }))
@@ -82,7 +82,7 @@ export function App() {
           <NeedsAdvisor preselectedMode={selectedMode} preselectNonce={preselectNonce} />
         </Suspense>
         <HowItWorks />
-        <DemoAccess />
+        {SHOW_DEMO_ACCESS && <DemoAccess />}
         <FaqSection />
         <FinalCta />
       </main>

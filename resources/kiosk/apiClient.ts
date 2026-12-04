@@ -63,15 +63,27 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
+/**
+ * Kiosk tablets must keep their pairing across a full reboot, so the credential
+ * lives in localStorage. The kiosk is a dedicated, physically controlled device;
+ * the secret is still never rendered and is cleared on 401/403.
+ */
 function storage(): Storage | null {
   try {
-    return typeof sessionStorage === 'undefined' ? null : sessionStorage
+    return typeof localStorage === 'undefined' ? null : localStorage
   } catch {
     return null
   }
 }
 
 export function loadCredentials(): KioskCredentials | null {
+  // Drop the legacy sessionStorage copy from the previous build.
+  try {
+    sessionStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Storage may be unavailable; ignore.
+  }
+
   const raw = storage()?.getItem(STORAGE_KEY)
   if (typeof raw !== 'string' || raw === '') return null
   try {
